@@ -1,6 +1,8 @@
 // Runs only for /api/* (see run_worker_first in wrangler.jsonc). Everything else is
 // served straight from the static assets in dist/.
 const PLAYS = new Set(["", "12-inch", "16-inch", "both", "neither"]);
+const TEAM_PLAYS = new Set(["", "12-inch", "16-inch", "both"]);
+const LEAGUES = new Set(["", "mens", "coed", "other"]);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_BODY = 8192;
 const BUTTONDOWN_API = "https://api.buttondown.com/v1/subscribers";
@@ -17,25 +19,32 @@ function sameSite(request, url) {
   return origin ? origin === url.origin : referer.startsWith(url.origin + "/");
 }
 
+// Method, origin and size checks, then the body as an object (JSON from fetch, or a
+// plain form post when JavaScript is off). Returns { error: Response } on failure.
+async function readPost(request, url) {
+  if (request.method !== "POST") return { error: json({ ok: false, error: "method" }, 405) };
+  if (!sameSite(request, url)) return { error: json({ ok: false, error: "origin" }, 403) };
+  if (Number(request.headers.get("content-length") || 0) > MAX_BODY) return { error: json({ ok: false, error: "too-large" }, 413) };
+  const isForm = !(request.headers.get("content-type") || "").includes("application/json");
+  try {
+    return { isForm, data: isForm ? Object.fromEntries(await request.formData()) : await request.json() };
+  } catch {
+    return { error: json({ ok: false, error: "bad-body" }, 400) };
+  }
+}
+
 async function sha256(text) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-// POST /api/subscribe {email}: adds the address through Buttondown's API as a "regular"
-// subscriber, so there is no popup and no confirmation email (the owner's call,
-// 2026-12-21). Buttondown only allows skipping confirmation per subscriber via the API.
-// Answers: {ok, status: subscribed|already|pending} or {ok:false, error, fallback?}.
-// fallback:true tells the page to hand off to Buttondown's own embed form instead.
-async function subscribe(request, env, url) {
-  if (request.method !== "POST") return json({ ok: false, error: "method" }, 405);
-  if (!sameSite(request, url)) return json({ ok: false, error: "origin" }, 403);
-  if (Number(request.headers.get("content-length") || 0) > MAX_BODY) return json({ ok: false, error: "too-large" }, 413);
-  let data;
-  try { data = await request.json(); } catch { return json({ ok: false, error: "bad-body" }, 400); }
-  const email = clean(data.email, 254);
-  if (!EMAIL_RE.test(email)) return json({ ok: false, error: "email" }, 400);
-  if (!env.BUTTONDOWN_API_KEY) return json({ ok: false, error: "not-configured", fallback: true }, 503);
+// Adds an address through Buttondown's API as a "regular" subscriber, so there is no
+// popup and no confirmation email (the owner's call, 2026-12-21). Buttondown only allows
+// skipping confirmation per subscriber via the API.
+// Returns {ok, status: subscribed|already|pending} or {ok:false, error, fallback?}.
+// fallback:true means "hand the visitor to Buttondown's own embed form instead".
+async function addSubscriber(env, request, email) {
+  if (!env.BUTTONDOWN_API_KEY) return { ok: false, error: "not-configured", fallback: true };
 
   // Single opt-in means anyone could add anyone, so throttle per visitor. The IP is
   // hashed with the secret API key as salt (never stored raw) and kept for a day.
@@ -48,7 +57,7 @@ async function subscribe(request, env, url) {
     const row = await env.FEEDBACK_DB.prepare(
       "SELECT COUNT(*) AS n FROM subscribe_log WHERE ip_hash = ? AND created_at > strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-1 hour')"
     ).bind(ipHash).first();
-    if (row && row.n >= limit) return json({ ok: false, error: "slow", fallback: true }, 429);
+    if (row && row.n >= limit) return { ok: false, error: "slow", fallback: true };
   }
 
   let res, body = null;
@@ -68,7 +77,7 @@ async function subscribe(request, env, url) {
     body = await res.json().catch(() => null);
   } catch (err) {
     console.error("buttondown unreachable", err && err.message);
-    return json({ ok: false, error: "upstream", fallback: true }, 502);
+    return { ok: false, error: "upstream", fallback: true };
   }
 
   const text = JSON.stringify(body || {}).toLowerCase();
@@ -85,24 +94,27 @@ async function subscribe(request, env, url) {
       env.FEEDBACK_DB.prepare("DELETE FROM subscribe_log WHERE created_at < strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-1 day')"),
     ]);
   }
-  return json(out, out.ok ? 200 : out.fallback ? 502 : 400);
+  return out;
 }
 
-async function feedback(request, env, url) {
+// POST /api/subscribe {email}: the signup forms.
+async function subscribe(request, env, url) {
   if (request.method !== "POST") return json({ ok: false, error: "method" }, 405);
   if (!sameSite(request, url)) return json({ ok: false, error: "origin" }, 403);
-
-  const len = Number(request.headers.get("content-length") || 0);
-  if (len > MAX_BODY) return json({ ok: false, error: "too-large" }, 413);
-
-  const type = request.headers.get("content-type") || "";
-  const isForm = !type.includes("application/json");
+  if (Number(request.headers.get("content-length") || 0) > MAX_BODY) return json({ ok: false, error: "too-large" }, 413);
   let data;
-  try {
-    data = isForm ? Object.fromEntries(await request.formData()) : await request.json();
-  } catch {
-    return json({ ok: false, error: "bad-body" }, 400);
-  }
+  try { data = await request.json(); } catch { return json({ ok: false, error: "bad-body" }, 400); }
+  const email = clean(data.email, 254);
+  if (!EMAIL_RE.test(email)) return json({ ok: false, error: "email" }, 400);
+  const out = await addSubscriber(env, request, email);
+  const status = out.ok ? 200 : out.error === "slow" ? 429 : out.error === "not-configured" ? 503 : out.fallback ? 502 : 400;
+  return json(out, status);
+}
+
+// POST /api/feedback: the optional "help shape the game" answers.
+async function feedback(request, env, url) {
+  const { error, isForm, data } = await readPost(request, url);
+  if (error) return error;
 
   const done = () => (isForm ? Response.redirect(`${url.origin}/thanks/?feedback=sent#feedback`, 303) : json({ ok: true }));
   if (clean(data.website, 200)) return done(); // honeypot: bots fill every field
@@ -123,10 +135,49 @@ async function feedback(request, env, url) {
   return done();
 }
 
+// POST /api/team: "put your team in the game". Saved first, so a team is never lost;
+// then, only if they ticked the box, the email goes on the updates list too.
+// Answers {ok:true, updates: subscribed|already|pending|failed|null}.
+async function team(request, env, url) {
+  const { error, isForm, data } = await readPost(request, url);
+  if (error) return error;
+
+  const done = (extra = {}) => (isForm ? Response.redirect(`${url.origin}/?team=sent#team-sent`, 303) : json({ ok: true, ...extra }));
+  if (clean(data.website, 200)) return done({ updates: null }); // honeypot
+
+  const name = clean(data.team, 100);
+  const email = clean(data.email, 254).toLowerCase();
+  const where = clean(data.where, 200);
+  const plays = clean(data.plays, 20);
+  const league = clean(data.league, 20);
+  const note = clean(data.note, 2000);
+  const wantsUpdates = ["1", "on", "true", "yes"].includes(String(data.updates ?? "").toLowerCase());
+  if (!name) return json({ ok: false, error: "team" }, 400);
+  if (!EMAIL_RE.test(email)) return json({ ok: false, error: "email" }, 400);
+  if (!TEAM_PLAYS.has(plays)) return json({ ok: false, error: "plays" }, 400);
+  if (!LEAGUES.has(league)) return json({ ok: false, error: "league" }, 400);
+
+  await env.FEEDBACK_DB.prepare(
+    "INSERT INTO teams (team, email, where_play, plays, league, note, updates, country) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+  ).bind(name, email, where || null, plays || null, league || null, note || null, wantsUpdates ? 1 : 0, request.cf?.country || null).run();
+
+  let updates = null;
+  if (wantsUpdates) {
+    try {
+      const out = await addSubscriber(env, request, email);
+      updates = out.ok ? out.status : "failed";
+    } catch (err) {
+      console.error("team updates signup failed", err && err.message);
+      updates = "failed";
+    }
+  }
+  return done({ updates });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const routes = { "/api/subscribe": subscribe, "/api/feedback": feedback };
+    const routes = { "/api/subscribe": subscribe, "/api/feedback": feedback, "/api/team": team };
     const handler = routes[url.pathname];
     if (handler) {
       try {

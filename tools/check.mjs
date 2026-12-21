@@ -95,6 +95,11 @@ for (const f of files.filter((f) => f.endsWith(".html"))) {
   for (const m of html.matchAll(/<form[^>]*js-feedback[^>]*>/g)) {
     if (!/action="\/api\/feedback"/.test(m[0]) || !/method="post"/.test(m[0])) errors.push(`${rel}: feedback form must POST to /api/feedback`);
   }
+  // team signup forms post to our Worker, and "also send me updates" starts unticked (consent)
+  for (const m of html.matchAll(/<form[^>]*js-team[^>]*>([\s\S]*?)<\/form>/g)) {
+    if (!/action="\/api\/team"/.test(m[0]) || !/method="post"/.test(m[0])) errors.push(`${rel}: team form must POST to /api/team`);
+    if (/<input[^>]*name="updates"[^>]*\bchecked\b/.test(m[1])) errors.push(`${rel}: the team form's updates box must start unticked`);
+  }
 
   // SEO basics
   if (!/<title>[^<]{10,}<\/title>/.test(html)) errors.push(`${rel}: missing <title>`);

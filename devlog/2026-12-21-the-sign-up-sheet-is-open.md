@@ -12,7 +12,7 @@ If you're new here, Beer League Legends is a softball game about the softball mo
 ## What's in the bag
 
 - **Two games, two leagues.** 12-inch slowpitch with gloves and Chicago 16-inch without them, each with a men's league and a co-ed league.
-- **Seven real Chicago fields,** rebuilt from map data, lidar and game video. Only one of them has a fence.
+- **Seven real Chicago fields so far,** rebuilt from map data, lidar and game video. Only one of them has a fence, and more fields around the city are in the works.
 - **Career mode.** Sign up as a free agent, get dropped on an indy team captained by a volunteer named Gary, and climb all the way to the Beer League Hall of Fame on the back wall of the bar.
 - **Season mode,** where the champions get t-shirts and everyone in the league would do anything for one.
 - **Chirps, coolers and the park district.** All optional, all at your own risk.

@@ -1,0 +1,61 @@
+<div class="team-card" id="team-form">
+  <form class="team-form js-team" action="/api/team" method="post" novalidate aria-labelledby="team-form-title">
+    <p class="team-kicker">Put your team in the game</p>
+    <h3 class="team-title" id="team-form-title">Sign up your team</h3>
+    <p class="team-copy">The dev is adding more real teams. Tell us who you are and where you play, and the dev will reach out to talk uniforms and logos.</p>
+    <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div class="field">
+      <label class="field-label" for="team-name">Team name</label>
+      <input class="field-input field-input--sm" id="team-name" name="team" type="text" maxlength="100" autocomplete="off" required aria-describedby="team-name-msg">
+      <p class="field-msg" id="team-name-msg" role="alert"></p>
+    </div>
+    <div class="field">
+      <label class="field-label" for="team-email">Your email</label>
+      <input class="field-input field-input--sm" id="team-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required placeholder="you@example.com" aria-describedby="team-email-msg">
+      <p class="field-msg" id="team-email-msg" role="alert"></p>
+    </div>
+    <div class="field">
+      <label class="field-label" for="team-where">Where do you play? <span class="optional">(optional)</span></label>
+      <input class="field-input field-input--sm" id="team-where" name="where" type="text" maxlength="200" autocomplete="off" placeholder="Park, league or city">
+    </div>
+    <fieldset class="plays">
+      <legend class="field-label">What do you play? <span class="optional">(optional)</span></legend>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="plays" value="12-inch"><span>12&Prime;</span></label>
+        <label class="chip"><input type="radio" name="plays" value="16-inch"><span>16&Prime;</span></label>
+        <label class="chip"><input type="radio" name="plays" value="both"><span>Both</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="plays">
+      <legend class="field-label">Which league? <span class="optional">(optional)</span></legend>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="league" value="mens"><span>Men's</span></label>
+        <label class="chip"><input type="radio" name="league" value="coed"><span>Co-ed</span></label>
+        <label class="chip"><input type="radio" name="league" value="other"><span>Something else</span></label>
+      </div>
+    </fieldset>
+    <div class="field">
+      <label class="field-label" for="team-note">Anything else? <span class="optional">(optional)</span></label>
+      <textarea class="field-input field-textarea" id="team-note" name="note" rows="3" maxlength="2000" placeholder="Your colors, your logo, the story behind the name, your best chirp..."></textarea>
+    </div>
+    <label class="check"><input type="checkbox" name="updates" value="1"><span>Also sign me up for updates on the game</span></label>
+    <button type="submit" class="btn btn--secondary btn--big">Sign up my team</button>
+    <p class="team-msg" role="status"></p>
+    <p class="fine">Goes to the developer only and is never shared.</p>
+  </form>
+
+  <div class="team-done" id="team-sent" tabindex="-1">
+    <p class="done-kicker">Got it</p>
+    <p class="done-title js-team-done-title">Your team is on the sign-up sheet.</p>
+    <p class="done-copy js-team-done-copy">Thanks. The dev will reach out by email.</p>
+    <div class="share">
+      <p class="share-title">Tell your team chat</p>
+      <p class="share-copy">Somebody should know you might end up in a video game.</p>
+      <div class="share-actions">
+        <button type="button" class="btn btn--primary js-share" data-share-url="{{siteUrl}}/" hidden><svg aria-hidden="true"><use href="#i-share"/></svg>Share with your team</button>
+        <button type="button" class="btn btn--ghost js-copy" data-share-url="{{siteUrl}}/"><svg aria-hidden="true"><use href="#i-link"/></svg>Copy link</button>
+      </div>
+      <p class="share-status" role="status"></p>
+    </div>
+  </div>
+</div>

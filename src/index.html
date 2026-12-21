@@ -52,7 +52,7 @@
         <img src="/img/logo-420.webp" srcset="/img/logo-420.webp 420w, /img/logo-840.webp 840w" sizes="(min-width: 960px) 380px, 58vw" width="840" height="684" alt="Beer League Legends" fetchpriority="high" decoding="async">
       </h1>
       <p class="eyebrow">Slowpitch softball <span aria-hidden="true">&middot;</span> PC <span aria-hidden="true">&middot;</span> 1&ndash;2 players</p>
-      <p class="lede">The softball game for the beer league, not the pros. Play 12-inch or Chicago 16-inch on seven real Chicago park fields, chirp the other bench, and chase the only trophy that matters: the t-shirt.</p>
+      <p class="lede">The softball game for the beer league, not the pros. Play 12-inch or Chicago 16-inch on seven real Chicago park fields (and counting), chirp the other bench, and chase the only trophy that matters: the t-shirt.</p>
       <div class="cta-card">
         <p class="cta-when"><span class="cta-when-label">Opening day</span> <span class="cta-when-date">{{launchMonth}}</span></p>
         <!-- include signup.html id="hero" variant="hero" -->
@@ -136,7 +136,8 @@
         </div>
       </div>
 
-      <ul class="modes" aria-label="Game modes">
+      <p class="modes-label" id="modes-label">Modes so far</p>
+      <ul class="modes" aria-labelledby="modes-label">
         <li>Play Now</li>
         <li>Season</li>
         <li>Career</li>
@@ -144,6 +145,7 @@
         <li>Train Your Eye</li>
         <li>Practice</li>
         <li>Two players on one PC</li>
+        <li class="modes-more">More on the way</li>
       </ul>
     </div>
   </section>
@@ -220,8 +222,8 @@
     <div class="wrap">
       <header class="section-head">
         <p class="kicker">The parks</p>
-        <h2 id="parks-title">Seven real Chicago fields. Fences optional.</h2>
-        <p class="section-lede">Every field is rebuilt from map data, lidar and real game video, and lit for its own hour of the day. Pick one from a map of the city. On the open fields there's no fence at all, so the outfield plays as deep as it dares and a gapper rolls all the way to the trees.</p>
+        <h2 id="parks-title">Seven real Chicago fields so far. Fences optional.</h2>
+        <p class="section-lede">Every field is rebuilt from map data, lidar and real game video, and lit for its own hour of the day. Pick one from a map of the city. On the open fields there's no fence at all, so the outfield plays as deep as it dares and a gapper rolls all the way to the trees. More fields around the city are in the works.</p>
       </header>
 
       <ul class="parks">
@@ -267,13 +269,59 @@
           <p class="park-tags"><span>Hot afternoon</span><span>No fence</span></p>
           <p>A baseball diamond with a grass infield, and a lawn that runs about 2,000 feet past left field.</p>
         </li>
-        <li class="park park--cta">
-          <p class="park-cta-kicker">Opening day</p>
-          <p class="park-cta-title">{{launchMonth}}</p>
-          <p>Updates as it comes together, and a heads-up the day it's out.</p>
+        <li class="park park--soon">
+          <div class="park-sky" aria-hidden="true"><span class="park-time">In the works</span></div>
+          <h3>More fields around the city</h3>
+          <p class="park-tags"><span>Coming soon</span></p>
+          <p>New fields are being built the same way: map data, lidar and real game video. Sign up for updates to hear when each one opens.</p>
           <a class="btn btn--primary" href="#join">Sign up for updates</a>
         </li>
       </ul>
+    </div>
+  </section>
+
+
+  <!-- ============ THE LEAGUE: teams so far + put your team in the game ============ -->
+  <section class="section section--league" id="teams" aria-labelledby="teams-title">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker">The league &middot; 14 teams so far</p>
+        <h2 id="teams-title">Real teams. Real uniforms. Room for yours.</h2>
+        <p class="section-lede">Two leagues so far: eight men's teams and six co-ed teams. Some are real Chicago rec teams, in kits taken from their own photos and game video. More real teams are on the way, and yours could be one of them.</p>
+      </header>
+
+      <div class="league">
+        <div class="league-board">
+          <div class="league-col">
+            <h3 class="league-title">Men's league <span>8 teams</span></h3>
+            <ul>
+              <li>Duck Boys</li>
+              <li>Patchwork Peacocks</li>
+              <li>The Incredibles</li>
+              <li>The Stepdads</li>
+              <li>The Swamp Donkeys</li>
+              <li>12 Inches Combined</li>
+              <li>Cream Team</li>
+              <li>Ohio Elite</li>
+              <li class="league-open"><a href="#team-form">Open slot: your team?</a></li>
+            </ul>
+          </div>
+          <div class="league-col">
+            <h3 class="league-title">Co-ed league <span>6 teams</span></h3>
+            <ul>
+              <li>Rage Against the Pitching Machine</li>
+              <li>Smells Like Team Spirit</li>
+              <li>Fleetwood Smack</li>
+              <li>Lord of the Swings</li>
+              <li>Hit Happens</li>
+              <li>Ctrl Alt Defeat</li>
+              <li class="league-open"><a href="#team-form">Open slot: your team?</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- include team.html -->
+      </div>
     </div>
   </section>
 
@@ -310,7 +358,7 @@
       <div class="band-copy">
         <p class="kicker">Between innings</p>
         <h2 id="band-title">Want it on your PC in {{launchMonth}}?</h2>
-        <p>Sign up for updates and you'll hear the day it's out. That's the whole deal.</p>
+        <p>More fields and more real teams are on the way. Sign up for updates to hear about each one as it lands, plus the day the game is out.</p>
       </div>
       <!-- include signup.html id="mid" variant="band" -->
     </div>
@@ -381,7 +429,7 @@
           <p class="kicker">About the dev</p>
           <h2 id="about-title">Made by one person who manages a rec team.</h2>
         </header>
-        <p>Beer League Legends is made by one developer who manages a rec slowpitch team in Chicago. So it's built from the real thing. The swings, pitching and fielding are animated from real game video. The bench shouts and the umpire calls were recorded at real games. The fields come from map data and lidar of real parks.</p>
+        <p>Beer League Legends is made by one developer who manages a rec slowpitch team in Chicago. So it's built from the real thing. The swings, pitching and fielding are animated from real game video. The bench shouts and the umpire calls were recorded at real games. The fields come from map data and lidar of real parks. And it's still growing: more fields and more real teams are on the way before launch.</p>
         <p>It's built in Godot and made for modest PCs, integrated graphics included. On integrated graphics it starts on Low and steps itself down to hold 60 fps. Grab a controller (Xbox, PlayStation or Switch Pro) or use mouse and keyboard. Two people can play head to head on one PC.</p>
       </div>
       <div class="boxscore" aria-labelledby="specs-title">
@@ -406,7 +454,7 @@
         <img class="join-crest" src="/img/logo-420.webp" width="420" height="342" alt="" loading="lazy" decoding="async">
         <p class="kicker">Opening day: {{launchMonth}}</p>
         <h2 id="join-title">The sign-up sheet is open.</h2>
-        <p class="join-lede">Sign up for updates: news from the dugout as the game comes together, and a heads-up the day it comes out. Then send it to your team chat, because somebody has to.</p>
+        <p class="join-lede">Sign up for updates: new fields, new teams and news from the dugout as the game comes together, plus a heads-up the day it comes out. Then send it to your team chat, because somebody has to.</p>
         <!-- include signup.html id="final" variant="final" -->
       </div>
     </div>

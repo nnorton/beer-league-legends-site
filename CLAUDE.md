@@ -10,7 +10,8 @@ help that or at least not hurt it.
 
 1. Edit `src/`, `devlog/` or config. Run `npm run check` (build plus post-build checks).
 2. Check locally: `npm run dev` (`wrangler dev` on http://127.0.0.1:8788), then
-   `npm run smoke` in another shell (browser test, 24 checks, phone viewport).
+   `npm run smoke` in another shell (browser test on a phone viewport, ~53 checks locally;
+   against the live site the Worker API checks are skipped and every form call is faked).
    For visual or perf changes also look at screenshots and run Lighthouse (below).
 3. Commit with a clear message, push to `main`. Workers Builds auto-deploys (build `npm run build`, then `npx wrangler deploy`).
 4. Confirm the deploy succeeded: a minute or two after the push,
@@ -104,9 +105,19 @@ owner's notes disagree, **ask the owner**.
 - Made by one dev who manages a rec slowpitch team in Chicago. Swings and fielding
   animated from real game video; bench shouts and umpire calls recorded at real games.
   Don't name the dev or connect the dev to a specific team unless the owner says so.
-- Real teams appear in the game and trailer (Duck Boys, Patchwork Peacocks, Ohio Elite,
-  Rage Against the Pitching Machine, ...). Don't name real bars or businesses (the
-  postgame easter egg stays a surprise: "pizza and pitchers, win then hit the bar").
+- **14 teams so far** in two leagues that never meet. Men's (8): Duck Boys, Patchwork
+  Peacocks, The Incredibles, The Stepdads, The Swamp Donkeys, 12 Inches Combined, Cream
+  Team, Ohio Elite. Co-ed (6; 7 men and 7 women each): Rage Against the Pitching Machine,
+  Smells Like Team Spirit, Fleetwood Smack, Lord of the Swings, Hit Happens, Ctrl Alt
+  Defeat. Some are real Chicago rec teams, kits taken from their own photos, game video or
+  uniform mockups; verified real: Duck Boys, Patchwork Peacocks, Ohio Elite, Rage Against
+  the Pitching Machine. Don't label any other team as real. Don't name real bars or
+  businesses (the postgame easter egg stays a surprise: "pizza and pitchers, win then hit the bar").
+- **It's still growing** (the owner, 2026-12-21: the site was "too matter of fact"). Present
+  fields, teams and modes as what's in *so far* and say more is coming. The owner is
+  building more fields around the city and wants more real teams in the game, so the site
+  invites teams to sign up (the league section). Never promise dates, specific new fields,
+  more rule sets (there are exactly two) or that every team gets in.
 - Joke the trailer and guide use: "The best rec league softball game of the decade."
   (My mom, very unbiased critic.)
 - The PDF game guide (v0.29.14) is **NOT published** (it says "North Side", names
@@ -119,8 +130,8 @@ Plain static site, no framework. `npm run build` (`build.mjs`) renders `src/` â†
 ```
 site.config.json      siteUrl, buttondownUsername (the ONE place), launch text, analyticsToken, share text
 build.mjs             templating ({{var}}, <!-- include x.html a="b" -->), devlog, sitemap, RSS
-src/index.html        the single landing page (hero, review, games, career, parks, gallery, band CTA, soundtrack, about, final CTA)
-src/_partials/        head (SEO/OG), header, footer (+ sticky phone CTA bar), sprite (SVG icons), signup (the form), feedback (optional survey)
+src/index.html        the single landing page (hero, review, games, career, parks, league/teams, gallery, band CTA, soundtrack, about, final CTA)
+src/_partials/        head (SEO/OG), header, footer (+ sticky phone CTA bar), sprite (SVG icons), signup (the form), feedback (optional survey), team (put your team in the game)
 src/_templates/       devlog index + post layouts
 src/thanks/           /thanks/ (noindex): the conversion page
 src/404.html, robots.txt, site.webmanifest, _headers (security + cache), _redirects
@@ -128,8 +139,8 @@ src/css/site.css      one stylesheet; src/js/site.js one script (no deps)
 src/fonts/            self-hosted Barlow 500 + Barlow Condensed 700 (OFL), the game's UI fonts
 src/media/            optimized video, gallery stills, audio clips, covers (committed)
 src/img/              the game's crest logo (logo-*.webp), og.jpg (1200x630), favicons, PWA icons (tools/make-images.mjs)
-worker/index.js       the Worker: POST /api/subscribe (Buttondown API) and /api/feedback (D1); everything else = static assets
-migrations/           D1 schema for database bll-feedback (feedback answers, signup rate-limit log)
+worker/index.js       the Worker: POST /api/subscribe (Buttondown API), /api/feedback and /api/team (D1); everything else = static assets
+migrations/           D1 schema for database bll-feedback (feedback answers, signup rate-limit log, team signups)
 devlog/*.md           devlog posts
 tools/                check.mjs, smoke.mjs, make-media.sh, make-images.mjs, porkbun.mjs, feedback.mjs
 assets/               owner's large originals (gitignored; never commit them)
@@ -186,9 +197,22 @@ rename it (or accept a week of stale caches).
   JS `fetch`es `POST /api/feedback`; without JS it's a form post (303 to `/thanks/?feedback=sent`).
 - The Worker checks same-origin, size and a honeypot (`website`), then stores rows in D1
   `bll-feedback` table `feedback` (email if known, answers, source form, country).
-- Read answers: `npm run feedback` (writes `feedback/feedback-<date>.csv`, gitignored,
-  and prints a summary). Schema changes: add `migrations/000N_*.sql`, then
+- Read answers: `npm run feedback` (writes `feedback/feedback-<date>.csv` and
+  `feedback/teams-<date>.csv`, gitignored, and prints a summary of both). Schema changes: add `migrations/000N_*.sql`, then
   `npx wrangler d1 migrations apply bll-feedback --remote` **before** pushing code that needs it.
+
+### Team signups ("put your team in the game")
+
+- `src/_partials/team.html` in the league section (`#teams`, form `#team-form`): team name
+  and email required; where they play, 12"/16"/both, men's/co-ed/other and a note optional;
+  an "also sign me up for updates" box that **starts unticked** (consent; check.mjs enforces it).
+- JS `fetch`es `POST /api/team`. The Worker saves the row in D1 table `teams` first, then,
+  only if the box is ticked, adds the email through the same Buttondown path as
+  /api/subscribe (rate limit included) and answers `updates: subscribed|already|pending|failed|null`.
+  An opt-in counts as a signup (`/thanks/` pushState, sticky bar off). Without JS the form
+  posts and comes back to `/?team=sent#team-sent` (CSS `:target` shows the thanks).
+- The owner reads them with `npm run feedback` and replies to teams personally. The site
+  promises only that "the dev will reach out".
 
 ### Devlog
 

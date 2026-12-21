@@ -7,10 +7,9 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------------- signup ---------------- */
-  // Buttondown's docs say the embed endpoint must be the action of a real <form>
-  // (not fetch), so subscribers can follow its response for CAPTCHA/validation.
-  // We validate inline, let the browser submit into a new tab/popup, and show our
-  // own "confirm your email" + share state here.
+  // We validate inline (with typo suggestions), then POST the email to our Worker
+  // (/api/subscribe), which adds it through Buttondown's API: no popup, no confirmation
+  // email, and "You're subscribed" right here. See the submit handler for the fallback.
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const DOMAIN_FIXES = {
     "gmial.com": "gmail.com", "gamil.com": "gmail.com", "gmai.com": "gmail.com", "gmail.co": "gmail.com",
@@ -240,7 +239,7 @@
       entries.forEach((en) => (en.isIntersecting ? visibleForms.add(en.target) : visibleForms.delete(en.target)));
       updateCta();
     }, { threshold: 0.2 });
-    signupBoxes.forEach((f) => io.observe(f));
+    [...signupBoxes, ...$$(".team-card")].forEach((f) => io.observe(f));
   }
 
   /* ---------------- "help shape the game" (optional, after signup) ---------------- */
@@ -277,6 +276,83 @@
         msg.textContent = "That didn't send. Check your connection and try again.";
       } finally {
         btn.disabled = false;
+      }
+    });
+  });
+
+  /* ---------------- put your team in the game ---------------- */
+  // Posts to /api/team (D1). If they tick "updates", the Worker also adds them to the list,
+  // and that counts as a signup here. Without JS it's a plain form post that comes back to
+  // /?team=sent#team-sent, where CSS (:target) shows the thank-you.
+  $$(".js-team").forEach((form) => {
+    const card = form.closest(".team-card");
+    const done = $(".team-done", card);
+    const nameInput = $('input[name="team"]', form);
+    const emailInput = $('input[name="email"]', form);
+    const msg = $(".team-msg", form);
+    const button = $('button[type="submit"]', form);
+    let warnedFix = null;
+    if (!emailInput.value && savedEmail) emailInput.value = savedEmail;
+
+    [nameInput, emailInput].forEach((i) => i.addEventListener("input", () => { if (i.hasAttribute("aria-invalid")) clearFieldError(form, i); }));
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (form.classList.contains("is-sending")) return;
+      msg.textContent = "";
+      if (!nameInput.value.trim()) {
+        showFieldError(form, nameInput, { msg: "What's your team called?" });
+        nameInput.focus();
+        return;
+      }
+      const r = emailInput.value.trim() ? validate(emailInput) : { ok: false, msg: "Add an email so the dev can reach you." };
+      if (!r.ok && !(r.fix && warnedFix === emailInput.value.trim())) {
+        if (r.fix) warnedFix = emailInput.value.trim();
+        showFieldError(form, emailInput, r);
+        emailInput.focus();
+        return;
+      }
+      clearFieldError(form, nameInput);
+      clearFieldError(form, emailInput);
+      const data = Object.fromEntries(new FormData(form));
+      data.team = data.team.trim();
+      data.email = data.email.trim();
+
+      form.classList.add("is-sending");
+      button.disabled = true;
+      let res = null;
+      try {
+        const resp = await fetch(form.action, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+        res = await resp.json().catch(() => null);
+      } catch (_) { res = null; }
+      form.classList.remove("is-sending");
+      button.disabled = false;
+
+      if (!res || !res.ok) {
+        if (res && res.error === "team") { showFieldError(form, nameInput, { msg: "What's your team called?" }); nameInput.focus(); return; }
+        if (res && res.error === "email") { showFieldError(form, emailInput, { msg: "That doesn't look like an email address. Check for typos?" }); emailInput.focus(); return; }
+        msg.textContent = "That didn't send. Check your connection and try again.";
+        return;
+      }
+
+      $(".js-team-done-title", done).textContent = `${data.team} is on the sign-up sheet.`;
+      const strong = document.createElement("strong");
+      strong.textContent = data.email;
+      const extra = {
+        subscribed: " You're signed up for updates too.",
+        already: " You were already signed up for updates.",
+        pending: " Check your inbox to confirm the updates.",
+        failed: " The updates signup didn't go through, so use the signup form at the bottom of the page.",
+      }[res.updates] || "";
+      $(".js-team-done-copy", done).replaceChildren("Thanks. The dev will reach out at ", strong, "." + extra);
+      card.classList.add("is-done");
+      done.focus({ preventScroll: true });
+      done.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+      if (["subscribed", "already", "pending"].includes(res.updates)) {
+        trackConversion();
+        signedUp = true;
+        updateCta();
+        try { localStorage.setItem("bll-signed-up", "1"); sessionStorage.setItem("bll-email", data.email); } catch (_) {}
       }
     });
   });

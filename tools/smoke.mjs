@@ -52,6 +52,7 @@ async function newPage(path = "/") {
   page.on("requestfailed", (r) => { if (!/buttondown/.test(r.url())) page.errors.push(`requestfailed: ${r.url()}`); });
   page.on("response", (r) => { if (r.status() >= 400 && r.url().startsWith(BASE)) page.errors.push(`HTTP ${r.status()}: ${r.url()}`); });
   page.subscribeCalls = [];
+  page.teamCalls = [];
   page.buttondownPosts = [];
   await page.setRequestInterception(true);
   page.on("request", (req) => {
@@ -63,6 +64,12 @@ async function newPage(path = "/") {
       page.subscribeCalls.push(body);
       const reply = MOCK_SUBSCRIBE[body.email] || { status: 200, json: { ok: true, status: "subscribed" } };
       return req.respond({ status: reply.status, contentType: "application/json", body: JSON.stringify(reply.json) });
+    }
+    if (url.startsWith(BASE + "/api/team")) {
+      let body = {};
+      try { body = JSON.parse(req.postData() || "{}"); } catch { /* keep {} */ }
+      page.teamCalls.push(body);
+      return req.respond({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, updates: body.updates ? "subscribed" : null }) });
     }
     // Against a deployed site, don't write test answers into the real feedback table.
     if (!LOCAL && url.startsWith(BASE + "/api/feedback")) {
@@ -249,6 +256,53 @@ try {
     await p.close();
   }
 
+  // ---------- put your team in the game ----------
+  {
+    const p = await newPage("/");
+    const t = ".js-team";
+    await p.$eval("#team-form", (el) => el.scrollIntoView());
+    await p.click(`${t} button[type=submit]`);
+    await sleep(200);
+    let s3 = await p.$eval("#team-name-msg", (m) => m.textContent);
+    check("team form: no team name asks for one", /team called/.test(s3) && p.teamCalls.length === 0, s3);
+    await p.type("#team-name", "Smoke Test Softball");
+    await p.type("#team-email", "nope");
+    await p.click(`${t} button[type=submit]`);
+    await sleep(200);
+    s3 = await p.$eval("#team-email-msg", (m) => m.textContent);
+    check("team form: a bad email gets an inline error", /email/.test(s3) && p.teamCalls.length === 0, s3);
+    await p.$eval("#team-email", (i) => { i.value = ""; });
+    await p.type("#team-email", "captain@example.com");
+    await p.type("#team-where", "Smoke Test Park");
+    await p.click(`${t} input[name=plays][value='16-inch']`);
+    await p.click(`${t} input[name=league][value='coed']`);
+    await p.type("#team-note", "Automated smoke test, please ignore.");
+    const ticked = await p.$eval(`${t} input[name=updates]`, (c) => c.checked);
+    await p.click(`${t} input[name=updates]`);
+    await p.click(`${t} button[type=submit]`);
+    await sleep(900);
+    const call = p.teamCalls[0] || {};
+    check("team form: the updates box starts unticked", ticked === false);
+    check("team form: sends team, email, where, game, league, note and the updates opt-in",
+      call.team === "Smoke Test Softball" && call.email === "captain@example.com" && call.where === "Smoke Test Park" &&
+      call.plays === "16-inch" && call.league === "coed" && /smoke test/.test(call.note || "") && call.updates === "1",
+      JSON.stringify(call));
+    s3 = await p.evaluate(() => ({
+      done: document.querySelector(".team-card").classList.contains("is-done"),
+      title: document.querySelector(".js-team-done-title").textContent,
+      copy: document.querySelector(".js-team-done-copy").textContent,
+      formShown: getComputedStyle(document.querySelector(".js-team")).display !== "none",
+      path: location.pathname,
+      bar: document.querySelector(".js-cta-bar").classList.contains("is-shown"),
+    }));
+    check("team form: thanks by team name, names the email, confirms updates",
+      s3.done && !s3.formShown && s3.title.includes("Smoke Test Softball") && s3.copy.includes("captain@example.com") && /updates too/.test(s3.copy),
+      JSON.stringify(s3));
+    check("team form: opting in to updates counts as a signup (/thanks/, no sticky bar)", s3.path === "/thanks/" && !s3.bar, JSON.stringify(s3));
+    check("team section: lists the league and open slots", await p.$$eval(".league-open a", (as) => as.length === 2 && as.every((a) => a.getAttribute("href") === "#team-form")));
+    await p.close();
+  }
+
   // ---------- other pages ----------
   for (const path of ["/devlog/", "/devlog/the-sign-up-sheet-is-open/", "/thanks/", "/definitely-not-a-page"]) {
     const p = await newPage(path);
@@ -272,6 +326,7 @@ if (LOCAL) {
     "closed@example.com": [400, { code: "newsletter_not_accepting_subscribers", detail: "Not accepting subscribers." }],
     "gone@example.com": [400, { code: "subscriber_suppressed", detail: "This address unsubscribed." }],
     "boom@example.com": [500, { detail: "oops" }],
+    "captain@example.com": [201, { id: "x", email_address: "captain@example.com", type: "regular" }],
   };
   const mock = createServer((req, res) => {
     let raw = "";
@@ -310,6 +365,26 @@ if (LOCAL) {
     r = await api({ email: "gone@example.com" });
     const r2 = await api({ email: "boom@example.com" });
     check("API: anything else hands the visitor to Buttondown's own form", r.body && r.body.fallback && r2.body && r2.body.fallback, JSON.stringify([r, r2]));
+
+    const teamApi = async (payload, headers = { origin: BASE }) => {
+      const res = await fetch(BASE + "/api/team", { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(payload) });
+      return { status: res.status, body: await res.json().catch(() => null) };
+    };
+    r = await teamApi({ team: "", email: "captain@example.com" });
+    check("API team: a team name is required", r.status === 400 && r.body.error === "team", JSON.stringify(r));
+    r = await teamApi({ team: "Smoke Test Softball", email: "nope" });
+    check("API team: a valid email is required", r.status === 400 && r.body.error === "email", JSON.stringify(r));
+    let before = seen.length;
+    r = await teamApi({ team: "Smoke Test Softball", email: "captain@example.com", plays: "16-inch", league: "coed", note: "smoke test" });
+    check("API team: saved without touching the list when updates is unticked", r.body && r.body.ok && r.body.updates === null && seen.length === before, JSON.stringify(r));
+    before = seen.length;
+    r = await teamApi({ team: "Smoke Test Softball", email: "captain@example.com", updates: "1" });
+    const tcall = seen[seen.length - 1] || {};
+    check("API team: ticking updates also subscribes the captain", r.body && r.body.ok && r.body.updates === "subscribed" && seen.length === before + 1 && tcall.body.email_address === "captain@example.com", JSON.stringify({ r, tcall }));
+    r = await teamApi({ team: "Smoke Test Softball", email: "captain@example.com", plays: "cricket" });
+    check("API team: odd answers are refused", r.status === 400 && r.body.error === "plays", JSON.stringify(r));
+    const nojs = await fetch(BASE + "/api/team", { method: "POST", redirect: "manual", headers: { origin: BASE, "content-type": "application/x-www-form-urlencoded" }, body: "team=Smoke+Test+Softball&email=captain%40example.com" });
+    check("API team: without JavaScript the form comes back to the thank-you", nojs.status === 303 && /\/\?team=sent#team-sent$/.test(nojs.headers.get("location") || ""), `${nojs.status} ${nojs.headers.get("location")}`);
   } catch (err) {
     check("API: mock Buttondown on :8799 and the dev server", false, String(err && err.message));
   } finally {

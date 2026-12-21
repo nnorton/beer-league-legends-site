@@ -206,7 +206,7 @@ button { cursor: pointer; }
 .done-kicker { font: 700 .95rem var(--f-cond); letter-spacing: .16em; text-transform: uppercase; color: var(--ok); }
 .done-title { margin: 2px 0 8px; font: 700 clamp(1.6rem, 6vw, 2.1rem)/1.05 var(--f-cond); text-transform: uppercase; color: var(--white); }
 .done-copy { color: var(--text); }
-.done-copy strong { color: var(--white); word-break: break-all; }
+.done-copy strong { color: var(--white); overflow-wrap: anywhere; }
 .share { margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(255, 255, 255, .18); }
 .share-title { font: 700 1.25rem var(--f-cond); letter-spacing: .04em; text-transform: uppercase; color: var(--white); }
 .share-copy { color: var(--muted); margin-bottom: 12px; }
@@ -242,6 +242,8 @@ button { cursor: pointer; }
 .feedback-box { margin-top: 28px; padding: 20px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--gold); }
 .feedback-box .feedback { margin-top: 0; padding-top: 0; border-top: 0; }
 .thanks-back { margin-top: 28px; }
+.thanks-team { margin-top: 24px; padding: 14px 16px; border-radius: 10px; border: 1.5px dashed rgba(255, 209, 51, .5); color: var(--text); }
+.thanks-team strong { color: var(--gold); }
 
 /* ---------- sticky phone CTA (thumb zone), shown once no signup form is on screen ---------- */
 .cta-bar {
@@ -317,6 +319,10 @@ button { cursor: pointer; }
 .play-card strong { color: var(--text); }
 .modes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
 .modes li { padding: 6px 14px; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--line); font: 600 1rem var(--f-cond); letter-spacing: .08em; text-transform: uppercase; color: var(--text); }
+.modes-label { margin-top: 26px; font: 700 .92rem var(--f-cond); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.modes-label + .modes { margin-top: 10px; }
+/* the open-ended entries ("more on the way", "open slot") share a dashed gold outline */
+.modes li.modes-more { background: transparent; border: 1.5px dashed rgba(255, 209, 51, .6); color: var(--gold); }
 @media (min-width: 640px) { .plays-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 780px) { .games { grid-template-columns: repeat(2, minmax(0, 1fr)); } .game { padding: 32px 30px 28px; } }
 @media (min-width: 1100px) { .plays-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -385,16 +391,73 @@ button { cursor: pointer; }
   clip-path: polygon(0 100%, 0 55%, 8% 55%, 8% 30%, 14% 30%, 14% 60%, 22% 60%, 22% 10%, 27% 0, 32% 10%, 32% 50%, 40% 50%, 40% 25%, 48% 25%, 48% 65%, 56% 65%, 56% 18%, 62% 18%, 62% 45%, 70% 45%, 70% 35%, 78% 35%, 78% 62%, 86% 62%, 86% 42%, 93% 42%, 93% 70%, 100% 70%, 100% 100%);
 }
 .park--afternoon { --turf: #4f9a43; --sky: radial-gradient(circle at 50% 18%, #fffef2 0 12px, rgba(255, 255, 230, .4) 14px, transparent 40px), linear-gradient(180deg, #2f8fd8, #94cff1 80%); }
-.park--cta {
-  justify-content: center; align-items: flex-start; padding: 24px 0; min-height: 260px;
-  background: radial-gradient(400px 220px at 50% 0, rgba(255, 209, 51, .14), transparent 70%), var(--panel);
-  border: 1px solid var(--line); border-top: 3px solid var(--gold);
-}
-.park--cta > p:last-of-type { margin-bottom: 16px; color: var(--muted); }
-.park-cta-kicker { font: 700 .9rem var(--f-cond); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
-.park-cta-title { font: 700 2rem/1 var(--f-cond); text-transform: uppercase; color: var(--gold); margin: 4px 0 6px; }
 @media (min-width: 600px) { .parks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 960px) { .parks { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* a field still being built: blueprint sky, chalk-outline diamond, dashed card edge */
+.park--soon { border: 1.5px dashed rgba(255, 209, 51, .5); background: var(--panel); }
+.park--soon .park-sky {
+  background:
+    linear-gradient(rgba(255, 255, 255, .07) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(90deg, rgba(255, 255, 255, .07) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(180deg, #0c1a30, #12233d);
+}
+.park--soon .park-sky::after {
+  inset: auto auto 14px 50%; width: 44px; height: 44px; margin-left: -22px;
+  background: none; border: 2px dashed rgba(255, 209, 51, .75); transform: rotate(45deg);
+}
+.park--soon .park-time { background: rgba(255, 209, 51, .16); color: var(--gold); }
+.park--soon > p:last-of-type { margin-bottom: 16px; color: var(--muted); }
+.park--soon > .btn { align-self: flex-start; margin-bottom: 18px; }
+
+/* ---------- the league ---------- */
+.league { display: grid; gap: 22px; align-items: start; }
+.league-board { display: grid; gap: 14px; }
+.league-col {
+  padding: 18px 18px 12px; border-radius: 12px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(23, 32, 48, .92), rgba(17, 24, 35, .92));
+}
+.league-title {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  padding-bottom: 10px; border-bottom: 2px solid rgba(255, 209, 51, .5);
+  font: 700 1.25rem var(--f-cond); letter-spacing: .05em; text-transform: uppercase; color: var(--gold);
+}
+.league-title span { font: 600 .85rem var(--f-cond); letter-spacing: .14em; color: var(--muted); white-space: nowrap; }
+.league-col li {
+  padding: 8px 0; border-bottom: 1px dashed rgba(255, 255, 255, .1);
+  font: 600 1.08rem/1.2 var(--f-cond); letter-spacing: .04em; text-transform: uppercase; color: var(--text);
+}
+.league-col li:last-child { border-bottom: 0; }
+.league-open a { display: inline-flex; align-items: center; gap: 10px; color: var(--gold); text-decoration: none; }
+.league-open a::before {
+  content: "+"; display: grid; place-items: center; width: 24px; height: 24px; flex: none;
+  border: 1.5px dashed var(--gold); border-radius: 50%; font: 700 1.05rem/1 var(--f-body);
+}
+.league-open a:hover { color: var(--gold-hi); }
+@media (min-width: 600px) and (max-width: 999px) { .league-board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .league { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; } }
+
+.team-card {
+  padding: 22px 20px; border-radius: var(--radius); scroll-margin-top: 84px;
+  background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--gold);
+}
+.team-form { display: grid; gap: 14px; }
+.team-kicker { font: 700 .9rem var(--f-cond); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.team-title { margin-top: -10px; font: 700 clamp(1.6rem, 5vw, 2rem)/1.05 var(--f-cond); text-transform: uppercase; color: var(--white); }
+.team-copy { margin-top: -6px; color: var(--muted); }
+.team-form .field-msg:empty { display: none; }
+.team-form .btn { justify-self: start; }
+.team-form .fine { margin-top: -8px; }
+.team-msg { font-weight: 600; color: var(--error); }
+.team-msg:empty { display: none; }
+.optional { color: var(--muted); font-weight: 600; letter-spacing: .06em; text-transform: none; }
+.check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; color: var(--text); font-weight: 500; }
+.check input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--gold); cursor: pointer; }
+.check input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.team-done { display: none; scroll-margin-top: 84px; }
+.team-done:focus { outline: none; }
+.team-done:target, .team-card.is-done .team-done { display: block; }
+.team-card.is-done .team-form { display: none; }
+.team-card:not(.is-done) .team-done .share { display: none; } /* share needs JS */
 
 /* ---------- gallery ---------- */
 .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
