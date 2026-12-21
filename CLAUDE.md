@@ -13,9 +13,10 @@ help that or at least not hurt it.
    `npm run smoke` in another shell (browser test, 24 checks, phone viewport).
    For visual or perf changes also look at screenshots and run Lighthouse (below).
 3. Commit with a clear message, push to `main`. Workers Builds auto-deploys (build `npm run build`, then `npx wrangler deploy`).
-4. Confirm the deploy succeeded (`npx wrangler deployments list` shows a new deployment a minute or
-   two after the push; then `curl -s https://playbeerleaguelegends.com/ | grep` for the change)
-   and give the owner the live URL. If Workers Builds is ever disconnected, `npm run deploy`
+4. Confirm the deploy succeeded: a minute or two after the push,
+   `curl -s https://playbeerleaguelegends.com/ | grep -o 'name="build" content="[0-9a-f]*"'` must show
+   the first 7 characters of `git rev-parse HEAD` (`npx wrangler deployments list` shows the history).
+   Then give the owner the live URL. If Workers Builds is ever disconnected, `npm run deploy`
    deploys from this machine.
 5. Anything needed from the owner goes in `TODO.md`.
 

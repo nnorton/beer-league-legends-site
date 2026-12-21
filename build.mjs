@@ -8,6 +8,7 @@
 
 import { readFile, writeFile, mkdir, readdir, rm, copyFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
+import { execSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "marked";
@@ -21,6 +22,12 @@ const SKIP_DIRS = new Set(["_partials", "_templates"]);
 
 const config = JSON.parse(await readFile(path.join(ROOT, "site.config.json"), "utf8"));
 const now = new Date();
+// Commit this build came from (Workers Builds sets WORKERS_CI_COMMIT_SHA). Shown in each page's
+// <head> as <meta name="build">, so a deploy can be confirmed with curl.
+const commit = (process.env.WORKERS_CI_COMMIT_SHA || (() => {
+  try { return execSync("git rev-parse HEAD", { cwd: ROOT, stdio: ["ignore", "pipe", "ignore"] }).toString().trim(); }
+  catch { return "unknown"; }
+})()).slice(0, 7);
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -33,9 +40,10 @@ const vars = {
   year: String(now.getFullYear()),
   cssHash: await hashOf("css/site.css"),
   jsHash: await hashOf("js/site.js"),
+  build: commit,
   analytics: config.analyticsToken
     ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${esc(config.analyticsToken)}"}'></script>`
-    : "<!-- Cloudflare Web Analytics is auto-injected by the Pages project (Metrics > Web Analytics). -->",
+    : "<!-- Cloudflare Web Analytics: automatic setup on the zone injects the beacon. -->",
 };
 
 // ---------- partials and rendering ----------
@@ -203,4 +211,4 @@ ${urls.map((u) => `  <url><loc>${config.siteUrl}${u.loc}</loc><lastmod>${u.lastm
 `,
 );
 
-console.log(`Built dist/ with ${posts.length} devlog post(s). css ${vars.cssHash} js ${vars.jsHash}`);
+console.log(`Built dist/ with ${posts.length} devlog post(s). build ${commit} css ${vars.cssHash} js ${vars.jsHash}`);
