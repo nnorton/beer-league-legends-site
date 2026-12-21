@@ -9,17 +9,14 @@ Done already: Porkbun API access, the Cloudflare zone for `playbeerleaguelegends
 nameservers with a 301 to the site). Hosting moved from Pages to **Workers**, so the
 old Pages steps are gone.
 
-### 1. Delete the leftover Porkbun parking records in Cloudflare DNS (1 minute)
-Email verified (done). Both Workers now exist, but Cloudflare won't attach a domain while
-old parking records sit on it, and Claude's login can't edit DNS.
+### 1. Delete the last leftover parking record (1 minute)
+The `www` and `*` records are gone and `www` now redirects (done). One record is left on the
+apex and blocks the site from attaching there.
 - [ ] dash.cloudflare.com > `playbeerleaguelegends.com` > **DNS** > **Records**.
-- [ ] Delete every record whose content is `uixie.porkbun.com` (or similar parking target):
-      the one named `playbeerleaguelegends.com` (or `@`), the one named `www` and the one
-      named `*`. Use each row's **Edit** > **Delete**.
-- [ ] **Keep** the two `MX` records and the `TXT` (`v=spf1 ...`) record: they run Porkbun
-      email forwarding.
-- [ ] That's it. Claude is watching DNS and deploys the site onto the domain as soon as the
-      records are gone.
+- [ ] Delete every **A**, **AAAA** or **CNAME** record whose Name is `playbeerleaguelegends.com`
+      (or `@`). Its content is an IP address or a Porkbun host.
+- [ ] **Keep**: the two `MX` records, the `TXT` record, and the `www` record of type **Worker**.
+- [ ] Claude is watching DNS and attaches the site the moment the record is gone.
 
 ### 2. Connect GitHub for auto-deploys (2 minutes; after step 1)
 - [ ] dash.cloudflare.com > **Workers & Pages** > click `beer-league-legends-site` >
