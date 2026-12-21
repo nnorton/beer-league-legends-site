@@ -315,8 +315,11 @@ the top of `site.css`.
   `wrangler.jsonc` `routes` (`wrangler deploy` creates its DNS record and certificate).
   `www` is a custom domain on `workers/www-redirect`, a 5-line Worker that 301s to the apex;
   it is not on Workers Builds: deploy it with `npx wrangler deploy -c workers/www-redirect/wrangler.jsonc`.
-  The zone is on Cloudflare (nameservers set at Porkbun). Its MX/SPF records point at
-  Porkbun email forwarding; keep them. `beerleaguelegends.net` stays on **Porkbun**
+  The zone is on Cloudflare (nameservers set at Porkbun). Its mail goes through Cloudflare
+  **Email Routing** (enabled 2026-12-21; MX route1-3.mx.cloudflare.net) so the Worker can email
+  the owner; the owner's alert address is a verified destination and the NOTIFY_TO secret.
+  SPF should be `v=spf1 include:_spf.mx.cloudflare.net ~all` (check with nslookup against
+  carla.ns.cloudflare.com). `beerleaguelegends.net` stays on **Porkbun**
   nameservers and URL-forwards (301, wildcard) to `https://playbeerleaguelegends.com` at Porkbun.
 - The wrangler OAuth token can deploy Workers and custom domains and read zones, but it
   cannot edit DNS records, rules or Web Analytics: those are dashboard steps for the owner.

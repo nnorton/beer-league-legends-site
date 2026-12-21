@@ -5,20 +5,18 @@ Most urgent first. Claude keeps this file current; tick items off by telling Cla
 Done: domains, HTTPS certificate, `www` and `beerleaguelegends.net` redirects, GitHub
 auto-deploys (Workers Builds), Web Analytics site added, the feedback database.
 
-## 0. Email alerts for suggestions and team signups (2 minutes)
+## 0. Email alerts: one record to fix (1 minute)
 
-The dashboard is live: https://playbeerleaguelegends.com/admin/ (username `admin`; Claude gave
-you the password in chat; keep it in your password manager). Email alerts are built and
-waiting on one Cloudflare setting that Claude's login can't change:
+Done 2026-12-21: the dashboard (https://playbeerleaguelegends.com/admin/, username `admin`,
+password from Claude in chat) and email alerts to your verified address through Cloudflare
+Email Routing. The domain's mail (MX) records now point at Cloudflare.
 
-- [ ] Cloudflare > click **playbeerleaguelegends.com** > **Email** > **Email Routing** >
-      **Get started** (or **Enable Email Routing**).
-- [ ] If it asks to create a custom address, you can skip it. When it shows DNS records,
-      click **Add records and enable**. It replaces the old Porkbun mail (MX) records for this
-      domain. Nothing uses them yet.
-- [ ] **Destination addresses** tab > **Add destination address** > the email that should
-      get alerts > open the verification email and click the link.
-- [ ] Tell Claude which address you verified. Claude points the alerts at it and sends a test.
+- [ ] **Fix the sender (SPF) record**, so alerts don't land in spam. Cloudflare >
+      **playbeerleaguelegends.com** > **DNS** > **Records** > the **TXT** record
+      `v=spf1 include:_spf.porkbun.com ~all` > **Edit** > change the content to
+      `v=spf1 include:_spf.mx.cloudflare.net ~all` > **Save**. (Or, if **Email Routing**
+      shows a "misconfigured" warning with a fix button, use that.)
+- [ ] If the first alert landed in Gmail's spam, open it and click **Not spam**.
 
 ## 1. Buttondown
 
