@@ -151,7 +151,10 @@ rename it (or accept a week of stale caches).
   Answers: `subscribed`, `already` (friendly), `pending` (Buttondown still wants
   confirmation: say so), `closed` (newsletter not accepting subscribers).
 - The key is the Worker secret `BUTTONDOWN_API_KEY` (set by the owner in the Cloudflare
-  dashboard; never in the repo, never on the client, never printed).
+  dashboard; never in the repo, never on the client, never printed). It must be type
+  **Secret**: a dashboard "Text" variable is deleted by the next `wrangler deploy`.
+  `npx wrangler secret list` (names only) must show it; check after any key change.
+  Never "fix" the dashboard's "update your wrangler config" prompt by putting it in `wrangler.jsonc`.
 - Fallback: anything else (no key, Buttondown error/429, over our rate limit) answers
   `fallback: true` and the page submits the same form to Buttondown's embed endpoint
   `https://buttondown.com/api/emails/embed-subscribe/beerleaguelegends` **in the same

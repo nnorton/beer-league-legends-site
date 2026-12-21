@@ -5,38 +5,20 @@ Most urgent first. Claude keeps this file current; tick items off by telling Cla
 Done: domains, HTTPS certificate, `www` and `beerleaguelegends.net` redirects, GitHub
 auto-deploys (Workers Builds), Web Analytics site added, the feedback database.
 
-## 1. Buttondown: make signups work (urgent: the list can't grow until this is done)
+## 1. Buttondown
 
-Right now Buttondown answers every signup with "This newsletter is not currently accepting
-new subscribers." The site is ready for the new flow (no popup, no confirmation email,
-"You're subscribed" on the page); it needs a Buttondown API key to switch on.
+Signups work (2026-12-21): the newsletter accepts subscribers, it's renamed "Beer League
+Legends Updates", the API key is a Cloudflare **Secret**, and a real signup with your
+address through the live site came back "You're subscribed" with no popup and no
+confirmation email.
 
-- [ ] **Open the newsletter to subscribers.** Log in at buttondown.com.
-      - If there's a banner asking you to confirm your email address, click the link in
-        that email first.
-      - **Settings > Subscribing** (buttondown.com/settings/subscribing): if "Private mode"
-        (or anything like "don't accept new subscribers") is on, turn it **off** and save.
-      - If a banner says the newsletter is **under review** or **paused**, email
-        concierge@buttondown.com: "Please enable new subscribers for my newsletter
-        beerleaguelegends; it collects signups for a video game launching February 2027
-        from my own site, playbeerleaguelegends.com."
-- [x] **Renamed from "My Awesome Newsletter"** (done 2026-12-21: the public page now reads
-      "Beer League Legends Updates"). Also check **Author** (the "From" name on every
-      email) in **Settings > General** says `Beer League Legends`.
-- [ ] **Create an API key.** **API > Keys** (buttondown.com/keys) > create a key. If it asks
-      for permissions, give it **Subscribers: write** and nothing else. Copy the key.
-      Don't paste it into chat, email or the repo.
-- [ ] **Give the key to the site (Cloudflare, about 1 minute).** dash.cloudflare.com >
-      **Workers & Pages** > `beer-league-legends-site` > **Settings** > **Variables and
-      Secrets** > **+ Add**:
-      - Type: **Secret**
-      - Variable name: `BUTTONDOWN_API_KEY` (exactly this)
-      - Value: paste the key
-      - **Deploy** (or Save). It takes effect right away and survives future deploys.
-- [ ] Tell Claude "Buttondown done". Claude signs up your address through the live site
-      (as you asked) and checks that it shows as an active subscriber with no confirmation email.
+- [ ] **Check the "From" name:** Buttondown > **Settings > General** > **Author** should
+      say `Beer League Legends` (it's the sender name on every email).
 - [ ] **Send yourself a test email:** Buttondown > **Emails** > **New email** > write a
       line > **Preview** > **Send draft** (or "Send test") to yourself.
+- If you ever replace the API key: Cloudflare > Workers & Pages > `beer-league-legends-site` >
+  Settings > Variables and Secrets > `BUTTONDOWN_API_KEY`, type **Secret** (a "Text"
+  variable is deleted by the next deploy). Never put it in `wrangler.jsonc`: that file is public.
 
 Good to know:
 - Skipping the confirmation email is per subscriber through the API, which is how the site
