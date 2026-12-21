@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en" data-share-text="{{shareText}}">
+<html lang="en" data-share-text="{{shareText}}" data-launch="{{launchMonth}}">
 <head>
-<!-- include head.html title="You're on deck · Beer League Legends" path="/thanks/" robots="noindex,follow" -->
+<!-- include head.html title="You're on the list · Beer League Legends" path="/thanks/" robots="noindex,follow" -->
 </head>
 <body>
 <!-- include sprite.html -->
@@ -9,10 +9,10 @@
 <main id="main">
   <div class="wrap">
     <section class="post" aria-labelledby="thanks-title">
-      <p class="post-meta">You're on deck</p>
-      <h1 id="thanks-title">Now confirm your email.</h1>
+      <p class="post-meta">You're on the list</p>
+      <h1 id="thanks-title">You're subscribed.</h1>
       <div class="prose">
-        <p>Buttondown just sent you a confirmation link. Tap it and you're in the lineup for launch day, {{launchMonth}}. Don't see it? Check spam or promotions, then drag it somewhere it belongs.</p>
+        <p>We'll email you the day Beer League Legends comes out, {{launchMonth}}, plus the occasional note from the dugout. If Buttondown sent you a confirmation link instead, tap it to finish.</p>
       </div>
       <div class="share share-box">
         <p class="share-title">Send this to your team chat</p>
@@ -23,7 +23,10 @@
         </div>
         <p class="share-status" role="status"></p>
       </div>
-      <p style="margin-top:28px"><a class="back-link" href="/">&larr; Back to the field</a></p>
+      <div class="feedback-box" id="feedback">
+        <!-- include feedback.html id="thanks" -->
+      </div>
+      <p class="thanks-back"><a class="back-link" href="/">&larr; Back to the field</a></p>
     </section>
   </div>
 </main>

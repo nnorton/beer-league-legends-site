@@ -63,8 +63,10 @@ owner's notes disagree, **ask the owner**.
     starts 1â€“1, foul with two strikes is out, ump calls illegal arcs in the air
     ("High!"/"Low!"; misses ~3 in 10), two home runs per team at the fenced field.
   - 16": big white 16" ball that dies off the bat (strongest hitters top out in the high
-    80s mph) and goes soft as the game goes on ("gone to mush"), 60 ft bases, no gloves,
-    barehanded catches can dislocate a finger.
+    80s mph) and goes soft as the game goes on ("gone to mush"), **70 ft bases** (the owner,
+    2026-12-21: "Bases are 70 ft in 12 inch as well as 16 inch"; the game repo's 16-inch
+    doc says 60 ft, so the site follows the owner), no gloves, barehanded catches can
+    dislocate a finger.
 - Settings: innings, home run limit, run rule, league time limit; Chirps and Drinking
   can each be turned off.
 - Modes: Play Now, Season (the Shirt Game; champions get t-shirts), Career, Home Run
@@ -94,7 +96,10 @@ owner's notes disagree, **ask the owner**.
   games at Lincoln Park and Stanton in his recorded voice. Never use his real name.
 - Original soundtrack: 37 songs by **The Duck Boys** on three albums (Homecomin9,
   Patchwork Peacocks, Duck Boys Anthems; label Ducks Fly Together). Plays on menus and
-  between innings, and during at-bats from a Bluetooth speaker on the cooler.
+  between innings, and during at-bats from a Bluetooth speaker on the cooler. All songs
+  are on Spotify: https://open.spotify.com/artist/2rZdRJnKnmP3TbH1eiLZgk (the owner,
+  2026-12-21). The site plays three 30 s clips (Swing Hard, Let's Play Ball, Rise Under
+  Neon Skies; Claude's pick, the owner said "make best judgement") and links to Spotify.
 - Made by one dev who manages a rec slowpitch team in Chicago. Swings and fielding
   animated from real game video; bench shouts and umpire calls recorded at real games.
   Don't name the dev or connect the dev to a specific team unless the owner says so.
@@ -113,17 +118,19 @@ Plain static site, no framework. `npm run build` (`build.mjs`) renders `src/` â†
 ```
 site.config.json      siteUrl, buttondownUsername (the ONE place), launch text, analyticsToken, share text
 build.mjs             templating ({{var}}, <!-- include x.html a="b" -->), devlog, sitemap, RSS
-src/index.html        the single landing page (hero, review, games, career, parks, gallery, soundtrack, about, final CTA)
-src/_partials/        head (SEO/OG), header, footer, sprite (SVG patch logo + icons), signup (the form)
+src/index.html        the single landing page (hero, review, games, career, parks, gallery, band CTA, soundtrack, about, final CTA)
+src/_partials/        head (SEO/OG), header, footer (+ sticky phone CTA bar), sprite (SVG icons), signup (the form), feedback (optional survey)
 src/_templates/       devlog index + post layouts
 src/thanks/           /thanks/ (noindex): the conversion page
 src/404.html, robots.txt, site.webmanifest, _headers (security + cache), _redirects
 src/css/site.css      one stylesheet; src/js/site.js one script (no deps)
-src/fonts/            self-hosted Barlow, Barlow Condensed (OFL), Yellowtail (Apache 2.0)
+src/fonts/            self-hosted Barlow 500 + Barlow Condensed 700 (OFL), the game's UI fonts
 src/media/            optimized video, gallery stills, audio clips, covers (committed)
-src/img/              og.jpg (1200x630), favicons, PWA icons (made by tools/make-images.mjs)
+src/img/              the game's crest logo (logo-*.webp), og.jpg (1200x630), favicons, PWA icons (tools/make-images.mjs)
+worker/index.js       the Worker: POST /api/subscribe (Buttondown API) and /api/feedback (D1); everything else = static assets
+migrations/           D1 schema for database bll-feedback (feedback answers, signup rate-limit log)
 devlog/*.md           devlog posts
-tools/                check.mjs, smoke.mjs, make-media.sh, make-images.mjs, porkbun.mjs
+tools/                check.mjs, smoke.mjs, make-media.sh, make-images.mjs, porkbun.mjs, feedback.mjs
 assets/               owner's large originals (gitignored; never commit them)
 ```
 
@@ -133,23 +140,51 @@ rename it (or accept a week of stale caches).
 
 ### Signup (most important)
 
-- Real `<form>` POSTing to `https://buttondown.com/api/emails/embed-subscribe/beerleaguelegends`
-  with `email`, `embed=1` and optional `tag` (radio: `plays-12-inch`, `plays-16-inch`,
-  `plays-both`, `plays-neither`). No API keys anywhere on the client.
-- Buttondown's docs say the endpoint must be a form action, **not** `fetch`, because
-  subscribers may need to follow its response (CAPTCHA / validation), and its
-  response is `X-Frame-Options: DENY`. So JS validates inline (including typo
-  suggestions like gmial.com), then lets the browser submit into a popup/new tab, and
-  swaps our form for "You're on deck, confirm your email" plus the share prompt (Web
-  Share API, copy-link fallback). Without JS the form posts straight to Buttondown.
+- The owner wants (2026-12-21): **no popup, no confirmation email, an in-page "You're
+  subscribed"**. So the form is email-only and JS validates inline (typo suggestions like
+  gmial.com), then `fetch`es `POST /api/subscribe {email}`. The Worker calls Buttondown's
+  API (`POST https://api.buttondown.com/v1/subscribers`, `Authorization: Token <key>`)
+  with `type: "regular"` (the only documented way to skip double opt-in: per subscriber,
+  via the API), `ip_address` (so Buttondown's firewall judges the visitor) and
+  `X-Buttondown-Collision-Behavior: overwrite` (upgrades an unconfirmed address).
+  The page then swaps the form for "You're subscribed" + share prompt + feedback survey.
+  Answers: `subscribed`, `already` (friendly), `pending` (Buttondown still wants
+  confirmation: say so), `closed` (newsletter not accepting subscribers).
+- The key is the Worker secret `BUTTONDOWN_API_KEY` (set by the owner in the Cloudflare
+  dashboard; never in the repo, never on the client, never printed).
+- Fallback: anything else (no key, Buttondown error/429, over our rate limit) answers
+  `fallback: true` and the page submits the same form to Buttondown's embed endpoint
+  `https://buttondown.com/api/emails/embed-subscribe/beerleaguelegends` **in the same
+  tab** (Buttondown's page, which asks for confirmation). Without JS the form posts there too.
+- Single opt-in means anyone could add anyone, so /api/subscribe allows 10 per visitor per
+  hour (`SUBSCRIBE_LIMIT_PER_HOUR`), counted in D1 `subscribe_log` by IP hashed with the
+  API key as salt, rows kept a day. Over the limit falls back (never refuses a person).
+  Buttondown's API also limits a newsletter to ~100 creates/day at first (grows over time;
+  support can raise it); beyond that, people get the fallback.
+- Tags are a paid Buttondown feature and the "What do you play?" question moved to the
+  feedback survey, so signups carry no tags.
 - Conversion tracking: Cloudflare Web Analytics has no custom events, so after a valid
   submit the page `history.pushState`s to `/thanks/` (the beacon counts History API
   navigations as page views). **Signup submissions = page views of `/thanks/`.**
   `/thanks/` is also a real page.
 - Repeat the CTA. Every page with content gets the signup partial
   (`<!-- include signup.html id="unique-id" variant="..." -->`; ids must be unique per page).
-- `tools/smoke.mjs` maps buttondown.com to a dead port, so tests never add subscribers.
-  Never submit test signups to the real list.
+- `tools/smoke.mjs` answers the browser's /api/subscribe itself (request interception) and
+  stubs buttondown.com, so it is safe against production. Against local `npm run dev` it
+  also tests the Worker's /api/subscribe, which the dev script points at a mock Buttondown
+  on :8799 (`--var BUTTONDOWN_API_URL`). Never submit test signups to the real list
+  (exception: the owner asked for their own address to be signed up as a real test).
+
+### Feedback survey (optional, after signup)
+
+- `src/_partials/feedback.html`, shown inside the success state and on `/thanks/`: what
+  they play (12"/16"/both/neither), where they play, what they want in the game.
+  JS `fetch`es `POST /api/feedback`; without JS it's a form post (303 to `/thanks/?feedback=sent`).
+- The Worker checks same-origin, size and a honeypot (`website`), then stores rows in D1
+  `bll-feedback` table `feedback` (email if known, answers, source form, country).
+- Read answers: `npm run feedback` (writes `feedback/feedback-<date>.csv`, gitignored,
+  and prints a summary). Schema changes: add `migrations/000N_*.sql`, then
+  `npx wrangler d1 migrations apply bll-feedback --remote` **before** pushing code that needs it.
 
 ### Devlog
 
@@ -182,27 +217,41 @@ their own words. Only verified facts.
     and Save-Data, and it has a pause button.
   - Trailer: click-to-play `trailer.mp4` (18 MB; the Workers static-asset per-file limit is 25 MiB).
   - Gallery: 8 square stills, 1080 + 540 WebP. Audio: three 30 s MP3 clips + covers.
-- `node tools/make-images.mjs` renders `src/img/og.jpg` and the icons via headless
-  Edge/Chrome (needs `build-tmp/og-still.jpg` from the `stills` step).
-- Use only assets the owner puts in `/assets` (plus the soundtrack clips above).
-  Commit only optimized versions.
+- `node tools/make-images.mjs` makes the crest logo WebPs, `og.jpg` and the icons from the
+  game's own branding (read-only from the game repo: `assets/branding/logo.png`,
+  `assets/icon/icon.png`, `steam/store/main_capsule.jpg`), with ffmpeg and headless Edge/Chrome.
+- Use only assets the owner puts in `/assets`, plus the soundtrack clips and the game's
+  branding above (the owner asked for both on 2026-12-21: "make sure the design of the
+  website and logo match the logo and design of the game itself"). Commit only optimized versions.
 
 ## Design
 
-Funny, warm, self-aware. Retro sports broadcast / vintage ballpark: chalk lines,
-scoreboard type (Barlow Condensed), a jersey-script wordmark (Yellowtail), a
-jersey-patch logo (SVG `#patch` in the sprite), warm stadium-light amber on a dark,
-warm background. Dark by default. Not esports neon. Mobile first (visitors come from
-team group chats): the signup must sit above the fold on a 390x844 phone.
-Colors live in CSS custom properties at the top of `site.css`.
+Funny, warm, self-aware, and it must **look like the game**: the game's crest logo (green
+Chicago skyline, cream "BEER LEAGUE", yellow "LEGENDS", red stars, beer glass, crossed bats),
+the hero modeled on its title screen (crest over the night ballpark), its UI palette (night
+navy `--bg #080b11`, slate panels, gold accent `--gold #ffd133`, crest green and red) and
+its UI fonts (Barlow, Barlow Condensed). Kicker labels have a gold left bar like the game's
+selected menu item. Dark only. Not esports neon. Colors live in CSS custom properties at
+the top of `site.css`.
+
+**The signup is the one call to action** (owner, 2026-12-21). Rules:
+- Solid gold fill is reserved for signup/share buttons; everything else is outline or ghost.
+- On a 390x844 phone the email field and button sit above the fold in the hero.
+- Signup forms ask for the email only. Optional questions come after, in the feedback survey.
+- The CTA repeats: hero, a mid-page band, the final section, every devlog page, and a
+  sticky bottom bar on phones that shows only while no signup form is on screen and never
+  after signing up (`localStorage bll-signed-up`). Desktop has the header button instead.
 
 ## Infrastructure
 
 - GitHub: `nnorton/beer-league-legends-site` (public). Push to `main` to deploy.
 - Hosting: **Cloudflare Workers with static assets** (not Pages: Cloudflare's dashboard
   steers new Git sites to Workers). `wrangler.jsonc` defines the assets-only Worker
-  `beer-league-legends-site` (serves `dist/`, `404.html` for misses, auto trailing slash).
-  No Worker script, so requests are free and unlimited. Workers applies `_headers` and
+`beer-league-legends-site` (serves `dist/`, `404.html` for misses, auto trailing slash).
+  Its script `worker/index.js` runs only for `/api/*` (`run_worker_first`), so page and
+  media requests stay free and unlimited; API calls count toward the 100k/day free Worker
+  requests. Bindings: D1 `FEEDBACK_DB` (database `bll-feedback`), secret
+  `BUTTONDOWN_API_KEY`. Secrets set in the dashboard survive deploys. Workers applies `_headers` and
   `_redirects`; `src/.assetsignore` stops them being served as files. Limits: 25 MiB per
   file, 20,000 files (Free).
 - Deploys: Workers Builds, connected in the dashboard (Worker > Settings > Builds), production
@@ -225,7 +274,8 @@ Colors live in CSS custom properties at the top of `site.css`.
 - Porkbun API: `node tools/porkbun.mjs <endpoint> [json]` reads `PORKBUN_API_KEY` /
   `PORKBUN_SECRET_KEY` from the environment. **Never print, log or write these keys
   anywhere.** Each domain needs "API Access" enabled at Porkbun.
-- Buttondown username: `beerleaguelegends` (only in `site.config.json`).
+- Buttondown username: `beerleaguelegends` (only in `site.config.json`). API key: Buttondown >
+  API > Keys (buttondown.com/keys), stored only as the Worker secret.
 
 ## Conventions
 

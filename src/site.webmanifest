@@ -4,8 +4,8 @@
   "description": "The slowpitch softball game for the beer league. Coming {{launchMonth}}.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#13100d",
-  "theme_color": "#13100d",
+  "background_color": "#080b11",
+  "theme_color": "#080b11",
   "icons": [
     { "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png" },

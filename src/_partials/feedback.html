@@ -1,0 +1,28 @@
+<form class="feedback js-feedback" action="/api/feedback" method="post" id="feedback-{{id}}" aria-labelledby="feedback-{{id}}-title">
+  <p class="feedback-kicker">Optional <span aria-hidden="true">&middot;</span> 30 seconds</p>
+  <p class="feedback-title" id="feedback-{{id}}-title">Help shape the game</p>
+  <p class="feedback-copy">Tell the dev where you play and what you want in it. Every answer gets read before launch.</p>
+  <input type="hidden" name="source" value="{{id}}">
+  <input type="hidden" name="email" value="" class="js-feedback-email">
+  <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+  <fieldset class="plays">
+    <legend class="field-label">What do you play?</legend>
+    <div class="chips">
+      <label class="chip"><input type="radio" name="plays" value="12-inch"><span>12&Prime;</span></label>
+      <label class="chip"><input type="radio" name="plays" value="16-inch"><span>16&Prime;</span></label>
+      <label class="chip"><input type="radio" name="plays" value="both"><span>Both</span></label>
+      <label class="chip"><input type="radio" name="plays" value="neither"><span>Neither, I just like the game</span></label>
+    </div>
+  </fieldset>
+  <div class="field">
+    <label class="field-label" for="where-{{id}}">Where do you play?</label>
+    <input class="field-input field-input--sm" id="where-{{id}}" name="where" type="text" maxlength="200" autocomplete="off" placeholder="City, park or league">
+  </div>
+  <div class="field">
+    <label class="field-label" for="wish-{{id}}">What do you want to see in the game?</label>
+    <textarea class="field-input field-textarea" id="wish-{{id}}" name="wish" rows="3" maxlength="2000" placeholder="A rule from your league, a feature, a field, a team..."></textarea>
+  </div>
+  <button type="submit" class="btn btn--secondary">Send to the dev</button>
+  <p class="feedback-msg" role="status"></p>
+  <p class="fine">Goes to the developer only, with the email you signed up with. Never shared, never added to the list.</p>
+</form>

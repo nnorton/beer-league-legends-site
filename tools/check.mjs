@@ -84,6 +84,16 @@ for (const f of files.filter((f) => f.endsWith(".html"))) {
     if (!m[0].includes(`embed-subscribe/${config.buttondownUsername}"`)) errors.push(`${rel}: signup form action is not Buttondown/${config.buttondownUsername}`);
     if (!/method="post"/.test(m[0])) errors.push(`${rel}: signup form must POST`);
   }
+  // signup forms carry only the email (+ embed). Extra questions belong in the optional
+  // feedback form after signup: every field before the button costs signups.
+  for (const m of html.matchAll(/<form[^>]*js-signup[^>]*>([\s\S]*?)<\/form>/g)) {
+    const names = [...m[1].matchAll(/name="([^"]+)"/g)].map((x) => x[1]).filter((n) => !["email", "embed"].includes(n));
+    if (names.length) errors.push(`${rel}: signup form has extra fields (${[...new Set(names)].join(", ")}); keep it to email only`);
+  }
+  // feedback forms post to our Worker
+  for (const m of html.matchAll(/<form[^>]*js-feedback[^>]*>/g)) {
+    if (!/action="\/api\/feedback"/.test(m[0]) || !/method="post"/.test(m[0])) errors.push(`${rel}: feedback form must POST to /api/feedback`);
+  }
 
   // SEO basics
   if (!/<title>[^<]{10,}<\/title>/.test(html)) errors.push(`${rel}: missing <title>`);
@@ -109,7 +119,7 @@ for (const f of files.filter((f) => f.endsWith(".html"))) {
   }
 }
 
-for (const req of ["robots.txt", "sitemap.xml", "favicon.ico", "img/og.jpg", "img/favicon.svg", "img/apple-touch-icon.png", "site.webmanifest", "404.html", "thanks/index.html", "devlog/index.html", "devlog/feed.xml", "_headers"]) {
+for (const req of ["robots.txt", "sitemap.xml", "favicon.ico", "img/og.jpg", "img/favicon-48.png", "img/logo-128.webp", "img/logo-420.webp", "img/logo-840.webp", "img/apple-touch-icon.png", "site.webmanifest", "404.html", "thanks/index.html", "devlog/index.html", "devlog/feed.xml", "_headers"]) {
   if (!(await exists(path.join(DIST, req)))) errors.push(`missing ${req}`);
 }
 

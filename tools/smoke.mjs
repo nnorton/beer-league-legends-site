@@ -3,11 +3,15 @@
 //   npm run dev            (in another terminal: serves dist/ on :8788)
 //   npm run smoke          (or: node tools/smoke.mjs http://127.0.0.1:8788)
 //
-// buttondown.com is mapped to a dead local port, so NO test signup ever reaches
-// the real list; the test records the form fields the browser would have sent.
+// NO test signup ever reaches the real list: the browser's calls to /api/subscribe are
+// answered by this script (request interception), so it is safe against production too,
+// and buttondown.com is mapped to a dead port with its form posts answered by a stub.
+// Against a local `npm run dev` it also tests the Worker's /api/subscribe directly,
+// with Buttondown's API replaced by a mock on :8799 (see the dev script's --var flags).
 
 import puppeteer from "puppeteer-core";
 import { existsSync } from "node:fs";
+import { createServer } from "node:http";
 
 const BASE = process.argv[2] || "http://127.0.0.1:8788";
 const browserPath = [
@@ -22,6 +26,12 @@ if (!browserPath) throw new Error("No Chrome/Edge found; set CHROME_PATH.");
 const results = [];
 const check = (name, ok, detail = "") => results.push({ name, ok: !!ok, detail });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// What the browser tests' fake /api/subscribe answers, by email.
+const MOCK_SUBSCRIBE = {
+  "already@example.com": { status: 200, json: { ok: true, status: "already" } },
+  "slow@example.com": { status: 429, json: { ok: false, error: "slow", fallback: true } },
+};
 
 const browser = await puppeteer.launch({
   executablePath: browserPath,
@@ -40,6 +50,25 @@ async function newPage(path = "/") {
   page.on("console", (m) => { if (m.type() === "error" && !/buttondown|ERR_CONNECTION_REFUSED/i.test(m.text())) page.errors.push(`console: ${m.text()}`); });
   page.on("requestfailed", (r) => { if (!/buttondown/.test(r.url())) page.errors.push(`requestfailed: ${r.url()}`); });
   page.on("response", (r) => { if (r.status() >= 400 && r.url().startsWith(BASE)) page.errors.push(`HTTP ${r.status()}: ${r.url()}`); });
+  page.subscribeCalls = [];
+  page.buttondownPosts = [];
+  await page.setRequestInterception(true);
+  page.on("request", (req) => {
+    if (req.isInterceptResolutionHandled()) return;
+    const url = req.url();
+    if (url.startsWith(BASE + "/api/subscribe")) {
+      let body = {};
+      try { body = JSON.parse(req.postData() || "{}"); } catch { /* keep {} */ }
+      page.subscribeCalls.push(body);
+      const reply = MOCK_SUBSCRIBE[body.email] || { status: 200, json: { ok: true, status: "subscribed" } };
+      return req.respond({ status: reply.status, contentType: "application/json", body: JSON.stringify(reply.json) });
+    }
+    if (/^https?:\/\/([a-z0-9-]+\.)*buttondown\.com\//.test(url)) {
+      page.buttondownPosts.push(req.postData() || "");
+      return req.respond({ status: 200, contentType: "text/html", body: "<!doctype html><title>stub</title><h1>Buttondown stub</h1>" });
+    }
+    req.continue();
+  });
   await page.evaluateOnNewDocument(() => {
     window.__sent = [];
     document.addEventListener("formdata", (e) => window.__sent.push([...e.formData.entries()]), true);
@@ -56,7 +85,24 @@ try {
   const vid = await page.$eval(".js-hero-video", (v) => ({ src: v.currentSrc, paused: v.paused, ready: v.readyState }));
   check("hero video loads the phone-size loop and plays", /hero-480\.(webm|mp4)$/.test(vid.src) && !vid.paused, JSON.stringify(vid));
 
+  // sticky phone CTA: hidden at the hero form, shown once no signup form is on screen
+  let bar = await page.$eval(".js-cta-bar", (b) => b.classList.contains("is-shown"));
+  await page.evaluate(() => document.getElementById("career").scrollIntoView());
+  await sleep(700);
+  const barMid = await page.$eval(".js-cta-bar", (b) => b.classList.contains("is-shown"));
+  check("sticky phone CTA appears once the hero form scrolls away", bar === false && barMid === true, JSON.stringify({ atHero: bar, midPage: barMid }));
+  await page.click(".js-cta-bar-btn");
+  await sleep(1800);
+  const focused = await page.evaluate(() => document.activeElement && document.activeElement.id);
+  bar = await page.$eval(".js-cta-bar", (b) => b.classList.contains("is-shown"));
+  check("tapping it focuses the closing signup form and the bar steps aside", focused === "email-final" && bar === false, JSON.stringify({ focused, bar }));
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await sleep(500);
+
   const form = "form[data-form='hero']";
+  const box = ".signup[data-signup='hero']";
+  const extraFields = await page.$$eval(".js-signup", (fs) => fs.flatMap((f) => [...f.elements].map((e) => e.name).filter((n) => n && !["email", "embed"].includes(n))));
+  check("signup forms ask for the email and nothing else", extraFields.length === 0, extraFields.join(","));
   // invalid email
   await page.type(`${form} input[type=email]`, "nope");
   await page.click(`${form} button[type=submit]`);
@@ -79,40 +125,58 @@ try {
   st = await page.$eval(`${form} input[type=email]`, (i) => i.value);
   check("tapping the suggestion fixes the email", st === "pat@gmail.com", st);
 
-  // valid submit (blocked from reaching Buttondown by host-resolver-rules)
+  // valid submit -> /api/subscribe (answered by the mock above), success shown in place
   await page.$eval(`${form} input[type=email]`, (i) => { i.value = ""; });
   await page.type(`${form} input[type=email]`, "smoke-test@example.com");
-  await page.click(`${form} input[value='plays-16-inch']`);
-  const popupPromise = new Promise((res) => browser.once("targetcreated", (t) => res(t)));
+  const pagesBefore = (await browser.pages()).length;
   await page.click(`${form} button[type=submit]`);
-  const popup = await Promise.race([popupPromise, sleep(3000).then(() => null)]);
-  await sleep(600);
-  st = await page.evaluate((sel) => {
+  await sleep(1000);
+  st = await page.evaluate((sel, boxSel) => {
     const f = document.querySelector(sel);
+    const b = document.querySelector(boxSel);
     return {
-      sent: window.__sent, target: f.target, action: f.action,
-      fieldsHidden: f.querySelector(".signup-fields").hidden, doneShown: !f.querySelector(".signup-done").hidden,
-      doneEmail: f.querySelector(".js-done-email").textContent, path: location.pathname, title: document.title,
+      fieldsHidden: f.hidden, doneShown: !b.querySelector(".signup-done").hidden,
+      title: b.querySelector(".js-done-title").textContent, copy: b.querySelector(".js-done-copy").textContent,
+      path: location.pathname,
     };
-  }, form);
-  const sent = Object.fromEntries(st.sent[0] || []);
-  check("valid submit posts email + tag + embed to Buttondown's embed endpoint",
-    sent.email === "smoke-test@example.com" && sent.tag === "plays-16-inch" && sent.embed === "1" &&
-    st.action === "https://buttondown.com/api/emails/embed-subscribe/beerleaguelegends", JSON.stringify({ sent, action: st.action }));
-  check("Buttondown's response opens in a separate window/tab", !!popup && (st.target === "bll-buttondown" || st.target === "_blank"), `target=${st.target}`);
-  check("success state replaces the form and names the email", st.fieldsHidden && st.doneShown && st.doneEmail === "smoke-test@example.com", JSON.stringify(st));
+  }, form, box);
+  const pagesAfter = (await browser.pages()).length;
+  check("valid submit sends just the email to /api/subscribe",
+    page.subscribeCalls.length === 1 && JSON.stringify(page.subscribeCalls[0]) === '{"email":"smoke-test@example.com"}',
+    JSON.stringify(page.subscribeCalls));
+  check("no popup, no new tab, nothing posted to Buttondown's page", pagesAfter === pagesBefore && page.buttondownPosts.length === 0,
+    JSON.stringify({ pagesBefore, pagesAfter, posts: page.buttondownPosts.length }));
+  check("success says \"You're subscribed\" in place, names the email, nothing to confirm",
+    st.fieldsHidden && st.doneShown && st.title === "You're subscribed" && st.copy.includes("smoke-test@example.com") && /Nothing to confirm/.test(st.copy),
+    JSON.stringify(st));
   check("conversion: URL becomes /thanks/ (Web Analytics page view)", st.path === "/thanks/", st.path);
-  if (popup) { const p = await popup.page().catch(() => null); if (p) await p.close().catch(() => {}); }
 
   // share prompt
-  const shareShown = await page.$eval(`${form} .js-share`, (b) => !b.hidden);
-  await page.click(`${form} .js-copy`);
+  const shareShown = await page.$eval(`${box} .js-share`, (b) => !b.hidden);
+  await page.click(`${box} .js-copy`);
   await sleep(300);
-  st = await page.$eval(`${form} .share-status`, (s) => s.textContent);
+  st = await page.$eval(`${box} .share-status`, (s) => s.textContent);
   check("share prompt: copy link gives feedback", st.length > 5, `${st} (Web Share button shown: ${shareShown})`);
 
+  // optional feedback after signup -> /api/feedback (local D1 under wrangler dev)
+  const fbEmail = await page.$eval(`${box} .js-feedback-email`, (i) => i.value);
+  check("feedback form knows the email they just signed up with", fbEmail === "smoke-test@example.com", fbEmail);
+  await page.click(`${box} .js-feedback button[type=submit]`);
+  await sleep(200);
+  st = await page.$eval(`${box} .feedback-msg`, (m) => m.textContent);
+  check("empty feedback asks for an answer instead of sending", /Pick an answer/.test(st), st);
+  await page.click(`${box} .js-feedback input[value='16-inch']`);
+  await page.type(`${box} .js-feedback input[name=where]`, "Smoke test park");
+  await page.type(`${box} .js-feedback textarea[name=wish]`, "Automated smoke test, please ignore.");
+  await page.click(`${box} .js-feedback button[type=submit]`);
+  await sleep(1200);
+  st = await page.$eval(`${box} .js-feedback`, (f) => ({ sent: f.classList.contains("is-sent"), msg: f.querySelector(".feedback-msg").textContent }));
+  check("feedback saves to /api/feedback and says thanks", st.sent && /Thanks/.test(st.msg), JSON.stringify(st));
+  bar = await page.$eval(".js-cta-bar", (b) => b.classList.contains("is-shown"));
+  check("sticky CTA stays hidden after signing up", bar === false);
+
   // final form still independent
-  st = await page.$eval("form[data-form='final'] .signup-fields", (d) => !d.hidden);
+  st = await page.$eval("form[data-form='final']", (d) => !d.hidden);
   check("the other signup form is untouched", st);
 
   // lightbox
@@ -155,17 +219,97 @@ try {
   check("home page: no console errors or failed requests", page.errors.length === 0, page.errors.join(" | "));
   await page.close();
 
+  // ---------- other signup outcomes (fresh pages) ----------
+  {
+    const p = await newPage("/");
+    const f = "form[data-form='final']", b = ".signup[data-signup='final']";
+    await p.type(`${f} input[type=email]`, "already@example.com");
+    await p.click(`${f} button[type=submit]`);
+    await sleep(800);
+    const s2 = await p.$eval(b, (x) => ({ shown: !x.querySelector(".signup-done").hidden, title: x.querySelector(".js-done-title").textContent, copy: x.querySelector(".js-done-copy").textContent }));
+    check("an address already on the list hears \"Already on the list\"", s2.shown && /Already on the list/.test(s2.title) && s2.copy.includes("already@example.com"), JSON.stringify(s2));
+    await p.close();
+  }
+  {
+    const p = await newPage("/");
+    const f = "form[data-form='hero']";
+    await p.type(`${f} input[type=email]`, "slow@example.com");
+    const before = (await browser.pages()).length;
+    await Promise.all([p.waitForNavigation({ timeout: 6000 }).catch(() => null), p.click(`${f} button[type=submit]`)]);
+    const posted = new URLSearchParams(p.buttondownPosts[0] || "");
+    const after = (await browser.pages()).length;
+    check("rate-limited or failed signups fall back to Buttondown's own form (same tab)",
+      posted.get("email") === "slow@example.com" && posted.get("embed") === "1" && /buttondown\.com/.test(p.url()) && after === before,
+      JSON.stringify({ posted: p.buttondownPosts, url: p.url(), before, after }));
+    await p.close();
+  }
+
   // ---------- other pages ----------
   for (const path of ["/devlog/", "/devlog/the-sign-up-sheet-is-open/", "/thanks/", "/definitely-not-a-page"]) {
     const p = await newPage(path);
     await sleep(400);
-    const info = await p.evaluate(() => ({ h1: document.querySelector("h1")?.textContent.trim(), forms: document.querySelectorAll(".js-signup").length, share: document.querySelectorAll(".js-copy").length }));
-    const okShape = path === "/thanks/" ? info.share > 0 : path.startsWith("/devlog") ? info.forms === 1 : /Foul ball/.test(info.h1 || "");
+    const info = await p.evaluate(() => ({ h1: document.querySelector("h1")?.textContent.trim(), forms: document.querySelectorAll(".js-signup").length, share: document.querySelectorAll(".js-copy").length, feedback: document.querySelectorAll(".js-feedback").length }));
+    const okShape = path === "/thanks/" ? info.share > 0 && info.feedback === 1 : path.startsWith("/devlog") ? info.forms === 1 : /Foul ball/.test(info.h1 || "");
     check(`${path} renders (${info.h1})`, info.h1 && okShape && p.errors.filter((e) => !(path.includes("definitely-not") && /404/.test(e))).length === 0, p.errors.join(" | "));
     await p.close();
   }
 } finally {
   await browser.close();
+}
+
+// ---------- the Worker's /api/subscribe (local dev only) ----------
+if (/^http:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(BASE)) {
+  const seen = [];
+  const replies = {
+    "new@example.com": [201, { id: "x", email_address: "new@example.com", type: "regular" }],
+    "pending@example.com": [201, { id: "x", email_address: "pending@example.com", type: "unactivated" }],
+    "dupe@example.com": [400, { code: "email_already_exists", detail: "That email address is already subscribed." }],
+    "closed@example.com": [400, { code: "newsletter_not_accepting_subscribers", detail: "Not accepting subscribers." }],
+    "gone@example.com": [400, { code: "subscriber_suppressed", detail: "This address unsubscribed." }],
+    "boom@example.com": [500, { detail: "oops" }],
+  };
+  const mock = createServer((req, res) => {
+    let raw = "";
+    req.on("data", (c) => { raw += c; });
+    req.on("end", () => {
+      let body = {};
+      try { body = JSON.parse(raw); } catch { /* keep {} */ }
+      seen.push({ path: req.url, auth: req.headers.authorization, collision: req.headers["x-buttondown-collision-behavior"], body });
+      const [status, json] = replies[body.email_address] || [500, {}];
+      res.writeHead(status, { "content-type": "application/json" });
+      res.end(JSON.stringify(json));
+    });
+  });
+  try {
+    await new Promise((ok, bad) => mock.once("error", bad).listen(8799, "127.0.0.1", ok));
+    const api = async (payload, headers = { origin: BASE }) => {
+      const r = await fetch(BASE + "/api/subscribe", { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(payload) });
+      return { status: r.status, body: await r.json().catch(() => null) };
+    };
+    let r = await api({ email: "new@example.com" }, {});
+    check("API: cross-site posts are refused", r.status === 403, JSON.stringify(r));
+    r = await api({ email: "not-an-email" });
+    check("API: a bad email is refused before Buttondown hears of it", r.status === 400 && r.body.error === "email" && seen.length === 0, JSON.stringify(r));
+    r = await api({ email: "new@example.com" });
+    const call = seen[seen.length - 1] || {};
+    check("API: a new address is subscribed as a regular (no confirmation) subscriber",
+      r.body && r.body.ok && r.body.status === "subscribed" && call.path === "/v1/subscribers" && call.auth === "Token dev-only-not-a-key" &&
+      call.collision === "overwrite" && call.body.email_address === "new@example.com" && call.body.type === "regular",
+      JSON.stringify({ r, call }));
+    r = await api({ email: "pending@example.com" });
+    check("API: if Buttondown still wants confirmation, the page is told so", r.body && r.body.ok && r.body.status === "pending", JSON.stringify(r));
+    r = await api({ email: "dupe@example.com" });
+    check("API: an address already on the list is a friendly success", r.body && r.body.ok && r.body.status === "already", JSON.stringify(r));
+    r = await api({ email: "closed@example.com" });
+    check("API: a closed newsletter is reported, not retried elsewhere", r.body && !r.body.ok && r.body.error === "closed" && !r.body.fallback, JSON.stringify(r));
+    r = await api({ email: "gone@example.com" });
+    const r2 = await api({ email: "boom@example.com" });
+    check("API: anything else hands the visitor to Buttondown's own form", r.body && r.body.fallback && r2.body && r2.body.fallback, JSON.stringify([r, r2]));
+  } catch (err) {
+    check("API: mock Buttondown on :8799 and the dev server", false, String(err && err.message));
+  } finally {
+    mock.close();
+  }
 }
 
 let failed = 0;

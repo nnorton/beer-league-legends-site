@@ -1,7 +1,7 @@
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <div class="footer-brand">
-      <svg class="footer-patch" viewBox="0 0 120 120" aria-hidden="true"><use href="#patch"/></svg>
+      <img class="footer-crest" src="/img/logo-128.webp" width="128" height="104" alt="" loading="lazy" decoding="async">
       <div>
         <p class="footer-name">Beer League Legends</p>
         <p class="footer-when">Coming {{launchMonth}} to PC</p>
@@ -19,7 +19,12 @@
     </nav>
     <div class="footer-fine">
       <p>&copy; {{year}} Beer League Legends. Made in Chicago.</p>
-      <p>The fields are modeled on real Chicago parks. Beer League Legends is not affiliated with or endorsed by the Chicago Park District or any league. Email list by Buttondown; cookie-free analytics by Cloudflare.</p>
+      <p>The fields are modeled on real Chicago parks. Beer League Legends is not affiliated with or endorsed by the Chicago Park District or any league. Email list by Buttondown; cookie-free analytics and feedback storage by Cloudflare.</p>
     </div>
   </div>
 </footer>
+
+<div class="cta-bar js-cta-bar" hidden>
+  <p class="cta-bar-when"><span>Coming</span> {{launchShort}}</p>
+  <a class="btn btn--primary js-cta-bar-btn" href="/#join">Get notified at launch</a>
+</div>

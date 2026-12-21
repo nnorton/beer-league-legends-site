@@ -57,12 +57,45 @@
     trackedConversion = true;
     try {
       history.pushState({ bll: "thanks" }, "", "/thanks/");
-      document.title = "You're on deck · Beer League Legends";
+      document.title = "You're on the list · Beer League Legends";
     } catch (_) { /* ignore */ }
   }
 
+  const LAUNCH = document.documentElement.dataset.launch || "February 2027";
+  const DONE_COPY = {
+    subscribed: ["You're subscribed", "We'll email ", " the day Beer League Legends comes out, " + LAUNCH + ". Nothing to confirm."],
+    already: ["Already on the list", "", " is already signed up. We'll email you the day it's out, " + LAUNCH + "."],
+    pending: ["One more step", "Buttondown sent a confirmation link to ", ". Tap it and you're on the list for launch day."],
+  };
+
+  function showDone(form, email, status) {
+    const box = form.closest(".signup") || form.parentElement;
+    const done = $(".signup-done", box);
+    const [title, before, after] = DONE_COPY[status] || DONE_COPY.subscribed;
+    $(".js-done-title", done).textContent = title;
+    const copy = $(".js-done-copy", done);
+    const strong = document.createElement("strong");
+    strong.textContent = email;
+    copy.replaceChildren(before, strong, after);
+    $$(".js-feedback-email", box).forEach((i) => { i.value = email; });
+    form.classList.add("is-sent");
+    form.hidden = true;
+    done.hidden = false;
+    done.focus({ preventScroll: true });
+    done.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+    trackConversion();
+    signedUp = true;
+    updateCta();
+    try { localStorage.setItem("bll-signed-up", "1"); sessionStorage.setItem("bll-email", email); } catch (_) {}
+  }
+
+  // Signups go through our Worker (/api/subscribe -> Buttondown's API), so the visitor
+  // stays on the page and sees "You're subscribed" right here. If the Worker can't do it
+  // (no API key yet, Buttondown hiccup), the form falls back to Buttondown's own embed
+  // endpoint in this tab, which is also what happens without JavaScript.
   $$(".js-signup").forEach((form) => {
     const input = $('input[type="email"]', form);
+    const button = $('button[type="submit"]', form);
     let warnedFix = null;
 
     input.addEventListener("input", () => { if (input.hasAttribute("aria-invalid")) clearFieldError(form, input); });
@@ -72,19 +105,18 @@
       if (!r.ok && !r.fix) showFieldError(form, input, r);
     });
 
-    form.addEventListener("submit", (e) => {
-      if (form.classList.contains("is-sent")) { e.preventDefault(); return; }
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (form.classList.contains("is-sent") || form.classList.contains("is-sending")) return;
       const r = validate(input);
       // A typo suggestion is shown once; submitting again sends what they typed.
       if (!r.ok && !(r.fix && warnedFix === input.value.trim())) {
-        e.preventDefault();
         if (r.fix) warnedFix = input.value.trim();
         showFieldError(form, input, r);
         input.focus();
         return;
       }
       if (!navigator.onLine) {
-        e.preventDefault();
         showFieldError(form, input, { msg: "You look offline. Check your connection and try again." });
         return;
       }
@@ -92,25 +124,29 @@
       const email = input.value.trim();
       input.value = email;
 
-      // Open Buttondown's response in a small window (a new tab on phones) so our
-      // page stays put for the share prompt. Popup blocked? Fall back to _blank.
-      const win = window.open("", "bll-buttondown", "popup=yes,width=560,height=720");
-      form.target = win ? "bll-buttondown" : "_blank";
       form.classList.add("is-sending");
+      const label = button.textContent;
+      button.textContent = "Signing you up...";
+      let res = null;
+      try {
+        const resp = await fetch("/api/subscribe", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email }) });
+        res = await resp.json().catch(() => null);
+      } catch (_) { res = null; }
+      form.classList.remove("is-sending");
+      button.textContent = label;
 
-      // Let the browser build and send the submission first, then swap the UI.
-      setTimeout(() => {
-        form.classList.remove("is-sending");
-        form.classList.add("is-sent");
-        $(".signup-fields", form).hidden = true;
-        const done = $(".signup-done", form);
-        $(".js-done-email", done).textContent = email;
-        done.hidden = false;
-        done.focus({ preventScroll: true });
-        done.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
-        trackConversion();
-        try { localStorage.setItem("bll-signed-up", "1"); } catch (_) {}
-      }, 60);
+      if (res && res.ok) { showDone(form, email, res.status); return; }
+      const msgs = {
+        email: "That doesn't look like an email address. Check for typos?",
+        slow: "That's a lot of signups from one place. Give it a few minutes and try again.",
+        closed: "Signups are paused for a moment. Please try again soon.",
+      };
+      if (res && !res.fallback && msgs[res.error]) { showFieldError(form, input, { msg: msgs[res.error] }); input.focus(); return; }
+
+      // Hand off to Buttondown's own signup page in this tab (no popup).
+      try { localStorage.setItem("bll-signed-up", "1"); } catch (_) {}
+      form.target = "_self";
+      HTMLFormElement.prototype.submit.call(form);
     });
   });
 
@@ -169,17 +205,81 @@
     });
   });
 
-  /* ---------------- header CTA: quiet while a signup form is on screen ---------------- */
+  /* ---------------- "get notified" shortcuts ----------------
+     Desktop: the header button. Phones: a sticky bar in the thumb zone. Both stay out of
+     the way while a signup form is on screen, and the bar is gone once you've signed up. */
   const headerCta = $(".header-cta");
-  const forms = $$(".js-signup");
-  if (headerCta && forms.length && "IntersectionObserver" in window) {
-    const visible = new Set();
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => (en.isIntersecting ? visible.add(en.target) : visible.delete(en.target)));
-      headerCta.classList.toggle("is-quiet", visible.size > 0);
-    }, { threshold: 0.25 });
-    forms.forEach((f) => io.observe(f));
+  const bar = $(".js-cta-bar");
+  const signupBoxes = $$(".signup");
+  const visibleForms = new Set();
+  let signedUp = location.pathname === "/thanks/";
+  try { if (localStorage.getItem("bll-signed-up")) signedUp = true; } catch (_) {}
+  let barReady = false;
+  function updateCta() {
+    const formOnScreen = visibleForms.size > 0;
+    if (headerCta) headerCta.classList.toggle("is-quiet", formOnScreen);
+    if (bar) bar.classList.toggle("is-shown", barReady && !signedUp && !formOnScreen);
   }
+  if (bar && !signedUp) {
+    bar.hidden = false;
+    document.body.classList.add("has-cta-bar");
+    // Nothing pops up in the first moments of a visit.
+    setTimeout(() => { barReady = true; updateCta(); }, 1200);
+    $(".js-cta-bar-btn", bar).addEventListener("click", (e) => {
+      // Jump to the last signup form on this page and put the cursor in it.
+      const target = signupBoxes[signupBoxes.length - 1];
+      const input = target && $('input[type="email"]', target);
+      if (!input || input.closest("[hidden]")) return; // follow the link to /#join instead
+      e.preventDefault();
+      target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      setTimeout(() => input.focus({ preventScroll: true }), reduceMotion ? 0 : 450);
+    });
+  }
+  if ("IntersectionObserver" in window && signupBoxes.length) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => (en.isIntersecting ? visibleForms.add(en.target) : visibleForms.delete(en.target)));
+      updateCta();
+    }, { threshold: 0.2 });
+    signupBoxes.forEach((f) => io.observe(f));
+  }
+
+  /* ---------------- "help shape the game" (optional, after signup) ---------------- */
+  // Posts to our own Worker (/api/feedback -> D1). Without JS it's a plain form post
+  // that comes back to /thanks/?feedback=sent.
+  let savedEmail = "";
+  try { savedEmail = sessionStorage.getItem("bll-email") || ""; } catch (_) {}
+  $$(".js-feedback").forEach((fb) => {
+    const msg = $(".feedback-msg", fb);
+    const emailField = $(".js-feedback-email", fb);
+    if (emailField && !emailField.value && savedEmail) emailField.value = savedEmail;
+    const sent = () => {
+      fb.classList.add("is-sent");
+      msg.classList.remove("is-error");
+      msg.textContent = "Got it. Thanks for helping build the game.";
+    };
+    if (fb.id === "feedback-thanks" && /[?&]feedback=sent/.test(location.search)) sent();
+    fb.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(fb));
+      if (!data.plays && !(data.where || "").trim() && !(data.wish || "").trim()) {
+        msg.classList.add("is-error");
+        msg.textContent = "Pick an answer or type something first.";
+        return;
+      }
+      const btn = $('button[type="submit"]', fb);
+      btn.disabled = true;
+      try {
+        const res = await fetch(fb.action, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+        if (!res.ok) throw new Error(String(res.status));
+        sent();
+      } catch (_) {
+        msg.classList.add("is-error");
+        msg.textContent = "That didn't send. Check your connection and try again.";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
 
   /* ---------------- hero video ---------------- */
   const video = $(".js-hero-video");

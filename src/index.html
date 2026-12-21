@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en" data-share-text="{{shareText}}">
+<html lang="en" data-share-text="{{shareText}}" data-launch="{{launchMonth}}">
 <head>
 <!-- include head.html -->
-<link rel="preload" href="/media/video/hero-poster.webp" as="image" type="image/webp" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="/img/logo-420.webp" imagesrcset="/img/logo-420.webp 420w, /img/logo-840.webp 840w" imagesizes="(min-width: 960px) 380px, 58vw" fetchpriority="high">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -34,38 +34,33 @@
 
 <main id="main">
 
-  <!-- ============ HERO ============ -->
+  <!-- ============ HERO (modeled on the game's title screen) ============ -->
   <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-bg">
+      <video class="hero-video js-hero-video" muted loop playsinline preload="none" disablepictureinpicture width="720" height="720"
+        poster="/media/video/hero-poster.webp" aria-label="Gameplay montage: a night game from above, two batters, the benches clearing, a diving catch and a championship celebration"
+        data-src-720-webm="/media/video/hero-720.webm" data-src-720-mp4="/media/video/hero-720.mp4"
+        data-src-480-webm="/media/video/hero-480.webm" data-src-480-mp4="/media/video/hero-480.mp4"></video>
+      <button type="button" class="video-toggle js-video-toggle" aria-pressed="false" hidden>
+        <svg class="when-playing" aria-hidden="true"><use href="#i-pause"/></svg>
+        <svg class="when-paused" aria-hidden="true"><use href="#i-play"/></svg>
+        <span class="sr-only js-video-toggle-label">Pause background video</span>
+      </button>
+    </div>
     <div class="wrap hero-inner">
-      <div class="hero-copy">
-        <p class="eyebrow">Slowpitch softball <span aria-hidden="true">&middot;</span> PC <span aria-hidden="true">&middot;</span> 1&ndash;2 players</p>
-        <h1 id="hero-title" class="wordmark">
-          <span class="wordmark-top">Beer League</span>
-          <span class="wordmark-script">Legends</span>
-        </h1>
-        <p class="lede">The softball game for the beer league, not the pros. Play 12-inch or Chicago 16-inch on seven real Chicago park fields, chirp the other bench, and chase the only trophy that matters: the t-shirt.</p>
-        <p class="scoreboard"><span class="scoreboard-label">Coming</span> <span class="scoreboard-value">February 2027</span></p>
+      <h1 id="hero-title" class="hero-crest">
+        <img src="/img/logo-420.webp" srcset="/img/logo-420.webp 420w, /img/logo-840.webp 840w" sizes="(min-width: 960px) 380px, 58vw" width="840" height="684" alt="Beer League Legends" fetchpriority="high" decoding="async">
+      </h1>
+      <p class="eyebrow">Slowpitch softball <span aria-hidden="true">&middot;</span> PC <span aria-hidden="true">&middot;</span> 1&ndash;2 players</p>
+      <p class="lede">The softball game for the beer league, not the pros. Play 12-inch or Chicago 16-inch on seven real Chicago park fields, chirp the other bench, and chase the only trophy that matters: the t-shirt.</p>
+      <div class="cta-card">
+        <p class="cta-when"><span class="cta-when-label">Opening day</span> <span class="cta-when-date">{{launchMonth}}</span></p>
         <!-- include signup.html id="hero" variant="hero" -->
-        <a class="trailer-link js-trailer" href="/media/video/trailer.mp4">
-          <span class="trailer-link-icon" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
-          <span>Watch the trailer <span class="trailer-link-time">1:12</span></span>
-        </a>
       </div>
-
-      <div class="hero-media">
-        <div class="monitor">
-          <video class="hero-video js-hero-video" muted loop playsinline preload="none" disablepictureinpicture width="720" height="720"
-            poster="/media/video/hero-poster.webp" aria-label="Gameplay montage: a night game from above, two batters, the benches clearing, a diving catch and a championship celebration"
-            data-src-720-webm="/media/video/hero-720.webm" data-src-720-mp4="/media/video/hero-720.mp4"
-            data-src-480-webm="/media/video/hero-480.webm" data-src-480-mp4="/media/video/hero-480.mp4"></video>
-          <span class="monitor-bug" aria-hidden="true"><span class="rec-dot"></span>Live from the park</span>
-          <button type="button" class="monitor-toggle js-video-toggle" aria-pressed="false" hidden>
-            <svg class="when-playing" aria-hidden="true"><use href="#i-pause"/></svg>
-            <svg class="when-paused" aria-hidden="true"><use href="#i-play"/></svg>
-            <span class="sr-only js-video-toggle-label">Pause background video</span>
-          </button>
-        </div>
-      </div>
+      <a class="trailer-link js-trailer" href="/media/video/trailer.mp4">
+        <span class="trailer-link-icon" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
+        <span>Watch the trailer <span class="trailer-link-time">1:12</span></span>
+      </a>
     </div>
   </section>
 
@@ -113,7 +108,7 @@
           <h3 class="game-title">No gloves. Chicago's own game.</h3>
           <dl class="specs">
             <div><dt>Ball</dt><dd>16&Prime;, big and white</dd></div>
-            <div><dt>Bases</dt><dd>60 ft</dd></div>
+            <div><dt>Bases</dt><dd>70 ft</dd></div>
             <div><dt>Gloves</dt><dd>Absolutely not</dd></div>
             <div><dt>Legal arc</dt><dd>6&ndash;14 ft</dd></div>
           </dl>
@@ -312,13 +307,25 @@
     </div>
   </section>
 
+  <!-- ============ MID-PAGE SIGNUP ============ -->
+  <section class="band" aria-labelledby="band-title">
+    <div class="wrap band-inner">
+      <div class="band-copy">
+        <p class="kicker">Between innings</p>
+        <h2 id="band-title">Want it on your PC in {{launchMonth}}?</h2>
+        <p>Get one email the day it's out. That's the whole deal.</p>
+      </div>
+      <!-- include signup.html id="mid" variant="band" -->
+    </div>
+  </section>
+
   <!-- ============ SOUNDTRACK ============ -->
   <section class="section" id="soundtrack" aria-labelledby="soundtrack-title">
     <div class="wrap soundtrack">
       <header class="section-head">
         <p class="kicker">Original soundtrack</p>
         <h2 id="soundtrack-title">37 songs. Three albums. One Bluetooth speaker on a cooler.</h2>
-        <p class="section-lede">The whole soundtrack is original, by The Duck Boys. It plays on the menus and between innings. During at-bats it keeps going, quieter, from a Bluetooth speaker somebody brought and set on the cooler by the home bench. Turn it up, down or off. Here are three clips. Nothing plays until you press play.</p>
+        <p class="section-lede">The whole soundtrack is original, by The Duck Boys. It plays on the menus and between innings. During at-bats it keeps going, quieter, from a Bluetooth speaker somebody brought and set on the cooler by the home bench. Turn it up, down or off. Here are three clips (nothing plays until you press play), and the full albums are on Spotify.</p>
       </header>
 
       <ul class="tracks">
@@ -365,6 +372,7 @@
           <audio preload="none" src="/media/audio/rise-under-neon-skies.mp3"></audio>
         </li>
       </ul>
+      <p class="soundtrack-more"><a class="btn btn--ghost" href="https://open.spotify.com/artist/2rZdRJnKnmP3TbH1eiLZgk" target="_blank" rel="noopener">Listen to The Duck Boys on Spotify<span class="sr-only"> (opens in a new tab)</span></a></p>
     </div>
   </section>
 
@@ -398,7 +406,7 @@
   <section class="section section--join" id="join" aria-labelledby="join-title">
     <div class="wrap">
       <div class="join">
-        <svg class="join-patch" viewBox="0 0 120 120" aria-hidden="true"><use href="#patch"/></svg>
+        <img class="join-crest" src="/img/logo-420.webp" width="420" height="342" alt="" loading="lazy" decoding="async">
         <p class="kicker">Opening day: {{launchMonth}}</p>
         <h2 id="join-title">The sign-up sheet is open.</h2>
         <p class="join-lede">Get one email the day Beer League Legends comes out, plus the occasional note from the dugout. Then send it to your team chat, because somebody has to.</p>
