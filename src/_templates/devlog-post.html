@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-share-text="{{shareText}}">
+<head>
+<!-- include head.html -->
+<meta property="article:published_time" content="{{postDate}}">
+</head>
+<body>
+<!-- include sprite.html -->
+<!-- include header.html -->
+<main id="main">
+  <div class="wrap">
+    <article class="post">
+      <a class="back-link" href="/devlog/">&larr; All devlog posts</a>
+      <p class="post-meta"><time datetime="{{postDate}}">{{postDateHuman}}</time> &middot; {{postAuthor}}</p>
+      <h1>{{postTitle}}</h1>
+      <div class="prose">
+{{postBody}}
+      </div>
+    </article>
+    <section class="post-cta" aria-labelledby="post-join">
+      <h2 id="post-join">Get notified at launch</h2>
+      <!-- include signup.html id="post" variant="inline" -->
+    </section>
+  </div>
+</main>
+<!-- include footer.html -->
+</body>
+</html>

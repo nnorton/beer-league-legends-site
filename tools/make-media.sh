@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# Builds every optimized media file the site serves from the large originals.
+#
+#   bash tools/make-media.sh            # everything
+#   bash tools/make-media.sh hero       # one group: hero | trailer | stills | audio
+#
+# Inputs (never committed; see .gitignore):
+#   assets/Beer League Legends Trailer v3.mp4   1080x1350 (4:5), 72 s, gameplay in the
+#                                                top 1080x1080, caption band below
+# Soundtrack clips and album covers are read (read-only!) from the game repo, as the
+# owner directed for the soundtrack teaser. Nothing is ever written there.
+#
+# Outputs go to src/media/ and are committed.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+TRAILER="assets/Beer League Legends Trailer v3.mp4"
+GAME="${GAME_REPO:-$HOME/code/slowpitch-sim-readonly}"
+MUSIC="$GAME/assets/audio/music"
+OUT="src/media"
+FF="ffmpeg -hide_banner -loglevel error -y"
+WHAT="${1:-all}"
+
+mkdir -p "$OUT/video" "$OUT/gallery" "$OUT/audio" "$OUT/covers"
+
+webp() { # webp <in> <out> <filter> [quality]
+  $FF -i "$1" -vf "$3" -frames:v 1 -c:v libwebp -quality "${4:-80}" -compression_level 6 "$2"
+}
+
+if [[ $WHAT == all || $WHAT == hero ]]; then
+  echo "== hero loop (muted, ~11 s montage of the square gameplay area)"
+  # Segments sit inside the trailer's shots (cuts at 2.37, 16.33/19.1, 28.87/31.67,
+  # 44.2/46.97, 47.77/49.17) so no frame of a neighbouring shot sneaks in.
+  GRAPH="[0:v]split=5[a][b][c][d][e];
+    [a]trim=0.45:2.30,setpts=PTS-STARTPTS[s1];
+    [b]trim=16.42:18.98,setpts=PTS-STARTPTS[s2];
+    [c]trim=28.95:31.60,setpts=PTS-STARTPTS[s3];
+    [d]trim=44.28:46.90,setpts=PTS-STARTPTS[s4];
+    [e]trim=47.85:49.10,setpts=PTS-STARTPTS[s5];
+    [s1][s2][s3][s4][s5]concat=n=5:v=1:a=0,crop=1080:1080:0:0,fps=30,format=yuv420p"
+  for size in 720 480; do
+    $FF -i "$TRAILER" -filter_complex "$GRAPH,scale=$size:$size:flags=lanczos[v]" -map "[v]" -an \
+      -c:v libvpx-vp9 -b:v 0 -crf $([[ $size == 720 ]] && echo 36 || echo 38) -row-mt 1 -deadline good -cpu-used 1 -g 90 \
+      "$OUT/video/hero-$size.webm"
+    $FF -i "$TRAILER" -filter_complex "$GRAPH,scale=$size:$size:flags=lanczos[v]" -map "[v]" -an \
+      -c:v libx264 -preset slow -crf $([[ $size == 720 ]] && echo 27 || echo 28) -profile:v high -pix_fmt yuv420p -movflags +faststart \
+      "$OUT/video/hero-$size.mp4"
+  done
+  # Poster = the loop's first frame (0.45 s, just past the trailer's fade from black).
+  $FF -ss 0.45 -i "$TRAILER" -vf "crop=1080:1080:0:0,scale=720:720:flags=lanczos" -frames:v 1 -c:v libwebp -quality 72 -compression_level 6 "$OUT/video/hero-poster.webp"
+  $FF -ss 0.45 -i "$TRAILER" -vf "crop=1080:1080:0:0,scale=720:720:flags=lanczos" -frames:v 1 -q:v 5 "$OUT/video/hero-poster.jpg"
+fi
+
+if [[ $WHAT == all || $WHAT == trailer ]]; then
+  echo "== trailer (click to play, with sound; must stay under Pages' 25 MiB per-file limit)"
+  $FF -i "$TRAILER" -c:v libx264 -preset slow -crf 24 -profile:v high -pix_fmt yuv420p -movflags +faststart \
+    -c:a aac -b:a 128k "$OUT/video/trailer.mp4"
+  # Poster: the logo crest over the field at 12.5 s, full 4:5 frame.
+  $FF -ss 12.5 -i "$TRAILER" -vf "scale=720:900:flags=lanczos" -frames:v 1 -c:v libwebp -quality 78 "$OUT/video/trailer-poster.webp"
+  $FF -ss 12.5 -i "$TRAILER" -vf "scale=720:900:flags=lanczos" -frames:v 1 -q:v 4 "$OUT/video/trailer-poster.jpg"
+fi
+
+if [[ $WHAT == all || $WHAT == stills ]]; then
+  echo "== gallery stills (square gameplay crop, 1080 + 540)"
+  while read -r t name; do
+    [[ -z $t ]] && continue
+    $FF -ss "$t" -i "$TRAILER" -vf "crop=1080:1080:0:0" -frames:v 1 -c:v libwebp -quality 82 -compression_level 6 "$OUT/gallery/$name-1080.webp"
+    $FF -ss "$t" -i "$TRAILER" -vf "crop=1080:1080:0:0,scale=540:540:flags=lanczos" -frames:v 1 -c:v libwebp -quality 76 -compression_level 6 "$OUT/gallery/$name-540.webp"
+  done <<'EOF'
+0.8  under-the-lights
+14.8 fences-optional
+17.5 square-it-up
+23.0 cheers
+60.5 benches-clear
+38.5 arc-check
+35.5 hall-of-fame
+48.5 champions
+EOF
+  # Full-quality JPG for composing the share image (tools/make-images.mjs)
+  mkdir -p build-tmp
+  $FF -ss 17.5 -i "$TRAILER" -vf "crop=1080:1080:0:0" -frames:v 1 -q:v 2 build-tmp/og-still.jpg
+  $FF -ss 0.8 -i "$TRAILER" -vf "crop=1080:1080:0:0" -frames:v 1 -q:v 2 build-tmp/og-still-2.jpg
+fi
+
+if [[ $WHAT == all || $WHAT == audio ]]; then
+  echo "== soundtrack teaser clips (30 s each, faded) and covers"
+  while read -r start src name title album; do
+    [[ -z $start ]] && continue
+    $FF -ss "$start" -t 30 -i "$MUSIC/$src" -af "afade=t=in:st=0:d=1.5,afade=t=out:st=27:d=3" \
+      -c:a libmp3lame -b:a 128k -ar 44100 -map_metadata -1 \
+      -metadata title="${title//_/ }" -metadata artist="The Duck Boys" -metadata album="${album//_/ }" \
+      "$OUT/audio/$name.mp3"
+  done <<'EOF'
+95 homecomin9/02-swing-hard.ogg                 swing-hard            Swing_Hard             Homecomin9
+90 patchwork-peacocks/04-lets-play-ball.ogg     lets-play-ball        Let's_Play_Ball        Patchwork_Peacocks
+50 duck-boys-anthems/03-rise-under-neon-skies.ogg rise-under-neon-skies Rise_Under_Neon_Skies Duck_Boys_Anthems
+EOF
+  for c in homecomin9 patchwork-peacocks duck-boys-anthems; do
+    webp "$MUSIC/covers/$c.jpg" "$OUT/covers/$c.webp" "scale=256:256:flags=lanczos" 80
+  done
+fi
+
+echo "== sizes"
+find "$OUT" -type f -exec ls -l {} + | awk '{printf "%9.1f KB  %s\n", $5/1024, $NF}' | sort -k3

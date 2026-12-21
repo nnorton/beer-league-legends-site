@@ -1,0 +1,29 @@
+# Large originals the owner drops in /assets. Only optimized versions (src/media,
+# src/img) are committed. The game guide PDF is NOT published until the owner says so.
+assets/*.mp4
+assets/*.mov
+assets/*.m4v
+assets/*.webm
+assets/*.pdf
+assets/*.wav
+assets/*.aiff
+assets/*.png
+assets/*.jpg
+assets/*.jpeg
+assets/*.psd
+
+# Build output and scratch
+dist/
+build-tmp/
+node_modules/
+.wrangler/
+.lighthouse/
+*.log
+
+# Local / OS / secrets
+.env
+.env.*
+.dev.vars
+.DS_Store
+Thumbs.db
+.claude/settings.local.json

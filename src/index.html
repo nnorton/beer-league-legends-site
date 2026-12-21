@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en" data-share-text="{{shareText}}">
+<head>
+<!-- include head.html -->
+<link rel="preload" href="/media/video/hero-poster.webp" as="image" type="image/webp" fetchpriority="high">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Beer League Legends",
+  "url": "{{siteUrl}}/",
+  "description": "{{description}}",
+  "genre": ["Sports", "Softball", "Simulation"],
+  "gamePlatform": "PC",
+  "operatingSystem": "Windows 10, Windows 11",
+  "playMode": ["SinglePlayer", "MultiPlayer"],
+  "numberOfPlayers": {"@type": "QuantitativeValue", "minValue": 1, "maxValue": 2},
+  "image": "{{siteUrl}}/img/og.jpg",
+  "trailer": {
+    "@type": "VideoObject",
+    "name": "Beer League Legends trailer",
+    "description": "72 seconds of slowpitch softball: real Chicago park fields, three swings, chirps, bench-clearing brawls, career mode and the Shirt Game.",
+    "thumbnailUrl": "{{siteUrl}}/media/video/trailer-poster.jpg",
+    "contentUrl": "{{siteUrl}}/media/video/trailer.mp4",
+    "uploadDate": "2026-12-21",
+    "duration": "PT1M12S"
+  }
+}
+</script>
+</head>
+<body>
+<!-- include sprite.html -->
+<!-- include header.html -->
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">Slowpitch softball <span aria-hidden="true">&middot;</span> PC <span aria-hidden="true">&middot;</span> 1&ndash;2 players</p>
+        <h1 id="hero-title" class="wordmark">
+          <span class="wordmark-top">Beer League</span>
+          <span class="wordmark-script">Legends</span>
+        </h1>
+        <p class="lede">The softball game for the beer league, not the pros. Play 12-inch or Chicago 16-inch on seven real Chicago park fields, chirp the other bench, and chase the only trophy that matters: the t-shirt.</p>
+        <p class="scoreboard"><span class="scoreboard-label">Coming</span> <span class="scoreboard-value">February 2027</span></p>
+        <!-- include signup.html id="hero" variant="hero" -->
+        <a class="trailer-link js-trailer" href="/media/video/trailer.mp4">
+          <span class="trailer-link-icon" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
+          <span>Watch the trailer <span class="trailer-link-time">1:12</span></span>
+        </a>
+      </div>
+
+      <div class="hero-media">
+        <div class="monitor">
+          <video class="hero-video js-hero-video" muted loop playsinline preload="none" disablepictureinpicture width="720" height="720"
+            poster="/media/video/hero-poster.webp" aria-label="Gameplay montage: a night game from above, two batters, the benches clearing, a diving catch and a championship celebration"
+            data-src-720-webm="/media/video/hero-720.webm" data-src-720-mp4="/media/video/hero-720.mp4"
+            data-src-480-webm="/media/video/hero-480.webm" data-src-480-mp4="/media/video/hero-480.mp4"></video>
+          <span class="monitor-bug" aria-hidden="true"><span class="rec-dot"></span>Live from the park</span>
+          <button type="button" class="monitor-toggle js-video-toggle" aria-pressed="false" hidden>
+            <svg class="when-playing" aria-hidden="true"><use href="#i-pause"/></svg>
+            <svg class="when-paused" aria-hidden="true"><use href="#i-play"/></svg>
+            <span class="sr-only js-video-toggle-label">Pause background video</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ REVIEW STRIP ============ -->
+  <section class="review" aria-label="Early reviews">
+    <div class="wrap">
+      <figure class="review-quote">
+        <p class="stars" role="img" aria-label="Five stars"><span aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span></p>
+        <blockquote><p>&ldquo;The best rec league softball game of the decade.&rdquo;</p></blockquote>
+        <figcaption>&mdash; My mom <span>Very unbiased critic</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ PICK YOUR GAME ============ -->
+  <section class="section" id="games" aria-labelledby="games-title">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker">Pick your game</p>
+        <h2 id="games-title">Two games. One argument that never ends.</h2>
+        <p class="section-lede">Chicago plays both, and everyone has an opinion. Each one has a men's league and a co-ed league, and you set the innings, home run limit, run rule and time limit however your league plays.</p>
+      </header>
+
+      <div class="games">
+        <article class="game game--12">
+          <svg class="game-ball" viewBox="0 0 120 120" aria-hidden="true"><use href="#ball12"/></svg>
+          <p class="game-label">12-inch slowpitch</p>
+          <h3 class="game-title">The one with gloves.</h3>
+          <dl class="specs">
+            <div><dt>Ball</dt><dd>12&Prime;, optic yellow</dd></div>
+            <div><dt>Bases</dt><dd>70 ft</dd></div>
+            <div><dt>Gloves</dt><dd>Yes</dd></div>
+            <div><dt>Legal arc</dt><dd>6&ndash;14 ft</dd></div>
+          </dl>
+          <ul class="ticks">
+            <li>Every at-bat starts at 1&ndash;1, and a foul with two strikes is an out. No courtesy fouls here.</li>
+            <li>The ump yells &ldquo;High!&rdquo; or &ldquo;Low!&rdquo; while the pitch is still in the air. He misses about three in ten, so don't count on it.</li>
+            <li>At the fenced field each team gets two home runs. The third one over is an out.</li>
+          </ul>
+        </article>
+
+        <article class="game game--16">
+          <svg class="game-ball" viewBox="0 0 120 120" aria-hidden="true"><use href="#ball16"/></svg>
+          <p class="game-label">Chicago 16-inch</p>
+          <h3 class="game-title">No gloves. Chicago's own game.</h3>
+          <dl class="specs">
+            <div><dt>Ball</dt><dd>16&Prime;, big and white</dd></div>
+            <div><dt>Bases</dt><dd>60 ft</dd></div>
+            <div><dt>Gloves</dt><dd>Absolutely not</dd></div>
+            <div><dt>Legal arc</dt><dd>6&ndash;14 ft</dd></div>
+          </dl>
+          <ul class="ticks">
+            <li>The big ball dies off the bat. Even the strongest hitters top out in the high 80s mph.</li>
+            <li>It goes soft as the game wears on. By the late innings it has gone to mush.</li>
+            <li>Every catch is barehanded, and yes, a hard one can dislocate a finger.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="plays-grid">
+        <div class="play-card">
+          <p class="play-kicker">Three swings, three buttons</p>
+          <p>The <strong>baseball swing</strong> lifts it for fly balls and home runs. The <strong>cut</strong> comes in short and level for line drives that stay low. The <strong>judy</strong> pokes it the other way. Every hitter is better at some than others.</p>
+        </div>
+        <div class="play-card">
+          <p class="play-kicker">Talk trash, at your own risk</p>
+          <p>Chirp the other bench or yell at the ump between pitches. Rattle the pitcher, or fire them up by mistake. Push it too far and the ump starts handing out warnings and ejections. When the bad blood boils over, the benches clear.</p>
+        </div>
+        <div class="play-card">
+          <p class="play-kicker">Crack a cold one</p>
+          <p>Every bench brings a 24-can cooler. Loose, then buzzed, then sloppy: more power, less contact, and a ghost ball. Mind the park district. Prefer a sober game? Turn it off.</p>
+        </div>
+        <div class="play-card">
+          <p class="play-kicker">Train your eye</p>
+          <p>Slowpitch is won by reading the arc early. Five pitch-recognition drills, ten levels each, with the help fading until the ball vanishes before it lands.</p>
+        </div>
+      </div>
+
+      <ul class="modes" aria-label="Game modes">
+        <li>Play Now</li>
+        <li>Season</li>
+        <li>Career</li>
+        <li>Home Run Derby</li>
+        <li>Train Your Eye</li>
+        <li>Practice</li>
+        <li>Two players on one PC</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ CAREER ============ -->
+  <section class="section section--career" id="career" aria-labelledby="career-title">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker">Career mode</p>
+        <h2 id="career-title">From the sign-up sheet to the back wall of the bar.</h2>
+        <p class="section-lede">Make your player, from the swing down to the street clothes. Then climb from rec-league scrub to legend, one weeknight at a time.</p>
+      </header>
+
+      <div class="career">
+        <ol class="lineup">
+          <li>
+            <span class="lineup-num" aria-hidden="true">1</span>
+            <div>
+              <h3>Indy free agent</h3>
+              <p>Sign up at 1&nbsp;a.m. and get dropped on an indy team of strangers in their own street clothes. Your captain is a volunteer named Gary.</p>
+            </div>
+          </li>
+          <li>
+            <span class="lineup-num" aria-hidden="true">2</span>
+            <div>
+              <h3>Get recruited</h3>
+              <p>Put up numbers and when the season ends your phone buzzes with offers from the league's teams. Some have standards. The Stepdads just need someone who can drive.</p>
+            </div>
+          </li>
+          <li>
+            <span class="lineup-num" aria-hidden="true">3</span>
+            <div>
+              <h3>Make captain</h3>
+              <p>Win, hit and earn some Social Cred, and the team votes you in. Now you set the lineup, sign a free agent, pick the sponsor bar and chase down the league fee.</p>
+            </div>
+          </li>
+          <li>
+            <span class="lineup-num" aria-hidden="true">4</span>
+            <div>
+              <h3>Become a legend</h3>
+              <p>Your jersey goes up over the taps and your team photo goes on the back wall: the Beer League Hall of Fame.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="career-side">
+          <figure class="career-shot">
+            <img src="/media/gallery/hall-of-fame-540.webp" srcset="/media/gallery/hall-of-fame-540.webp 540w, /media/gallery/hall-of-fame-1080.webp 1080w" sizes="(min-width: 960px) 420px, 92vw" width="540" height="540" loading="lazy" decoding="async" alt="A team photo hangs under pink neon that reads Beer League Hall of Fame, on the back wall of a dark bar.">
+            <figcaption>The Hall of Fame. Next to the dartboard, under the neon.</figcaption>
+          </figure>
+          <div class="chalkboard">
+            <p class="chalkboard-title">After the game</p>
+            <ul>
+              <li><span>Stay for pitchers</span><span>Social Cred</span></li>
+              <li><span>One and done</span><span>Training points</span></li>
+              <li><span>Batting cages instead</span><span>More training</span></li>
+              <li><span>Karaoke</span><span>Coin flip</span></li>
+            </ul>
+            <p class="chalkboard-note">Sober? Club soda and wings count the same. You'll reach Legend just as fast.</p>
+          </div>
+        </div>
+      </div>
+
+      <ul class="career-notes">
+        <li>Play only your own at-bats and the balls hit to you while the rest goes by in a ticker. Or play every pitch.</li>
+        <li>Spend training points on your ratings. Spring, summer and fall seasons, with a winter of polar plunges and trivia nights in between.</li>
+        <li>Expect events. The ball bag is missing again. A dog plays left field for two innings.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ THE PARKS ============ -->
+  <section class="section" id="parks" aria-labelledby="parks-title">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker">The parks</p>
+        <h2 id="parks-title">Seven real Chicago fields. Fences optional.</h2>
+        <p class="section-lede">Every field is rebuilt from map data, lidar and real game video, and lit for its own hour of the day. Pick one from a map of the city. On the open fields there's no fence at all, so the outfield plays as deep as it dares and a gapper rolls all the way to the trees.</p>
+      </header>
+
+      <ul class="parks">
+        <li class="park park--night">
+          <div class="park-sky" aria-hidden="true"><span class="park-time">Night</span></div>
+          <h3>Clarendon Park North Field</h3>
+          <p class="park-tags"><span>Under the lights</span><span>Fences 221&ndash;306 ft</span></p>
+          <p>The short-fence park. Each team gets two home runs and the next one over is an out, so keeping it in the yard is half the game.</p>
+        </li>
+        <li class="park park--night">
+          <div class="park-sky" aria-hidden="true"><span class="park-time">Night</span></div>
+          <h3>Hamlin Park NW</h3>
+          <p class="park-tags"><span>Under the lights</span><span>No fence</span></p>
+          <p>Ten light poles, covered benches, and another game going on the far diamond under its own lights.</p>
+        </li>
+        <li class="park park--day">
+          <div class="park-sky" aria-hidden="true"><span class="park-time">Day</span></div>
+          <h3>Lincoln Park South Field&nbsp;5</h3>
+          <p class="park-tags"><span>Big lawn</span><span>No fence</span></p>
+          <p>A gapper here can roll right through the next game over. The Beloved Blue, a much-loved umpire, calls it from behind the plate in his own voice.</p>
+        </li>
+        <li class="park park--day">
+          <div class="park-sky" aria-hidden="true"><span class="park-time">Day</span></div>
+          <h3>Stanton Park</h3>
+          <p class="park-tags"><span>Open field</span><span>No fence</span></p>
+          <p>The Beloved Blue's other home field. Every one of his calls is the real thing, recorded at real games.</p>
+        </li>
+        <li class="park park--golden">
+          <div class="park-sky" aria-hidden="true"><span class="park-time">7:30 pm</span></div>
+          <h3>Humboldt Park Field&nbsp;3</h3>
+          <p class="park-tags"><span>Golden hour</span><span>No fence</span></p>
+          <p>The last hour of sun, low and gold, with the lagoon behind the backstop.</p>
+        </li>
+        <li class="park park--dusk">
+          <div class="park-sky" aria-hidden="true"><span class="park-time">Dusk</span></div>
+          <h3>Grant Park Diamond&nbsp;13</h3>
+          <p class="park-tags"><span>After sunset</span><span>No fence</span></p>
+          <p>Just after sunset, with the skyline lighting up over center field. A 16-inch diamond with no lights of its own.</p>
+        </li>
+        <li class="park park--afternoon">
+          <div class="park-sky" aria-hidden="true"><span class="park-time">2:00 pm</span></div>
+          <h3>Washington Park Diamond&nbsp;17</h3>
+          <p class="park-tags"><span>Hot afternoon</span><span>No fence</span></p>
+          <p>A baseball diamond with a grass infield, and a lawn that runs about 2,000 feet past left field.</p>
+        </li>
+        <li class="park park--cta">
+          <p class="park-cta-kicker">Opening day</p>
+          <p class="park-cta-title">{{launchMonth}}</p>
+          <p>Get one email the day it's out.</p>
+          <a class="btn btn--primary" href="#join">Get notified at launch</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ GALLERY ============ -->
+  <section class="section section--gallery" id="gallery" aria-labelledby="gallery-title">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker">From the broadcast booth</p>
+        <h2 id="gallery-title">Screenshots</h2>
+      </header>
+
+      <ul class="gallery js-gallery">
+        <li class="gallery-item gallery-item--trailer">
+          <a class="shot js-trailer" href="/media/video/trailer.mp4">
+            <img src="/media/video/trailer-poster.webp" width="720" height="900" loading="lazy" decoding="async" alt="The Beer League Legends crest over a ballfield at night.">
+            <span class="shot-play"><svg aria-hidden="true"><use href="#i-play"/></svg>Watch the trailer</span>
+          </a>
+        </li>
+        <li class="gallery-item"><a class="shot js-shot" href="/media/gallery/under-the-lights-1080.webp" data-caption="A weeknight game under the lights, from above."><img src="/media/gallery/under-the-lights-540.webp" width="540" height="540" loading="lazy" decoding="async" alt="A dirt infield glows under light towers at night, seen from high above the backstop."></a></li>
+        <li class="gallery-item"><a class="shot js-shot" href="/media/gallery/square-it-up-1080.webp" data-caption="Square it up. The scorebug keeps the count; the bench keeps the chirps."><img src="/media/gallery/square-it-up-540.webp" width="540" height="540" loading="lazy" decoding="async" alt="A batter in a green and black jersey makes contact at the plate at night, with city buildings behind the backstop."></a></li>
+        <li class="gallery-item"><a class="shot js-shot" href="/media/gallery/cheers-1080.webp" data-caption="CHEERS! One per pitch. It goes on your tab."><img src="/media/gallery/cheers-540.webp" width="540" height="540" loading="lazy" decoding="async" alt="A batter waits for the pitch under a CHEERS! banner, seen from behind the plate."></a></li>
+        <li class="gallery-item"><a class="shot js-shot" href="/media/gallery/benches-clear-1080.webp" data-caption="Bad blood boils over. Benches clear."><img src="/media/gallery/benches-clear-540.webp" width="540" height="540" loading="lazy" decoding="async" alt="Both teams pile onto the infield in a cartoon dust cloud under a BENCHES CLEAR! banner."></a></li>
+        <li class="gallery-item"><a class="shot js-shot" href="/media/gallery/fences-optional-1080.webp" data-caption="Fences optional. On the open fields the ball rolls until it stops."><img src="/media/gallery/fences-optional-540.webp" width="540" height="540" loading="lazy" decoding="async" alt="A wide-open outfield lawn by day with no fence, trees and city towers in the distance."></a></li>
+        <li class="gallery-item"><a class="shot js-shot" href="/media/gallery/arc-check-1080.webp" data-caption="Train Your Eye: Arc Check. Too high, too low, or legal?"><img src="/media/gallery/arc-check-540.webp" width="540" height="540" loading="lazy" decoding="async" alt="The Arc Check drill: a batter tracks a high-arcing pitch while a panel scores the read."></a></li>
+        <li class="gallery-item"><a class="shot js-shot" href="/media/gallery/hall-of-fame-1080.webp" data-caption="Career mode ends here: the Beer League Hall of Fame."><img src="/media/gallery/hall-of-fame-540.webp" width="540" height="540" loading="lazy" decoding="async" alt="A framed team photo under pink neon reading Beer League Hall of Fame."></a></li>
+        <li class="gallery-item"><a class="shot js-shot" href="/media/gallery/champions-1080.webp" data-caption="Champions. The shirts go on over the jerseys."><img src="/media/gallery/champions-540.webp" width="540" height="540" loading="lazy" decoding="async" alt="A team in matching green championship t-shirts celebrates at home plate."></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ SOUNDTRACK ============ -->
+  <section class="section" id="soundtrack" aria-labelledby="soundtrack-title">
+    <div class="wrap soundtrack">
+      <header class="section-head">
+        <p class="kicker">Original soundtrack</p>
+        <h2 id="soundtrack-title">37 songs. Three albums. One Bluetooth speaker on a cooler.</h2>
+        <p class="section-lede">The whole soundtrack is original, by The Duck Boys. It plays on the menus and between innings. During at-bats it keeps going, quieter, from a Bluetooth speaker somebody brought and set on the cooler by the home bench. Turn it up, down or off. Here are three clips. Nothing plays until you press play.</p>
+      </header>
+
+      <ul class="tracks">
+        <li class="track js-track">
+          <img class="track-cover" src="/media/covers/homecomin9.webp" width="256" height="256" loading="lazy" decoding="async" alt="Homecomin9 album cover: four angry red cartoon ducks on a Chicago flag.">
+          <div class="track-info">
+            <p class="track-title">Swing Hard</p>
+            <p class="track-album">Homecomin9</p>
+            <div class="track-bar" aria-hidden="true"><span class="js-track-progress"></span></div>
+          </div>
+          <button type="button" class="track-play js-track-play" aria-pressed="false">
+            <svg class="when-paused" aria-hidden="true"><use href="#i-play"/></svg>
+            <svg class="when-playing" aria-hidden="true"><use href="#i-pause"/></svg>
+            <span class="sr-only">Play a clip of Swing Hard</span>
+          </button>
+          <audio preload="none" src="/media/audio/swing-hard.mp3"></audio>
+        </li>
+        <li class="track js-track">
+          <img class="track-cover" src="/media/covers/patchwork-peacocks.webp" width="256" height="256" loading="lazy" decoding="async" alt="Patchwork Peacocks album cover: a fierce peacock crest.">
+          <div class="track-info">
+            <p class="track-title">Let's Play Ball</p>
+            <p class="track-album">Patchwork Peacocks</p>
+            <div class="track-bar" aria-hidden="true"><span class="js-track-progress"></span></div>
+          </div>
+          <button type="button" class="track-play js-track-play" aria-pressed="false">
+            <svg class="when-paused" aria-hidden="true"><use href="#i-play"/></svg>
+            <svg class="when-playing" aria-hidden="true"><use href="#i-pause"/></svg>
+            <span class="sr-only">Play a clip of Let's Play Ball</span>
+          </button>
+          <audio preload="none" src="/media/audio/lets-play-ball.mp3"></audio>
+        </li>
+        <li class="track js-track">
+          <img class="track-cover" src="/media/covers/duck-boys-anthems.webp" width="256" height="256" loading="lazy" decoding="async" alt="Duck Boys Anthems album cover: a scowling green duck under the words Duck Boys.">
+          <div class="track-info">
+            <p class="track-title">Rise Under Neon Skies</p>
+            <p class="track-album">Duck Boys Anthems</p>
+            <div class="track-bar" aria-hidden="true"><span class="js-track-progress"></span></div>
+          </div>
+          <button type="button" class="track-play js-track-play" aria-pressed="false">
+            <svg class="when-paused" aria-hidden="true"><use href="#i-play"/></svg>
+            <svg class="when-playing" aria-hidden="true"><use href="#i-pause"/></svg>
+            <span class="sr-only">Play a clip of Rise Under Neon Skies</span>
+          </button>
+          <audio preload="none" src="/media/audio/rise-under-neon-skies.mp3"></audio>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="section section--about" id="about" aria-labelledby="about-title">
+    <div class="wrap about">
+      <div class="about-copy">
+        <header class="section-head">
+          <p class="kicker">About the dev</p>
+          <h2 id="about-title">Made by one person who manages a rec team.</h2>
+        </header>
+        <p>Beer League Legends is made by one developer who manages a rec slowpitch team in Chicago. So it's built from the real thing. The swings, pitching and fielding are animated from real game video. The bench shouts and the umpire calls were recorded at real games. The fields come from map data and lidar of real parks.</p>
+        <p>It's built in Godot and made for modest PCs, integrated graphics included. On integrated graphics it starts on Low and steps itself down to hold 60 fps. Grab a controller (Xbox, PlayStation or Switch Pro) or use mouse and keyboard. Two people can play head to head on one PC.</p>
+      </div>
+      <div class="boxscore" aria-labelledby="specs-title">
+        <p class="boxscore-title" id="specs-title">Minimum specs <span>(may change before launch)</span></p>
+        <dl>
+          <div><dt>OS</dt><dd>Windows 10 or 11, 64-bit</dd></div>
+          <div><dt>CPU</dt><dd>Dual-core</dd></div>
+          <div><dt>Memory</dt><dd>4 GB RAM</dd></div>
+          <div><dt>Graphics</dt><dd>Vulkan-capable, Intel UHD 620 or better</dd></div>
+          <div><dt>Storage</dt><dd>300 MB</dd></div>
+          <div><dt>Input</dt><dd>Controller recommended; mouse and keyboard supported</dd></div>
+          <div><dt>Players</dt><dd>1&ndash;2 on one PC</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FINAL CTA ============ -->
+  <section class="section section--join" id="join" aria-labelledby="join-title">
+    <div class="wrap">
+      <div class="join">
+        <svg class="join-patch" viewBox="0 0 120 120" aria-hidden="true"><use href="#patch"/></svg>
+        <p class="kicker">Opening day: {{launchMonth}}</p>
+        <h2 id="join-title">The sign-up sheet is open.</h2>
+        <p class="join-lede">Get one email the day Beer League Legends comes out, plus the occasional note from the dugout. Then send it to your team chat, because somebody has to.</p>
+        <!-- include signup.html id="final" variant="final" -->
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- include footer.html -->
+
+<!-- Lightbox and trailer player (progressively enhanced; links work without JS) -->
+<dialog class="lightbox js-lightbox" aria-label="Screenshot viewer">
+  <div class="lightbox-inner">
+    <img class="lightbox-img js-lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" width="1080" height="1080">
+    <p class="lightbox-caption js-lightbox-caption"></p>
+    <p class="lightbox-count js-lightbox-count"></p>
+    <button type="button" class="lightbox-btn lightbox-prev js-lightbox-prev"><svg aria-hidden="true"><use href="#i-prev"/></svg><span class="sr-only">Previous screenshot</span></button>
+    <button type="button" class="lightbox-btn lightbox-next js-lightbox-next"><svg aria-hidden="true"><use href="#i-next"/></svg><span class="sr-only">Next screenshot</span></button>
+    <button type="button" class="lightbox-btn lightbox-close js-dialog-close"><svg aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Close</span></button>
+  </div>
+</dialog>
+
+<dialog class="trailer js-trailer-dialog" aria-label="Beer League Legends trailer">
+  <div class="trailer-inner">
+    <video class="trailer-video js-trailer-video" controls playsinline preload="none" width="1080" height="1350" poster="/media/video/trailer-poster.webp" data-src="/media/video/trailer.mp4"></video>
+    <button type="button" class="lightbox-btn lightbox-close js-dialog-close"><svg aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Close trailer</span></button>
+  </div>
+</dialog>
+</body>
+</html>

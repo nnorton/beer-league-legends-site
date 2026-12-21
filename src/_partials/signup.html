@@ -1,0 +1,38 @@
+<form class="signup signup--{{variant}} js-signup" action="{{buttondownAction}}" method="post" target="_blank" novalidate data-form="{{id}}">
+  <input type="hidden" name="embed" value="1">
+  <div class="signup-fields">
+    <div class="field">
+      <label class="field-label" for="email-{{id}}">Your email</label>
+      <div class="field-row">
+        <input class="field-input" id="email-{{id}}" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required placeholder="you@example.com" aria-describedby="email-{{id}}-msg">
+        <button type="submit" class="btn btn--primary btn--big">Get notified at launch</button>
+      </div>
+      <p class="field-msg" id="email-{{id}}-msg" role="alert"></p>
+    </div>
+    <fieldset class="plays">
+      <legend>What do you play? <span class="optional">Optional</span></legend>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="tag" value="plays-12-inch"><span>12&Prime;</span></label>
+        <label class="chip"><input type="radio" name="tag" value="plays-16-inch"><span>16&Prime;</span></label>
+        <label class="chip"><input type="radio" name="tag" value="plays-both"><span>Both</span></label>
+        <label class="chip chip--wide"><input type="radio" name="tag" value="plays-neither"><span>Neither, I just like the game</span></label>
+      </div>
+    </fieldset>
+    <p class="fine">One email at launch, plus the occasional devlog. No spam. Unsubscribe anytime.</p>
+  </div>
+
+  <div class="signup-done" hidden tabindex="-1">
+    <p class="done-kicker">You're on deck</p>
+    <p class="done-title">Now confirm your email</p>
+    <p class="done-copy">Buttondown just sent a confirmation link to <strong class="js-done-email">your inbox</strong>. Tap it and you're in the lineup for launch day. If a Buttondown tab opened, finish up there.</p>
+    <div class="share">
+      <p class="share-title">Send this to your team chat</p>
+      <p class="share-copy">Every team has someone who needs this game. Possibly everyone.</p>
+      <div class="share-actions">
+        <button type="button" class="btn btn--primary js-share" data-share-url="{{siteUrl}}/" hidden><svg aria-hidden="true"><use href="#i-share"/></svg>Share with your team</button>
+        <button type="button" class="btn btn--ghost js-copy" data-share-url="{{siteUrl}}/"><svg aria-hidden="true"><use href="#i-link"/></svg>Copy link</button>
+      </div>
+      <p class="share-status" role="status"></p>
+    </div>
+  </div>
+</form>
