@@ -14,12 +14,13 @@ const errors = [];
 const warnings = [];
 
 // Owner rules (see CLAUDE.md): no North Side, no neighborhoods, no rule-set
-// organizations, only two rule sets. Park names like "Lincoln Park" are allowed.
+// organizations, only two rule sets, no base distances. Park names like "Lincoln Park" are allowed.
 const BANNED = [
   /north\s*side/i, /south\s*side/i, /west\s*side/i, /\bUSSSA\b/i, /USA\s*Softball/i, /\bASA\b/, /\bNSA\b/, /\bISA\b/,
   /\bUptown\b/i, /Roscoe Village/i, /Old Town/i, /Lakeview/i, /Wrigleyville/i, /Hyde Park/i, /Andersonville/i,
   /Buena Park/i, /Logan Square/i, /Wicker Park/i, /Bucktown/i, /Edgewater/i, /Rogers Park/i, /\bthe Loop\b/i,
   /Michael's/i, /Shelli/i, /Lorem ipsum/i, /TODO/,
+  /<dt>\s*Bases\s*<\/dt>/i, /\b\d{2}\s*-?\s*(ft|feet|foot|')\.?\s*(base|bases|basepaths?)\b/i, /\bbases?\s*(are|at)?\s*\d{2}\s*(ft|feet)\b/i,
 ];
 const MAX_FILE = 25 * 1024 * 1024;
 const WARN_FILE = 10 * 1024 * 1024;

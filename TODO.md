@@ -46,8 +46,6 @@ Good to know:
 
 ## Content decisions
 
-- [ ] **16-inch bases:** the site now says 70 ft for both rule sets, as you said. The
-      game repo's 16-inch doc and its test still say 60 ft. Worth a look in the game.
 - [ ] **Game guide PDF:** not published (it says "North Side", names neighborhoods and
       lists 4 fields). Send an updated version if you want it offered as a download.
 - [ ] **About section:** want your name and/or a photo there? Want the site to say the

@@ -59,14 +59,15 @@ owner's notes disagree, **ask the owner**.
 - **Exactly two rule sets: 12-inch slowpitch and Chicago 16-inch.** Each has a men's
   league and a co-ed league. **Never name a rules organization** (no ASA, USA Softball,
   USSSA or anything else). The owner chose "no org names" on 2026-12-21.
-  - 12": optic-yellow 12" ball, gloves, 70 ft bases, 6–14 ft legal arc, every count
-    starts 1–1, foul with two strikes is out, ump calls illegal arcs in the air
-    ("High!"/"Low!"; misses ~3 in 10), two home runs per team at the fenced field.
+  - 12": optic-yellow 12" ball, gloves, 6–14 ft legal arc, every count
+    starts 1–1, foul with two strikes is out, two home runs per team at the fenced field.
+    (The ump calling "High!"/"Low!" on illegal arcs is in the game, but the owner calls it
+    "very minor": don't feature it on the site, 2026-12-21.)
   - 16": big white 16" ball that dies off the bat (strongest hitters top out in the high
-    80s mph) and goes soft as the game goes on ("gone to mush"), **70 ft bases** (the owner,
-    2026-12-21: "Bases are 70 ft in 12 inch as well as 16 inch"; the game repo's 16-inch
-    doc says 60 ft, so the site follows the owner), no gloves, barehanded catches can
-    dislocate a finger.
+    80s mph) and goes soft as the game goes on ("gone to mush"), no gloves, barehanded
+    catches can dislocate a finger.
+  - **Never state a base distance** for either rule set (the owner, 2026-12-21: "remove
+    the bases distance description from the website. It's not accurate"). check.mjs bans it.
 - Settings: innings, home run limit, run rule, league time limit; Chirps and Drinking
   can each be turned off.
 - Modes: Play Now, Season (the Shirt Game; champions get t-shirts), Career, Home Run

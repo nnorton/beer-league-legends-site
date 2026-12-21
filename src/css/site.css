@@ -303,6 +303,7 @@ button { cursor: pointer; }
 .game-label { font: 700 .98rem var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--stripe); padding-right: 110px; }
 .game-title { margin: 6px 0 20px; padding-right: 100px; font: 700 clamp(1.6rem, 5vw, 2.1rem)/1.02 var(--f-cond); text-transform: uppercase; color: var(--white); }
 .specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 20px; }
+.specs div:first-child { grid-column: 1 / -1; }
 .specs div { padding: 10px 12px; border-radius: 8px; background: rgba(5, 8, 13, .6); border: 1px solid rgba(255, 255, 255, .06); }
 .specs dt { font: 600 .82rem var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .specs dd { margin: 0; font: 700 1.18rem/1.15 var(--f-cond); color: var(--white); }
