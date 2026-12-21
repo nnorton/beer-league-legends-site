@@ -9,19 +9,21 @@ help that or at least not hurt it.
 ## Every change: the loop
 
 1. Edit `src/`, `devlog/` or config. Run `npm run check` (build plus post-build checks).
-2. Check locally: `npm run dev` (Pages emulator on http://127.0.0.1:8788), then
+2. Check locally: `npm run dev` (`wrangler dev` on http://127.0.0.1:8788), then
    `npm run smoke` in another shell (browser test, 24 checks, phone viewport).
    For visual or perf changes also look at screenshots and run Lighthouse (below).
-3. Commit with a clear message, push to `main`. Cloudflare Pages auto-deploys.
-4. Confirm the deploy succeeded (`wrangler pages deployment list --project-name beer-league-legends-site`,
-   then `curl -sI https://playbeerleaguelegends.com/`) and give the owner the live URL.
+3. Commit with a clear message, push to `main`. Workers Builds auto-deploys (build `npm run build`, then `npx wrangler deploy`).
+4. Confirm the deploy succeeded (`npx wrangler deployments list` shows a new deployment a minute or
+   two after the push; then `curl -s https://playbeerleaguelegends.com/ | grep` for the change)
+   and give the owner the live URL. If Workers Builds is ever disconnected, `npm run deploy`
+   deploys from this machine.
 5. Anything needed from the owner goes in `TODO.md`.
 
 ## Environment
 
 - Windows 11. Bash tool = Git Bash (POSIX), PowerShell also available. Use forward
   slashes; `cd` in Bash can move the session's working directory, so prefer absolute paths.
-- Node 22 (pinned for Pages in `.node-version`), ffmpeg 9 on PATH, `gh` (logged in as
+- Node 22 (pinned for the build in `.node-version`), ffmpeg 9 on PATH, `gh` (logged in as
   `nnorton`), `wrangler` (OAuth; `wrangler auth token` exists), Chrome + Edge installed.
 - No ImageMagick: images come from ffmpeg (stills, WebP) and headless Edge/Chrome
   (`tools/make-images.mjs`).
@@ -177,7 +179,7 @@ their own words. Only verified facts.
   - Hero loop: ~11 s montage, muted, square crop, 720 and 480 px, WebM + MP4 (~0.5–1.4 MB).
     JS picks the size, starts it after `load`, pauses it offscreen or for reduced motion
     and Save-Data, and it has a pause button.
-  - Trailer: click-to-play `trailer.mp4` (18 MB; Pages per-file limit is 25 MiB).
+  - Trailer: click-to-play `trailer.mp4` (18 MB; the Workers static-asset per-file limit is 25 MiB).
   - Gallery: 8 square stills, 1080 + 540 WebP. Audio: three 30 s MP3 clips + covers.
 - `node tools/make-images.mjs` renders `src/img/og.jpg` and the icons via headless
   Edge/Chrome (needs `build-tmp/og-still.jpg` from the `stills` step).
@@ -196,16 +198,29 @@ Colors live in CSS custom properties at the top of `site.css`.
 ## Infrastructure
 
 - GitHub: `nnorton/beer-league-legends-site` (public). Push to `main` to deploy.
-- Cloudflare Pages project `beer-league-legends-site`, Git-connected (production
-  branch `main`, build `npm run build`, output `dist`). Git integration had to be set
-  up in the dashboard; a Direct Upload project can't be converted, so never create the
-  project with `wrangler pages project create`.
-- Domains: `playbeerleaguelegends.com` (apex, canonical) and `www` (redirects to the apex
-  with a Cloudflare redirect rule). The zone is on Cloudflare; nameservers are set at
-  Porkbun. `beerleaguelegends.net` URL-forwards (301) to `https://playbeerleaguelegends.com` at Porkbun.
-- Analytics: Cloudflare Web Analytics, automatic injection from the Pages project
-  (Metrics). If a manual token is ever used, put it in `analyticsToken` in
-  `site.config.json`. Don't set `Cache-Control: no-transform` on HTML (it blocks auto-injection).
+- Hosting: **Cloudflare Workers with static assets** (not Pages: Cloudflare's dashboard
+  steers new Git sites to Workers). `wrangler.jsonc` defines the assets-only Worker
+  `beer-league-legends-site` (serves `dist/`, `404.html` for misses, auto trailing slash).
+  No Worker script, so requests are free and unlimited. Workers applies `_headers` and
+  `_redirects`; `src/.assetsignore` stops them being served as files. Limits: 25 MiB per
+  file, 20,000 files (Free).
+- Deploys: Workers Builds, connected in the dashboard (Worker > Settings > Builds), production
+  branch `main`, build `npm run build`, deploy `npx wrangler deploy` (wrangler is a
+  devDependency). The dashboard Worker name must equal `name` in `wrangler.jsonc`.
+  The Cloudflare account email must be verified or every Workers API call fails (code 10034).
+- Domains: `playbeerleaguelegends.com` (apex, canonical) is a Workers custom domain declared in
+  `wrangler.jsonc` `routes` (`wrangler deploy` creates its DNS record and certificate).
+  `www` is a custom domain on `workers/www-redirect`, a 5-line Worker that 301s to the apex;
+  it is not on Workers Builds: deploy it with `npx wrangler deploy -c workers/www-redirect/wrangler.jsonc`.
+  The zone is on Cloudflare (nameservers set at Porkbun). Its MX/SPF records point at
+  Porkbun email forwarding; keep them. `beerleaguelegends.net` stays on **Porkbun**
+  nameservers and URL-forwards (301, wildcard) to `https://playbeerleaguelegends.com` at Porkbun.
+- The wrangler OAuth token can deploy Workers and custom domains and read zones, but it
+  cannot edit DNS records, rules or Web Analytics: those are dashboard steps for the owner.
+- Analytics: Cloudflare Web Analytics on the zone's automatic setup (Web Analytics > Add a
+  site > the hostname). If the beacon (`static.cloudflareinsights.com/beacon.min.js`) is not in
+  the served HTML, put the site token in `analyticsToken` in `site.config.json` and the build
+  adds the snippet. Don't set `Cache-Control: no-transform` on HTML (it blocks auto-injection).
 - Porkbun API: `node tools/porkbun.mjs <endpoint> [json]` reads `PORKBUN_API_KEY` /
   `PORKBUN_SECRET_KEY` from the environment. **Never print, log or write these keys
   anywhere.** Each domain needs "API Access" enabled at Porkbun.

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Post-build checks on dist/. Run with `npm run check` (builds first).
-// Fails (exit 1) on: broken local links/assets, files over Cloudflare Pages' 25 MiB
+// Fails (exit 1) on: broken local links/assets, files over Cloudflare's 25 MiB static-asset
 // limit, signup forms not pointing at Buttondown, banned copy, missing SEO basics.
 
 import { readFile, readdir, stat } from "node:fs/promises";
@@ -41,10 +41,10 @@ for (const f of files) {
   const { size } = await stat(f);
   total += size;
   const rel = path.relative(DIST, f);
-  if (size > MAX_FILE) errors.push(`${rel} is ${(size / 1048576).toFixed(1)} MiB (Pages limit is 25 MiB)`);
+  if (size > MAX_FILE) errors.push(`${rel} is ${(size / 1048576).toFixed(1)} MiB (Cloudflare limit is 25 MiB)`);
   else if (size > WARN_FILE) warnings.push(`${rel} is ${(size / 1048576).toFixed(1)} MiB`);
 }
-if (files.length > 20000) errors.push(`${files.length} files (Pages free limit is 20,000)`);
+if (files.length > 20000) errors.push(`${files.length} files (Cloudflare free limit is 20,000)`);
 
 async function resolveLocal(fromFile, ref) {
   let u = ref.split("#")[0].split("?")[0];

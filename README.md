@@ -3,13 +3,13 @@
 Marketing site for **Beer League Legends**, the slowpitch softball game for the beer
 league, not the pros. Coming February 2027.
 
-Static HTML/CSS/JS with a small Node build (`build.mjs`). Hosted on Cloudflare Pages;
-every push to `main` deploys.
+Static HTML/CSS/JS with a small Node build (`build.mjs`). Hosted on Cloudflare Workers
+(static assets); every push to `main` deploys through Workers Builds.
 
 ```bash
 npm install
 npm run check     # build + link, size and copy checks
-npm run dev       # build + local Pages emulator on http://127.0.0.1:8788
+npm run dev       # build + wrangler dev on http://127.0.0.1:8788
 npm run smoke     # browser smoke test against the dev server
 ```
 
