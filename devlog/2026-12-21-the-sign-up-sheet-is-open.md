@@ -21,4 +21,4 @@ If you're new here, Beer League Legends is a softball game about the softball mo
 
 Updates as the game heads toward launch: new screenshots, things that changed, and whatever the league office finds in the ball bag. Posts show up here and in the [RSS feed](/devlog/feed.xml).
 
-The best way to hear about launch day is the email list. One email when it's out, and nothing you didn't ask for.
+The best way to keep up is to sign up for updates: news as the game comes together, a heads-up the day it's out, and nothing you didn't ask for.

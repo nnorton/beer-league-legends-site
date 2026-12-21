@@ -1,7 +1,7 @@
 /* Beer League Legends. Matches the game: its crest (green skyline, cream plate, gold
    "LEGENDS", Chicago stars), its menus (dark slate panels, gold accent, gold bar on the
    selected item, Barlow Condensed caps) and its night-park title screen. Mobile first.
-   Gold FILL is reserved for the one action that matters: getting notified at launch. */
+   Gold FILL is reserved for the one action that matters: signing up for updates. */
 
 @font-face { font-family: "Barlow"; font-weight: 500; font-style: normal; font-display: swap; src: url(/fonts/barlow-latin-500-normal.woff2) format("woff2"); }
 @font-face { font-family: "Barlow"; font-weight: 600; font-style: normal; font-display: swap; src: url(/fonts/barlow-latin-600-normal.woff2) format("woff2"); }

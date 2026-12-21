@@ -14,6 +14,7 @@ import { existsSync } from "node:fs";
 import { createServer } from "node:http";
 
 const BASE = process.argv[2] || "http://127.0.0.1:8788";
+const LOCAL = /^http:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(BASE);
 const browserPath = [
   process.env.CHROME_PATH,
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -62,6 +63,10 @@ async function newPage(path = "/") {
       page.subscribeCalls.push(body);
       const reply = MOCK_SUBSCRIBE[body.email] || { status: 200, json: { ok: true, status: "subscribed" } };
       return req.respond({ status: reply.status, contentType: "application/json", body: JSON.stringify(reply.json) });
+    }
+    // Against a deployed site, don't write test answers into the real feedback table.
+    if (!LOCAL && url.startsWith(BASE + "/api/feedback")) {
+      return req.respond({ status: 200, contentType: "application/json", body: '{"ok":true}' });
     }
     if (/^https?:\/\/([a-z0-9-]+\.)*buttondown\.com\//.test(url)) {
       page.buttondownPosts.push(req.postData() || "");
@@ -258,7 +263,7 @@ try {
 }
 
 // ---------- the Worker's /api/subscribe (local dev only) ----------
-if (/^http:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(BASE)) {
+if (LOCAL) {
   const seen = [];
   const replies = {
     "new@example.com": [201, { id: "x", email_address: "new@example.com", type: "regular" }],

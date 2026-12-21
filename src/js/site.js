@@ -63,9 +63,9 @@
 
   const LAUNCH = document.documentElement.dataset.launch || "February 2027";
   const DONE_COPY = {
-    subscribed: ["You're subscribed", "We'll email ", " the day Beer League Legends comes out, " + LAUNCH + ". Nothing to confirm."],
-    already: ["Already on the list", "", " is already signed up. We'll email you the day it's out, " + LAUNCH + "."],
-    pending: ["One more step", "Buttondown sent a confirmation link to ", ". Tap it and you're on the list for launch day."],
+    subscribed: ["You're subscribed", "Updates will go to ", ", including launch day, " + LAUNCH + ". Nothing to confirm."],
+    already: ["Already on the list", "", " is already signed up for updates. More are on the way."],
+    pending: ["One more step", "Buttondown sent a confirmation link to ", ". Tap it to start getting updates."],
   };
 
   function showDone(form, email, status) {
@@ -205,7 +205,7 @@
     });
   });
 
-  /* ---------------- "get notified" shortcuts ----------------
+  /* ---------------- "sign up" shortcuts ----------------
      Desktop: the header button. Phones: a sticky bar in the thumb zone. Both stay out of
      the way while a signup form is on screen, and the bar is gone once you've signed up. */
   const headerCta = $(".header-cta");

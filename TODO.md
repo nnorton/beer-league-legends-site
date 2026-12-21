@@ -20,12 +20,9 @@ new subscribers." The site is ready for the new flow (no popup, no confirmation 
         concierge@buttondown.com: "Please enable new subscribers for my newsletter
         beerleaguelegends; it collects signups for a video game launching February 2027
         from my own site, playbeerleaguelegends.com."
-- [ ] **Rename it from "My Awesome Newsletter".** **Settings > General**
-      (buttondown.com/settings/general, sometimes labeled "Basics"):
-      - Name: `Beer League Legends`
-      - Author (the "From" name on every email): `Beer League Legends`
-      - Description: `Launch-day news for Beer League Legends, the slowpitch softball game for the beer league. Coming February 2027.`
-      - Save.
+- [x] **Renamed from "My Awesome Newsletter"** (done 2026-12-21: the public page now reads
+      "Beer League Legends Updates"). Also check **Author** (the "From" name on every
+      email) in **Settings > General** says `Beer League Legends`.
 - [ ] **Create an API key.** **API > Keys** (buttondown.com/keys) > create a key. If it asks
       for permissions, give it **Subscribers: write** and nothing else. Copy the key.
       Don't paste it into chat, email or the repo.
