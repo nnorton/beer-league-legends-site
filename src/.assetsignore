@@ -1,0 +1,6 @@
+# Files in dist/ that are config, not assets (Workers reads _headers/_redirects itself).
+_headers
+_redirects
+**/node_modules
+**/.DS_Store
+**/.git
