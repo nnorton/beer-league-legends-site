@@ -9,16 +9,19 @@ Done already: Porkbun API access, the Cloudflare zone for `playbeerleaguelegends
 nameservers with a 301 to the site). Hosting moved from Pages to **Workers**, so the
 old Pages steps are gone.
 
-### 1. Verify your Cloudflare email (1 minute; this is what hid the Pages option)
-- [ ] Cloudflare blocks Workers **and** Pages until the account email is verified
-      (API error 10034). Search your inbox for the email from Cloudflare titled
-      "Verify your email address" (check spam), click its link.
-- [ ] No email? In the dashboard click the profile icon (top right) > **My Profile**, or use
-      the yellow "verify your email" banner, and choose **Resend verification email**.
-- [ ] Tell Claude "verified". Claude then deploys the site to `playbeerleaguelegends.com`
-      and the `www` redirect from the command line.
+### 1. Delete the leftover Porkbun parking records in Cloudflare DNS (1 minute)
+Email verified (done). Both Workers now exist, but Cloudflare won't attach a domain while
+old parking records sit on it, and Claude's login can't edit DNS.
+- [ ] dash.cloudflare.com > `playbeerleaguelegends.com` > **DNS** > **Records**.
+- [ ] Delete every record whose content is `uixie.porkbun.com` (or similar parking target):
+      the one named `playbeerleaguelegends.com` (or `@`), the one named `www` and the one
+      named `*`. Use each row's **Edit** > **Delete**.
+- [ ] **Keep** the two `MX` records and the `TXT` (`v=spf1 ...`) record: they run Porkbun
+      email forwarding.
+- [ ] That's it. Claude is watching DNS and deploys the site onto the domain as soon as the
+      records are gone.
 
-### 2. Connect GitHub for auto-deploys (2 minutes; after Claude's deploy)
+### 2. Connect GitHub for auto-deploys (2 minutes; after step 1)
 - [ ] dash.cloudflare.com > **Workers & Pages** > click `beer-league-legends-site` >
       **Settings** tab > **Build** (or "Builds") > **Connect**.
 - [ ] **GitHub** > authorize "Cloudflare Workers and Pages" > install it on **nnorton** >
@@ -35,12 +38,6 @@ old Pages steps are gone.
       `playbeerleaguelegends.com` from the dropdown > **Done**. Leave "automatic setup" on.
       The key conversion is page views of `/thanks/`. If Claude finds the beacon isn't being
       injected, Claude will ask for the site token from **Manage site**.
-
-### 4. Optional tidy-up
-- [ ] Cloudflare > `playbeerleaguelegends.com` > **DNS** > **Records**: delete the `*` CNAME
-      pointing at `uixie.porkbun.com` (leftover Porkbun parking; it makes made-up
-      subdomains show a parking page). **Keep** the MX and TXT records: they run Porkbun
-      email forwarding.
 
 ## Email list (Buttondown)
 
