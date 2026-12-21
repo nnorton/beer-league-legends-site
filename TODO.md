@@ -5,7 +5,7 @@ Most urgent first. Claude keeps this file current; tick items off by telling Cla
 Done: domains, HTTPS certificate, `www` and `beerleaguelegends.net` redirects, GitHub
 auto-deploys (Workers Builds), Web Analytics site added, the feedback database.
 
-## 0. Email alerts: one record to fix (1 minute)
+## 0. Email alerts: two DNS records to fix (2 minutes)
 
 Done 2026-12-21: the dashboard (https://playbeerleaguelegends.com/admin/, username `admin`,
 password from Claude in chat) and email alerts to your verified address through Cloudflare
@@ -16,7 +16,14 @@ Email Routing. The domain's mail (MX) records now point at Cloudflare.
       `v=spf1 include:_spf.porkbun.com ~all` > **Edit** > change the content to
       `v=spf1 include:_spf.mx.cloudflare.net ~all` > **Save**. (Or, if **Email Routing**
       shows a "misconfigured" warning with a fix button, use that.)
-- [ ] If the first alert landed in Gmail's spam, open it and click **Not spam**.
+- [ ] **Add a DMARC record:** same DNS page > **Add record** > Type **TXT**, Name `_dmarc`,
+      Content `v=DMARC1; p=none` > **Save**. (DKIM is already there; Cloudflare added it.)
+- [ ] **Gmail:** if an alert landed in Spam, open it and click **Not spam**. Then search
+      `from:notify@playbeerleaguelegends.com` > filter icon > **Create filter** > tick
+      **Never send it to Spam** > **Create filter**.
+- [ ] Tell Claude when the records are in; Claude checks them and sends a test alert.
+- [ ] Later, before the first newsletter: set up a custom sending domain in Buttondown so
+      newsletters come from playbeerleaguelegends.com (a few DNS records; Claude walks you through it).
 
 ## 1. Buttondown
 
