@@ -9,8 +9,9 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    // Only /api/* runs the script; every page and file is served as a free static asset.
-    "run_worker_first": ["/api/*"],
+    // Only /api/* and the owner's /admin dashboard run the script; every page and file
+    // is served as a free static asset.
+    "run_worker_first": ["/api/*", "/admin", "/admin/*"],
     // missing pages get dist/404.html with a 404 status
     "not_found_handling": "404-page",
     // /thanks -> /thanks/ (serves thanks/index.html)
@@ -25,6 +26,10 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Email alerts to the owner (worker/notify.js). Unrestricted here so no address lands in
+  // this public repo: the recipient is the NOTIFY_TO secret, which must be a verified
+  // destination address in Cloudflare Email Routing. Without Email Routing, alerts are off.
+  "send_email": [{ "name": "NOTIFY" }],
   // The apex is the canonical site. www is handled by workers/www-redirect.
   "routes": [{ "pattern": "playbeerleaguelegends.com", "custom_domain": true }],
   "workers_dev": false,

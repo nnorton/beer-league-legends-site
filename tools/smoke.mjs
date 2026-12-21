@@ -316,6 +316,15 @@ try {
   await browser.close();
 }
 
+// ---------- the owner's dashboard is locked (any site) ----------
+{
+  const res = await fetch(BASE + "/admin/", { redirect: "manual" });
+  check("dashboard: /admin/ asks for a password", res.status === 401 && /^Basic /.test(res.headers.get("www-authenticate") || "") && /noindex/.test(res.headers.get("x-robots-tag") || ""),
+    `${res.status} ${res.headers.get("www-authenticate")}`);
+  const wrong = await fetch(BASE + "/admin/teams.csv", { headers: { authorization: "Basic " + Buffer.from("admin:not-the-password").toString("base64") } });
+  check("dashboard: a wrong password gets nothing", wrong.status === 401);
+}
+
 // ---------- the Worker's /api/subscribe (local dev only) ----------
 if (LOCAL) {
   const seen = [];
@@ -385,6 +394,26 @@ if (LOCAL) {
     check("API team: odd answers are refused", r.status === 400 && r.body.error === "plays", JSON.stringify(r));
     const nojs = await fetch(BASE + "/api/team", { method: "POST", redirect: "manual", headers: { origin: BASE, "content-type": "application/x-www-form-urlencoded" }, body: "team=Smoke+Test+Softball&email=captain%40example.com" });
     check("API team: without JavaScript the form comes back to the thank-you", nojs.status === 303 && /\/\?team=sent#team-sent$/.test(nojs.headers.get("location") || ""), `${nojs.status} ${nojs.headers.get("location")}`);
+
+    // dashboard (npm run dev sets ADMIN_PASSWORD=dev-admin)
+    await teamApi({ team: "<script>alert(1)</script> Nine", email: "captain@example.com", note: "=HYPERLINK(\"http://evil.example\",\"click\")" });
+    const auth = { authorization: "Basic " + Buffer.from("admin:dev-admin").toString("base64") };
+    const dash = await fetch(BASE + "/admin/", { headers: auth });
+    const html = await dash.text();
+    check("dashboard: the right password shows team signups and suggestions",
+      dash.status === 200 && html.includes("Smoke Test Softball") && html.includes("captain@example.com") && /Suggestions \(\d+\)/.test(html) && dash.headers.get("cache-control") === "no-store",
+      `${dash.status} ${html.slice(0, 120)}`);
+    check("dashboard: visitor text is escaped, never run", html.includes("&lt;script&gt;alert(1)&lt;/script&gt; Nine") && !html.includes("<script>alert(1)"));
+    const tcsv = await fetch(BASE + "/admin/teams.csv", { headers: auth });
+    const tbody = await tcsv.text();
+    check("dashboard: team CSV downloads, with formulas neutralized",
+      tcsv.status === 200 && /text\/csv/.test(tcsv.headers.get("content-type") || "") && /attachment/.test(tcsv.headers.get("content-disposition") || "") &&
+      tbody.includes("team,email") && tbody.includes("'=HYPERLINK") && !/,=HYPERLINK|,"=HYPERLINK/.test(tbody),
+      tbody.split("\n").slice(0, 3).join(" | "));
+    const fcsv = await fetch(BASE + "/admin/feedback.csv", { headers: auth });
+    check("dashboard: suggestions CSV downloads", fcsv.status === 200 && (await fcsv.text()).includes("wish"));
+    const odd = await fetch(BASE + "/admin/nope", { headers: auth });
+    check("dashboard: unknown dashboard pages are 404", odd.status === 404);
   } catch (err) {
     check("API: mock Buttondown on :8799 and the dev server", false, String(err && err.message));
   } finally {

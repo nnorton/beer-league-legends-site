@@ -140,6 +140,8 @@ src/fonts/            self-hosted Barlow 500 + Barlow Condensed 700 (OFL), the g
 src/media/            optimized video, gallery stills, audio clips, covers (committed)
 src/img/              the game's crest logo (logo-*.webp), og.jpg (1200x630), favicons, PWA icons (tools/make-images.mjs)
 worker/index.js       the Worker: POST /api/subscribe (Buttondown API), /api/feedback and /api/team (D1); everything else = static assets
+worker/admin.js       the owner's dashboard: /admin/ (+ teams.csv, feedback.csv), password-protected
+worker/notify.js      email alerts to the owner for each suggestion / team signup (Email Routing send_email)
 migrations/           D1 schema for database bll-feedback (feedback answers, signup rate-limit log, team signups)
 devlog/*.md           devlog posts
 tools/                check.mjs, smoke.mjs, make-media.sh, make-images.mjs, porkbun.mjs, feedback.mjs
@@ -214,6 +216,29 @@ rename it (or accept a week of stale caches).
 - The owner reads them with `npm run feedback` and replies to teams personally. The site
   promises only that "the dev will reach out".
 
+### Owner dashboard and email alerts
+
+- **Dashboard:** https://playbeerleaguelegends.com/admin/ (Worker, `worker/admin.js`). HTTP Basic
+  auth against the Worker secret `ADMIN_PASSWORD` (any username; the owner was told "admin").
+  Shows counts, every team signup and suggestion (newest first, Chicago time, mailto links)
+  and CSV downloads (`/admin/teams.csv`, `/admin/feedback.csv`; cells starting with = + - @
+  get a leading apostrophe so spreadsheets never run visitor text as formulas). Visitor text
+  is HTML-escaped. Responses are no-store, noindex, frame-denied, tight CSP; plain-http
+  requests are 301'd to https before any password prompt. Never link to it from the site.
+  The password is never written to the repo, TODO.md or logs. To rotate it:
+  generate one (`node -e "console.log(require('crypto').randomBytes(15).toString('base64url'))"`), pipe it
+  into `npx wrangler secret put ADMIN_PASSWORD`, and give it to the owner in chat only (or they edit the secret in the dashboard).
+- **Email alerts:** `worker/notify.js` sends one plain-text email per suggestion/team signup
+  (Reply-To = the submitter when known) through the `send_email` binding `NOTIFY`, from
+  `notify@playbeerleaguelegends.com` to the `NOTIFY_TO` secret, after the response
+  (`ctx.waitUntil`; a mail failure never fails a form). Max 30 alerts per hour (bot floods
+  only fill the dashboard). Needs Cloudflare Email Routing on the zone and `NOTIFY_TO` as a
+  verified destination address; until then it's a no-op. The binding is unrestricted on
+  purpose so no address appears in `wrangler.jsonc` (public).
+- Local dev (`npm run dev`) sets `ADMIN_PASSWORD=dev-admin`, `NOTIFY_TO=owner@example.com` and
+  `DEV=1` (wrangler dev hands the Worker the production hostname over http, so the https
+  redirect checks `DEV`). Simulated alert emails land in `.wrangler/tmp/email/`.
+
 ### Devlog
 
 Add `devlog/YYYY-MM-DD-slug.md`:
@@ -278,8 +303,8 @@ the top of `site.css`.
 `beer-league-legends-site` (serves `dist/`, `404.html` for misses, auto trailing slash).
   Its script `worker/index.js` runs only for `/api/*` (`run_worker_first`), so page and
   media requests stay free and unlimited; API calls count toward the 100k/day free Worker
-  requests. Bindings: D1 `FEEDBACK_DB` (database `bll-feedback`), secret
-  `BUTTONDOWN_API_KEY`. Secrets set in the dashboard survive deploys. Workers applies `_headers` and
+  requests. Bindings: D1 `FEEDBACK_DB` (database `bll-feedback`), send_email `NOTIFY`, secrets
+  `BUTTONDOWN_API_KEY`, `ADMIN_PASSWORD`, `NOTIFY_TO`. The script also runs for `/admin`, `/admin/*`. Secrets set in the dashboard survive deploys. Workers applies `_headers` and
   `_redirects`; `src/.assetsignore` stops them being served as files. Limits: 25 MiB per
   file, 20,000 files (Free).
 - Deploys: Workers Builds, connected in the dashboard (Worker > Settings > Builds), production

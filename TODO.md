@@ -5,6 +5,21 @@ Most urgent first. Claude keeps this file current; tick items off by telling Cla
 Done: domains, HTTPS certificate, `www` and `beerleaguelegends.net` redirects, GitHub
 auto-deploys (Workers Builds), Web Analytics site added, the feedback database.
 
+## 0. Email alerts for suggestions and team signups (2 minutes)
+
+The dashboard is live: https://playbeerleaguelegends.com/admin/ (username `admin`; Claude gave
+you the password in chat; keep it in your password manager). Email alerts are built and
+waiting on one Cloudflare setting that Claude's login can't change:
+
+- [ ] Cloudflare > click **playbeerleaguelegends.com** > **Email** > **Email Routing** >
+      **Get started** (or **Enable Email Routing**).
+- [ ] If it asks to create a custom address, you can skip it. When it shows DNS records,
+      click **Add records and enable**. It replaces the old Porkbun mail (MX) records for this
+      domain. Nothing uses them yet.
+- [ ] **Destination addresses** tab > **Add destination address** > the email that should
+      get alerts > open the verification email and click the link.
+- [ ] Tell Claude which address you verified. Claude points the alerts at it and sends a test.
+
 ## 1. Buttondown
 
 Signups work (2026-12-21): the newsletter accepts subscribers, it's renamed "Beer League

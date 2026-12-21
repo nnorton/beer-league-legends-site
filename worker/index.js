@@ -1,5 +1,8 @@
-// Runs only for /api/* (see run_worker_first in wrangler.jsonc). Everything else is
-// served straight from the static assets in dist/.
+// Runs only for /api/* and /admin* (see run_worker_first in wrangler.jsonc). Everything
+// else is served straight from the static assets in dist/.
+import { admin } from "./admin.js";
+import { notifyOwner, teamEmail, feedbackEmail } from "./notify.js";
+
 const PLAYS = new Set(["", "12-inch", "16-inch", "both", "neither"]);
 const TEAM_PLAYS = new Set(["", "12-inch", "16-inch", "both"]);
 const LEAGUES = new Set(["", "mens", "coed", "other"]);
@@ -112,7 +115,7 @@ async function subscribe(request, env, url) {
 }
 
 // POST /api/feedback: the optional "help shape the game" answers.
-async function feedback(request, env, url) {
+async function feedback(request, env, url, ctx) {
   const { error, isForm, data } = await readPost(request, url);
   if (error) return error;
 
@@ -132,13 +135,14 @@ async function feedback(request, env, url) {
     "INSERT INTO feedback (email, plays, where_play, wish, source, country) VALUES (?, ?, ?, ?, ?, ?)"
   ).bind(email || null, plays || null, where || null, wish || null, source || null, request.cf?.country || null).run();
 
+  alert(ctx, env, feedbackEmail({ email, plays, where, wish, source, country: request.cf?.country }));
   return done();
 }
 
 // POST /api/team: "put your team in the game". Saved first, so a team is never lost;
 // then, only if they ticked the box, the email goes on the updates list too.
 // Answers {ok:true, updates: subscribed|already|pending|failed|null}.
-async function team(request, env, url) {
+async function team(request, env, url, ctx) {
   const { error, isForm, data } = await readPost(request, url);
   if (error) return error;
 
@@ -171,17 +175,25 @@ async function team(request, env, url) {
       updates = "failed";
     }
   }
+  alert(ctx, env, teamEmail({ team: name, email, where, plays, league, note, updates: ["subscribed", "already", "pending"].includes(updates) }));
   return done({ updates });
 }
 
+// Email the owner after the response goes out; a mail problem never fails the form.
+function alert(ctx, env, message) {
+  const job = notifyOwner(env, message).catch((err) => console.error("notify failed", err && err.message));
+  if (ctx && ctx.waitUntil) ctx.waitUntil(job);
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return admin(request, env, url);
     const routes = { "/api/subscribe": subscribe, "/api/feedback": feedback, "/api/team": team };
     const handler = routes[url.pathname];
     if (handler) {
       try {
-        return await handler(request, env, url);
+        return await handler(request, env, url, ctx);
       } catch (err) {
         console.error(url.pathname, "failed", err && err.message);
         // a broken subscribe must never cost a signup: let the page fall back to Buttondown
