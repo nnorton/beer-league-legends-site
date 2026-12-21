@@ -9,16 +9,11 @@ Done already: Porkbun API access, the Cloudflare zone for `playbeerleaguelegends
 nameservers with a 301 to the site). Hosting moved from Pages to **Workers**, so the
 old Pages steps are gone.
 
-### 1. Delete the last leftover parking record (1 minute)
-The `www` and `*` records are gone and `www` now redirects (done). One record is left on the
-apex and blocks the site from attaching there.
-- [ ] dash.cloudflare.com > `playbeerleaguelegends.com` > **DNS** > **Records**.
-- [ ] Delete every **A**, **AAAA** or **CNAME** record whose Name is `playbeerleaguelegends.com`
-      (or `@`). Its content is an IP address or a Porkbun host.
-- [ ] **Keep**: the two `MX` records, the `TXT` record, and the `www` record of type **Worker**.
-- [ ] Claude is watching DNS and attaches the site the moment the record is gone.
+### 1. Parking records deleted (done 2026-12-21)
+The site is live at https://playbeerleaguelegends.com (HTTPS, Google Trust Services cert);
+`www` and `beerleaguelegends.net` 301 to it.
 
-### 2. Connect GitHub for auto-deploys (2 minutes; after step 1)
+### 2. Connect GitHub for auto-deploys (3 minutes)
 - [ ] dash.cloudflare.com > **Workers & Pages** > click `beer-league-legends-site` >
       **Settings** tab > **Build** (or "Builds") > **Connect**.
 - [ ] **GitHub** > authorize "Cloudflare Workers and Pages" > install it on **nnorton** >
@@ -35,6 +30,11 @@ apex and blocks the site from attaching there.
       `playbeerleaguelegends.com` from the dropdown > **Done**. Leave "automatic setup" on.
       The key conversion is page views of `/thanks/`. If Claude finds the beacon isn't being
       injected, Claude will ask for the site token from **Manage site**.
+
+### 4. Always use HTTPS (30 seconds)
+- [ ] Cloudflare > `playbeerleaguelegends.com` > **SSL/TLS** > **Edge Certificates** > scroll to
+      **Always Use HTTPS** > switch **On**. (Right now `http://` serves the page unencrypted
+      instead of redirecting.)
 
 ## Email list (Buttondown)
 
