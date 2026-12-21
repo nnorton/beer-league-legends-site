@@ -54,9 +54,11 @@ owner's notes disagree, **ask the owner**.
 ## Game facts (verified; use only these, never invent features)
 
 - Fun, arcade-leaning sim of recreational slowpitch softball: the beer league, not the pros.
-- Built in Godot; runs on modest PCs (Graphics: Auto starts on Low on integrated
-  graphics and steps down to hold 60 fps). PC (Windows 10/11 64-bit). 1–2 players on
-  one PC. Controller recommended (Xbox, PlayStation, Switch Pro); mouse + keyboard supported.
+- Runs on modest PCs, no gaming rig needed. 1–2 players on one computer. Controller
+  recommended; mouse + keyboard supported. **Mac:** the owner says it will be compatible
+  with Mac (2026-12-21). **No technical specifics on the site** (owner, 2026-12-21): no
+  engine name, no spec sheet, no fps/graphics/RAM/OS-version detail, no controller brands.
+  Say it's designed to run on most PCs and works on Mac too. check.mjs bans the usual terms.
 - **Exactly two rule sets: 12-inch slowpitch and Chicago 16-inch.** Each has a men's
   league and a co-ed league. **Never name a rules organization** (no ASA, USA Softball,
   USSSA or anything else). The owner chose "no org names" on 2026-12-21.

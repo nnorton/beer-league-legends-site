@@ -71,8 +71,6 @@ Good to know:
 - [ ] **About section:** want your name and/or a photo there? Want the site to say the
       Duck Boys are your team? It's currently anonymous ("one developer who manages a rec
       slowpitch team in Chicago").
-- [ ] **Minimum specs** on the site come from the guide and are marked "may change before
-      launch". Confirm them on real hardware when you can.
 - [ ] **Store/wishlist link:** when there's a Steam (or other) page, send the URL for a
       Wishlist button.
 - [ ] **Contact:** an email address for press/contact in the footer? (None shown now.)

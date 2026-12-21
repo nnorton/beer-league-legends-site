@@ -20,6 +20,7 @@ const BANNED = [
   /\bUptown\b/i, /Roscoe Village/i, /Old Town/i, /Lakeview/i, /Wrigleyville/i, /Hyde Park/i, /Andersonville/i,
   /Buena Park/i, /Logan Square/i, /Wicker Park/i, /Bucktown/i, /Edgewater/i, /Rogers Park/i, /\bthe Loop\b/i,
   /Michael's/i, /Shelli/i, /Lorem ipsum/i, /TODO/,
+  /\bGodot\b/i, /\bVulkan\b/i, /integrated graphics/i, /\b\d+\s*fps\b/i, /\b\d+\s*GB\b/, /dual-core/i, /Intel UHD/i, /minimum specs/i, /Windows 1[01]/i,
   /<dt>\s*Bases\s*<\/dt>/i, /\b\d{2}\s*-?\s*(ft|feet|foot|')\.?\s*(base|bases|basepaths?)\b/i, /\bbases?\s*(are|at)?\s*\d{2}\s*(ft|feet)\b/i,
 ];
 const MAX_FILE = 25 * 1024 * 1024;
