@@ -82,6 +82,8 @@ async function newPage(path = "/") {
     req.continue();
   });
   await page.evaluateOnNewDocument(() => {
+    window.__csp = [];
+    document.addEventListener("securitypolicyviolation", (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`), true);
     window.__sent = [];
     document.addEventListener("formdata", (e) => window.__sent.push([...e.formData.entries()]), true);
   });
@@ -341,6 +343,39 @@ try {
   } catch (err) {
     check("poster page", false, String(err && err.message));
   }
+  // ---------- security: headers, and nothing on any page trips the CSP ----------
+  try {
+    const res = await fetch(BASE + "/", { headers: { "user-agent": "bll-smoke-test bot" } });
+    const h = (n) => res.headers.get(n) || "";
+    const csp = h("content-security-policy");
+    check("security: pages send a strict Content-Security-Policy",
+      /default-src 'self'/.test(csp) && /script-src 'self'( |;)/.test(csp) && !/unsafe-inline|unsafe-eval/.test(csp) && /object-src 'none'/.test(csp) && /frame-ancestors 'self'/.test(csp) && /base-uri 'self'/.test(csp), csp);
+    check("security: HSTS, nosniff, framing, referrer, permissions and opener headers",
+      /max-age=63072000; includeSubDomains/.test(h("strict-transport-security")) && h("x-content-type-options") === "nosniff" &&
+      h("x-frame-options") === "SAMEORIGIN" && h("referrer-policy") === "strict-origin-when-cross-origin" &&
+      /camera=\(\)/.test(h("permissions-policy")) && h("cross-origin-opener-policy") === "same-origin",
+      JSON.stringify(Object.fromEntries([...res.headers].filter(([k]) => /security|policy|x-|cross/.test(k)))));
+    const pr = await fetch(BASE + "/poster", { headers: { "user-agent": "bll-smoke-test bot" } });
+    check("security: /poster (served through the Worker) gets the same headers", /default-src 'self'/.test(pr.headers.get("content-security-policy") || "") && /includeSubDomains/.test(pr.headers.get("strict-transport-security") || ""));
+    const api = await fetch(BASE + "/api/feedback");
+    check("security: API answers are nosniff, no-store and noindex",
+      api.headers.get("x-content-type-options") === "nosniff" && api.headers.get("cache-control") === "no-store" && /noindex/.test(api.headers.get("x-robots-tag") || ""));
+    const feedXml = await (await fetch(BASE + "/devlog/feed.xml")).text();
+    const post = ((feedXml.match(/<link>([^<]*\/devlog\/[^<]+\/)<\/link>/) || [])[1] || "").replace(/^https?:\/\/[^/]+/, "");
+    const violations = {};
+    for (const path of ["/", "/poster", "/thanks/", "/devlog/", post, "/not-a-page"].filter(Boolean)) {
+      const p = await newPage(path);
+      await sleep(1500);
+      await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await sleep(800);
+      const v = await p.evaluate(() => window.__csp);
+      if (v.length) violations[path] = v;
+      await p.close();
+    }
+    check("security: no page breaks the Content-Security-Policy (home, poster, thanks, devlog, a post, 404)", Object.keys(violations).length === 0, JSON.stringify(violations));
+  } catch (err) {
+    check("security headers and CSP", false, String(err && err.message));
+  }
 } finally {
   await browser.close();
 }
@@ -444,16 +479,43 @@ if (LOCAL) {
     const odd = await fetch(BASE + "/admin/nope", { headers: auth });
     check("dashboard: unknown dashboard pages are 404", odd.status === 404);
 
+    // dashboard: wrong passwords lock that visitor out (a made-up visitor address; Cloudflare
+    // overwrites this header in production, so it can only be set like this locally)
+    const fake = { "cf-connecting-ip": `198.51.100.${1 + Math.floor(Math.random() * 250)}` };
+    const wrongAuth = { authorization: "Basic " + Buffer.from("admin:nope").toString("base64") };
+    let codes = [];
+    for (let i = 0; i < 10; i++) codes.push((await fetch(BASE + "/admin/", { headers: { ...wrongAuth, ...fake } })).status);
+    const locked = await fetch(BASE + "/admin/", { headers: { ...auth, ...fake } });
+    const others = await fetch(BASE + "/admin/", { headers: auth });
+    check("dashboard: 10 wrong passwords lock that visitor out for 15 minutes, even with the right one; others are unaffected",
+      codes.every((c) => c === 401) && locked.status === 429 && locked.headers.get("retry-after") === "900" && others.status === 200,
+      JSON.stringify({ codes, locked: locked.status, others: others.status }));
+    const dcsp = others.headers.get("content-security-policy") || "";
+    const nonce = (dcsp.match(/'nonce-([^']+)'/) || [])[1];
+    check("dashboard: its CSP allows only its own style block (fresh nonce, no 'unsafe-inline')",
+      nonce && !/unsafe-inline/.test(dcsp) && (await others.text()).includes(`<style nonce="${nonce}">`) && /default-src 'none'/.test(dcsp), dcsp);
+
+    // API input limits
+    const big = new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('{"wish":"' + "x".repeat(20000) + '"}')); c.close(); } });
+    const r413 = await fetch(BASE + "/api/feedback", { method: "POST", headers: { origin: BASE, "content-type": "application/json" }, body: big, duplex: "half" });
+    check("API: an oversized body is refused even without a Content-Length", r413.status === 413, String(r413.status));
+    const r415 = await fetch(BASE + "/api/feedback", { method: "POST", headers: { origin: BASE, "content-type": "text/plain" }, body: '{"wish":"x"}' });
+    check("API: unexpected content types are refused", r415.status === 415, String(r415.status));
+    const rxs = await fetch(BASE + "/api/team", { method: "POST", headers: { origin: BASE, "content-type": "application/json", "sec-fetch-site": "cross-site" }, body: '{"team":"x","email":"a@b.co"}' });
+    check("API: browsers' cross-site posts are refused", rxs.status === 403, String(rxs.status));
+
     // poster scans (people only) and signups by form
     const scans = async () => Number(((await (await fetch(BASE + "/admin/", { headers: auth })).text()).match(/<b>(\d+)<\/b>poster scans/) || [])[1]);
     const scansBefore = await scans();
     const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
-    const visit = await fetch(BASE + "/poster", { headers: { "user-agent": iphone } });
+    const scanner = { "cf-connecting-ip": `192.0.2.${1 + Math.floor(Math.random() * 250)}` };
+    const visit = await fetch(BASE + "/poster", { headers: { "user-agent": iphone, ...scanner } });
+    await fetch(BASE + "/poster", { headers: { "user-agent": iphone, ...scanner } }); // same person, again
     await fetch(BASE + "/poster", { headers: { "user-agent": "facebookexternalhit/1.1" } });
     await fetch(BASE + "/poster", { headers: { "user-agent": iphone, "sec-purpose": "prefetch" } });
     await sleep(500);
     const scansAfter = await scans();
-    check("dashboard: a phone opening /poster counts as one scan; link previews and prefetches don't",
+    check("dashboard: a phone opening /poster counts as one scan (once per half hour); link previews and prefetches don't",
       visit.status === 200 && scansAfter === scansBefore + 1, JSON.stringify({ status: visit.status, scansBefore, scansAfter }));
     r = await api({ email: "new@example.com", source: "poster" });
     const src = await (await fetch(BASE + "/admin/", { headers: auth })).text();

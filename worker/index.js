@@ -2,6 +2,7 @@
 // else is served straight from the static assets in dist/.
 import { admin } from "./admin.js";
 import { notifyOwner, teamEmail, feedbackEmail } from "./notify.js";
+import { overLimit, visitorKey, recent, note } from "./limits.js";
 
 const PLAYS = new Set(["", "12-inch", "16-inch", "both", "neither"]);
 const TEAM_PLAYS = new Set(["", "12-inch", "16-inch", "both"]);
@@ -10,13 +11,21 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_BODY = 8192;
 const BUTTONDOWN_API = "https://api.buttondown.com/v1/subscribers";
 
-const json = (body, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+const API_HEADERS = {
+  "content-type": "application/json; charset=utf-8",
+  "cache-control": "no-store",
+  "x-content-type-options": "nosniff",
+  "x-robots-tag": "noindex",
+  "cross-origin-resource-policy": "same-origin",
+  "strict-transport-security": "max-age=63072000; includeSubDomains",
+};
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: API_HEADERS });
 
 const clean = (v, max) => String(v ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim().slice(0, max);
 
 // Same-site posts only (fetch sends Origin; so do browsers for plain form posts).
 function sameSite(request, url) {
+  if ((request.headers.get("sec-fetch-site") || "") === "cross-site") return false;
   const origin = request.headers.get("origin") || "";
   const referer = request.headers.get("referer") || "";
   return origin ? origin === url.origin : referer.startsWith(url.origin + "/");
@@ -27,14 +36,50 @@ function sameSite(request, url) {
 async function readPost(request, url) {
   if (request.method !== "POST") return { error: json({ ok: false, error: "method" }, 405) };
   if (!sameSite(request, url)) return { error: json({ ok: false, error: "origin" }, 403) };
-  if (Number(request.headers.get("content-length") || 0) > MAX_BODY) return { error: json({ ok: false, error: "too-large" }, 413) };
-  const isForm = !(request.headers.get("content-type") || "").includes("application/json");
+  const type = request.headers.get("content-type") || "";
+  const isJson = /^application\/json\b/i.test(type);
+  const isForm = /^(application\/x-www-form-urlencoded|multipart\/form-data)\b/i.test(type);
+  if (!isJson && !isForm) return { error: json({ ok: false, error: "content-type" }, 415) };
+  const raw = await readBody(request);
+  if (!raw) return { error: json({ ok: false, error: "too-large" }, 413) };
   try {
-    return { isForm, data: isForm ? Object.fromEntries(await request.formData()) : await request.json() };
+    const data = isJson
+      ? JSON.parse(new TextDecoder().decode(raw))
+      : Object.fromEntries(await new Response(raw, { headers: { "content-type": type } }).formData());
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("not an object");
+    return { isForm, data };
   } catch {
     return { error: json({ ok: false, error: "bad-body" }, 400) };
   }
 }
+
+// The body, read up to MAX_BODY bytes; null if it's bigger. The stream is cut off rather
+// than trusted to match Content-Length (a chunked upload has none).
+async function readBody(request) {
+  if (Number(request.headers.get("content-length") || 0) > MAX_BODY) return null;
+  if (!request.body) return new Uint8Array(0);
+  const reader = request.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) { out.set(c, at); at += c.byteLength; }
+  return out;
+}
+
+// Forms that write to D1 and email the owner: a few per visitor per hour is plenty for a
+// person (shared bar Wi-Fi included) and stops a script from flooding the dashboard.
+const formLimit = (env) => Number(env.FORM_LIMIT_PER_HOUR || 15);
 
 async function sha256(text) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -109,11 +154,8 @@ async function addSubscriber(env, request, email, source) {
 
 // POST /api/subscribe {email, source}: the signup forms. source = which form (hero, poster...).
 async function subscribe(request, env, url) {
-  if (request.method !== "POST") return json({ ok: false, error: "method" }, 405);
-  if (!sameSite(request, url)) return json({ ok: false, error: "origin" }, 403);
-  if (Number(request.headers.get("content-length") || 0) > MAX_BODY) return json({ ok: false, error: "too-large" }, 413);
-  let data;
-  try { data = await request.json(); } catch { return json({ ok: false, error: "bad-body" }, 400); }
+  const { error, data } = await readPost(request, url);
+  if (error) return error;
   const email = clean(data.email, 254);
   if (!EMAIL_RE.test(email)) return json({ ok: false, error: "email" }, 400);
   const source = clean(data.source, 20).toLowerCase().replace(/[^a-z0-9-]/g, "");
@@ -138,6 +180,7 @@ async function feedback(request, env, url, ctx) {
   const source = clean(data.source, 20).replace(/[^a-z0-9-]/g, "");
   if (!PLAYS.has(plays)) return json({ ok: false, error: "plays" }, 400);
   if (!plays && !where && !wish) return json({ ok: false, error: "empty" }, 400);
+  if (await overLimit(env, "feedback", request, formLimit(env), 60)) return json({ ok: false, error: "slow" }, 429);
 
   await env.FEEDBACK_DB.prepare(
     "INSERT INTO feedback (email, plays, where_play, wish, source, country) VALUES (?, ?, ?, ?, ?, ?)"
@@ -169,6 +212,7 @@ async function team(request, env, url, ctx) {
   if (!TEAM_PLAYS.has(plays)) return json({ ok: false, error: "plays" }, 400);
   if (!LEAGUES.has(league)) return json({ ok: false, error: "league" }, 400);
 
+  if (await overLimit(env, "team", request, formLimit(env), 60)) return json({ ok: false, error: "slow" }, 429);
   await env.FEEDBACK_DB.prepare(
     "INSERT INTO teams (team, email, where_play, plays, league, note, updates, country) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
   ).bind(name, email, where || null, plays || null, league || null, note || null, wantsUpdates ? 1 : 0, request.cf?.country || null).run();
@@ -191,13 +235,19 @@ async function team(request, env, url, ctx) {
 // visit for the dashboard (people only: bots, link previews and scripts are skipped).
 const NOT_A_PERSON = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|discord|slack|embedly|headless|lighthouse|curl|wget|python|okhttp|go-http|java\/|undici|^node\b/i;
 async function poster(request, env, url, ctx) {
+  // QR codes made with http:// still land on the secure page
+  if (url.protocol === "http:" && env.DEV !== "1") return Response.redirect(`https://${url.host}${url.pathname}${url.search}`, 301);
   const res = await env.ASSETS.fetch(request);
   const ua = request.headers.get("user-agent") || "";
   const prefetch = /prefetch|prerender/i.test(request.headers.get("sec-purpose") || request.headers.get("purpose") || "");
   if (request.method === "GET" && res.status === 200 && ua && !NOT_A_PERSON.test(ua) && !prefetch && env.FEEDBACK_DB) {
-    const job = env.FEEDBACK_DB.prepare("INSERT INTO visits (path, country) VALUES (?, ?)")
-      .bind("/poster", request.cf?.country || null).run()
-      .catch((err) => console.error("visit not counted", err && err.message));
+    const job = (async () => {
+      // the same person reloading (or a script hammering it) counts once per half hour
+      const key = await visitorKey(env, request);
+      if (key && (await recent(env, "poster", key, 30)) > 0) return;
+      await env.FEEDBACK_DB.prepare("INSERT INTO visits (path, country) VALUES (?, ?)").bind("/poster", request.cf?.country || null).run();
+      await note(env, "poster", key);
+    })().catch((err) => console.error("visit not counted", err && err.message));
     if (ctx && ctx.waitUntil) ctx.waitUntil(job);
   }
   return res;

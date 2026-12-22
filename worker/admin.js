@@ -1,6 +1,8 @@
 // The owner's dashboard: /admin/ lists every team signup and suggestion; /admin/teams.csv
 // and /admin/feedback.csv download them. Password-protected (HTTP Basic auth against the
-// ADMIN_PASSWORD secret; any username), HTTPS only, never cached or indexed.
+// ADMIN_PASSWORD secret; any username), HTTPS only, never cached or indexed. Ten wrong
+// passwords from one visitor lock that visitor out for 15 minutes.
+import { visitorKey, recent, note } from "./limits.js";
 
 const TZ = "America/Chicago";
 const LIMIT = 1000;
@@ -17,9 +19,17 @@ const SECURITY = {
   "cache-control": "no-store",
   "x-robots-tag": "noindex, nofollow",
   "x-frame-options": "DENY",
+  "x-content-type-options": "nosniff",
   "referrer-policy": "no-referrer",
-  "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'",
+  "strict-transport-security": "max-age=63072000; includeSubDomains",
+  "cross-origin-opener-policy": "same-origin",
+  "cross-origin-resource-policy": "same-origin",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  "content-security-policy": "default-src 'none'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'",
 };
+// The dashboard page's one style block is allowed by a fresh nonce, never 'unsafe-inline'.
+const pageCsp = (nonce) => `default-src 'none'; style-src 'nonce-${nonce}'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'`;
+const newNonce = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
 
 async function digest(s) {
   return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
@@ -74,7 +84,7 @@ const SOURCES = {
   team: "Team signup (ticked updates)", post: "Devlog post", devlog: "Devlog page",
 };
 
-function page({ c, teams, fb, sources, notifying }) {
+function page({ c, teams, fb, sources, notifying, nonce }) {
   const pct = c.scans ? ` (${Math.round((100 * c.posterSubs) / c.scans)}% of scans)` : "";
   const sourceRows = sources.map((s) => `<tr>
     <td data-label="Form"><strong>${esc(SOURCES[s.source] || s.source || "Not recorded")}</strong></td>
@@ -105,7 +115,7 @@ function page({ c, teams, fb, sources, notifying }) {
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
 <title>Dashboard · Beer League Legends</title>
-<style>
+<style nonce="${nonce}">
   :root { color-scheme: dark; --bg: #080b11; --panel: #111823; --line: #243044; --text: #edf2fa; --muted: #adbac9; --gold: #ffd133; --ok: #8de59a; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -188,7 +198,16 @@ export async function admin(request, env, url) {
   if (url.protocol === "http:" && !local) return Response.redirect(`https://${url.host}${url.pathname}`, 301);
   if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: SECURITY });
   if (!env.ADMIN_PASSWORD) return new Response("The dashboard isn't set up yet (no ADMIN_PASSWORD secret).", { status: 503, headers: { ...SECURITY, "content-type": "text/plain; charset=utf-8" } });
+  const failLimit = Number(env.ADMIN_FAIL_LIMIT || 10);
+  const visitor = await visitorKey(env, request);
+  if (visitor && (await recent(env, "admin-fail", visitor, 15)) >= failLimit) {
+    return new Response("Too many wrong passwords from here. Try again in 15 minutes.", {
+      status: 429, headers: { ...SECURITY, "content-type": "text/plain; charset=utf-8", "retry-after": "900" },
+    });
+  }
   if (!(await authorized(request, env))) {
+    // only an actual wrong password counts (the first visit, before the prompt, has none)
+    if (request.headers.get("authorization")) await note(env, "admin-fail", visitor);
     return new Response("Password required.", {
       status: 401,
       headers: { ...SECURITY, "content-type": "text/plain; charset=utf-8", "www-authenticate": 'Basic realm="Beer League Legends dashboard", charset="UTF-8"' },
@@ -214,6 +233,7 @@ export async function admin(request, env, url) {
     db.prepare(`SELECT source, SUM(status IN ('subscribed', 'pending')) AS fresh, SUM(status = 'already') AS again, MAX(created_at) AS latest
                 FROM signups GROUP BY source ORDER BY fresh DESC, latest DESC`).all(),
   ]);
-  const html = page({ c, teams: teams.results, fb: fb.results, sources: sources.results, notifying: !!(env.NOTIFY && env.NOTIFY_TO) });
-  return new Response(html, { headers: { ...SECURITY, "content-type": "text/html; charset=utf-8" } });
+  const nonce = newNonce();
+  const html = page({ c, teams: teams.results, fb: fb.results, sources: sources.results, notifying: !!(env.NOTIFY && env.NOTIFY_TO), nonce });
+  return new Response(html, { headers: { ...SECURITY, "content-security-policy": pageCsp(nonce), "content-type": "text/html; charset=utf-8" } });
 }

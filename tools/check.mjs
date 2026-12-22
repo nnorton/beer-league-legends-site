@@ -113,6 +113,22 @@ for (const f of files.filter((f) => f.endsWith(".html"))) {
     if (!/\swidth="\d+"/.test(m[0]) || !/\sheight="\d+"/.test(m[0])) warnings.push(`${rel}: <img> without width/height: ${m[0].slice(0, 80)}`);
   }
 
+  // the Content-Security-Policy in src/_headers allows no inline code and no outside
+  // scripts but Cloudflare Web Analytics: keep every page that way
+  for (const m of html.matchAll(/<script\b([^>]*)>/gi)) {
+    const src = (m[1].match(/\ssrc="([^"]*)"/) || [])[1];
+    if (src != null) {
+      if (!/^\/(?!\/)/.test(src) && !src.startsWith("https://static.cloudflareinsights.com/")) errors.push(`${rel}: script from ${src} is blocked by the CSP`);
+    } else if (!/type="application\/ld\+json"/.test(m[1])) errors.push(`${rel}: inline <script> is blocked by the CSP`);
+  }
+  if (/<style\b/i.test(html)) errors.push(`${rel}: inline <style> is blocked by the CSP`);
+  if (/<[a-z][^>]*\sstyle="/i.test(html)) errors.push(`${rel}: style="" attribute is blocked by the CSP`);
+  if (/<[a-z][^>]*\son[a-z]+="/i.test(html)) errors.push(`${rel}: inline event handler is blocked by the CSP`);
+  if (/\s(?:src|srcset|poster|action|data-src[a-z0-9-]*)="http:\/\//i.test(html)) errors.push(`${rel}: insecure http:// resource`);
+  for (const m of html.matchAll(/<form\b[^>]*\saction="([^"]*)"/gi)) {
+    if (!/^\/(?!\/)|^https:\/\/buttondown\.com\//.test(m[1])) errors.push(`${rel}: form posts to ${m[1]} (not allowed by the CSP)`);
+  }
+
   // banned copy, in visible text and attribute text people read
   const visible = html
     .replace(/<script[\s\S]*?<\/script>/g, " ")
@@ -123,6 +139,13 @@ for (const f of files.filter((f) => f.endsWith(".html"))) {
   for (const re of BANNED) {
     const hit = text.match(re);
     if (hit) errors.push(`${rel}: banned term "${hit[0]}"`);
+  }
+}
+
+{
+  const headers = await readFile(path.join(DIST, "_headers"), "utf8").catch(() => "");
+  for (const h of ["Content-Security-Policy: default-src 'self'", "Strict-Transport-Security: max-age=63072000; includeSubDomains", "X-Content-Type-Options: nosniff", "Cross-Origin-Opener-Policy: same-origin", "frame-ancestors"]) {
+    if (!headers.includes(h)) errors.push(`_headers is missing ${h}`);
   }
 }
 

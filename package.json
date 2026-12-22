@@ -7,7 +7,7 @@
   "scripts": {
     "build": "node build.mjs",
     "check": "node build.mjs && node tools/check.mjs",
-    "dev": "node build.mjs && wrangler d1 migrations apply bll-feedback --local && wrangler dev --port 8788 --ip 127.0.0.1 --var BUTTONDOWN_API_KEY:dev-only-not-a-key --var BUTTONDOWN_API_URL:http://127.0.0.1:8799/v1/subscribers --var SUBSCRIBE_LIMIT_PER_HOUR:1000 --var ADMIN_PASSWORD:dev-admin --var NOTIFY_TO:owner@example.com --var DEV:1",
+    "dev": "node build.mjs && wrangler d1 migrations apply bll-feedback --local && wrangler dev --port 8788 --ip 127.0.0.1 --var BUTTONDOWN_API_KEY:dev-only-not-a-key --var BUTTONDOWN_API_URL:http://127.0.0.1:8799/v1/subscribers --var SUBSCRIBE_LIMIT_PER_HOUR:1000 --var ADMIN_PASSWORD:dev-admin --var NOTIFY_TO:owner@example.com --var DEV:1 --var FORM_LIMIT_PER_HOUR:1000",
     "media": "bash tools/make-media.sh",
     "images": "node tools/make-images.mjs",
     "smoke": "node tools/smoke.mjs",

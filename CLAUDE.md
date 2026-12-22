@@ -10,7 +10,7 @@ help that or at least not hurt it.
 
 1. Edit `src/`, `devlog/` or config. Run `npm run check` (build plus post-build checks).
 2. Check locally: `npm run dev` (`wrangler dev` on http://127.0.0.1:8788), then
-   `npm run smoke` in another shell (browser test on a phone viewport, ~66 checks locally;
+   `npm run smoke` in another shell (browser test on a phone viewport, ~76 checks locally;
    against the live site the Worker API checks are skipped and every form call is faked).
    For visual or perf changes also look at screenshots and run Lighthouse (below).
 3. Commit with a clear message, push to `main`. Workers Builds auto-deploys (build `npm run build`, then `npx wrangler deploy`).
@@ -345,6 +345,39 @@ the top of `site.css`.
   anywhere.** Each domain needs "API Access" enabled at Porkbun.
 - Buttondown username: `beerleaguelegends` (only in `site.config.json`). API key: Buttondown >
   API > Keys (buttondown.com/keys), stored only as the Worker secret.
+
+## Security (2026-12-22: the owner asked for best practices; keep all of this)
+
+- **Headers** (`src/_headers`, every static page and file): a strict Content-Security-Policy
+  (self only, plus `static.cloudflareinsights.com` scripts and `cloudflareinsights.com`
+  connects for Web Analytics; forms may post to Buttondown for the fallback; frame-ancestors
+  'self' so the same-origin iframe screenshot trick still works), HSTS 2 years +
+  includeSubDomains (no `preload`: that's a commitment for the owner to make), nosniff,
+  X-Frame-Options SAMEORIGIN, Referrer-Policy, a Permissions-Policy that keeps only
+  fullscreen, web-share and autoplay for the site, COOP same-origin.
+  **No inline scripts, styles, style="" or on*= handlers anywhere**: `check.mjs` fails the
+  build on them, on outside scripts, on http:// resources and on forms posting elsewhere.
+  Adding any third-party resource means updating the CSP and check.mjs together. JSON-LD is fine.
+- **Don't add `upgrade-insecure-requests`** while plain http still serves pages (Always Use
+  HTTPS is the owner's toggle): it would make an http page call the https API cross-origin,
+  which fails the origin check and sends signups to the Buttondown fallback.
+- **Worker**: API answers carry nosniff/no-store/noindex/CORP/HSTS. `readPost` (used by every
+  form endpoint, subscribe included) refuses cross-site posts (Origin, Sec-Fetch-Site),
+  content types other than JSON/form (415) and bodies over 8 KB even when streamed without a
+  Content-Length (413). Per-visitor limits in D1 `rate_log` (`worker/limits.js`, IP hashed
+  with a secret salt, rows kept a day): suggestions and team signups `FORM_LIMIT_PER_HOUR`
+  (default 15 each, 429 `slow`; the page says "give it a few minutes"), subscribe its own 10/hour,
+  poster scans count once per visitor per half hour, and **10 wrong dashboard passwords lock
+  that visitor out for 15 minutes** (429, `ADMIN_FAIL_LIMIT`). /poster over http 301s to https.
+- **Dashboard**: CSP `default-src 'none'` with a fresh nonce for its one style block (never
+  'unsafe-inline'), frame DENY, no-referrer, CORP/COOP, no-store, noindex.
+- **GitHub** (public repo): secret scanning + push protection, Dependabot alerts + security
+  updates, private vulnerability reporting (`SECURITY.md`), ruleset "Protect main" (no
+  force-push, no deletion). Review and merge Dependabot security PRs when they appear.
+  No security.txt on the site: its contact would be a GitHub link that names the owner's
+  account, and the site keeps the dev anonymous.
+- Local smoke tests fake the visitor IP with a `cf-connecting-ip` header to test limits;
+  Cloudflare overwrites that header in production, so it can't be spoofed there.
 
 ## Conventions
 

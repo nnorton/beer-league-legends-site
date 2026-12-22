@@ -269,6 +269,11 @@
       btn.disabled = true;
       try {
         const res = await fetch(fb.action, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+        if (res.status === 429) {
+          msg.classList.add("is-error");
+          msg.textContent = "Lots of answers from this network. Give it a few minutes and try again.";
+          return;
+        }
         if (!res.ok) throw new Error(String(res.status));
         sent();
       } catch (_) {
@@ -331,7 +336,9 @@
       if (!res || !res.ok) {
         if (res && res.error === "team") { showFieldError(form, nameInput, { msg: "What's your team called?" }); nameInput.focus(); return; }
         if (res && res.error === "email") { showFieldError(form, emailInput, { msg: "That doesn't look like an email address. Check for typos?" }); emailInput.focus(); return; }
-        msg.textContent = "That didn't send. Check your connection and try again.";
+        msg.textContent = res && res.error === "slow"
+          ? "Lots of sign-ups from this network. Give it a few minutes and try again."
+          : "That didn't send. Check your connection and try again.";
         return;
       }
 
