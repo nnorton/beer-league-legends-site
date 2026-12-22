@@ -1,1 +1,4 @@
 /trailer /media/video/trailer.mp4 302
+# The printed poster QR code points at /poster. Some QR makers capitalize the whole link.
+/POSTER /poster 301
+/Poster /poster 301
