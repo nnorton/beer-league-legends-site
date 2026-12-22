@@ -73,6 +73,10 @@ Good to know:
 - [ ] **About section:** want your name and/or a photo there? Want the site to say the
       Duck Boys are your team? It's currently anonymous ("one developer who manages a rec
       slowpitch team in Chicago").
+- [ ] **Screenshots of the new fields:** the site now lists all 15 parks (game 0.39.3),
+      but the gallery and trailer still show the first few. If you want the new ones on the
+      page (Union Park with the 'L', Eckhart under the lights, the suburban fields), put
+      stills or a new trailer cut in `assets/` and Claude makes the web versions.
 - [ ] **Store/wishlist link:** when there's a Steam (or other) page, send the URL for a
       Wishlist button.
 - [ ] **Contact:** an email address for press/contact in the footer? (None shown now.)

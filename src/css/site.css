@@ -413,6 +413,29 @@ button { cursor: pointer; }
   clip-path: polygon(0 100%, 0 55%, 8% 55%, 8% 30%, 14% 30%, 14% 60%, 22% 60%, 22% 10%, 27% 0, 32% 10%, 32% 50%, 40% 50%, 40% 25%, 48% 25%, 48% 65%, 56% 65%, 56% 18%, 62% 18%, 62% 45%, 70% 45%, 70% 35%, 78% 35%, 78% 62%, 86% 62%, 86% 42%, 93% 42%, 93% 70%, 100% 70%, 100% 100%);
 }
 .park--afternoon { --turf: #4f9a43; --sky: radial-gradient(circle at 50% 18%, #fffef2 0 12px, rgba(255, 255, 230, .4) 14px, transparent 40px), linear-gradient(180deg, #2f8fd8, #94cff1 80%); }
+/* evening: the sun low but still up (6:30-7:30 pm in summer) */
+.park--evening { --turf: #4d8a3c; --sky: radial-gradient(circle at 78% 64%, #fff4cf 0 11px, rgba(255, 226, 150, .45) 13px, transparent 38px), linear-gradient(180deg, #3f7fc0, #9fc3dc 55%, #f3c58a 100%); }
+/* twilight: just after sunset with the field lights on */
+.park--twilight {
+  --turf: #2f5e33; --dirt: #a9653a;
+  --sky: radial-gradient(circle at 22% 40%, #fff6d8 0 2px, rgba(255, 220, 140, .5) 3px, transparent 20px),
+         radial-gradient(circle at 78% 40%, #fff6d8 0 2px, rgba(255, 220, 140, .5) 3px, transparent 20px),
+         linear-gradient(180deg, #232a5c, #6e4a7c 58%, #e39a5c 100%);
+}
+/* phones: 15 parks stacked would be ~5,000px, so they become a swipeable row
+   (the next card peeks in at the edge, and the hint under the lede says so) */
+.parks-hint { display: none; }
+@media (max-width: 599px) {
+  .park-sky { height: 72px; }
+  .parks {
+    grid-auto-flow: column; grid-auto-columns: 84%; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-inline: 20px;
+    margin-inline: -20px; padding: 2px 20px 14px;
+    scrollbar-width: thin; scrollbar-color: rgba(255, 209, 51, .5) transparent;
+  }
+  .park { scroll-snap-align: start; }
+  .parks-hint { display: flex; align-items: center; gap: 8px; margin: -6px 0 12px; font: 700 .88rem var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+}
 @media (min-width: 600px) { .parks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 960px) { .parks { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 /* a field still being built: blueprint sky, chalk-outline diamond, dashed card edge */

@@ -14,13 +14,19 @@ const errors = [];
 const warnings = [];
 
 // Owner rules (see CLAUDE.md): no North Side, no neighborhoods, no rule-set
-// organizations, only two rule sets, no base distances. Park names like "Lincoln Park" are allowed.
+// organizations, only two rule sets, no base distances, no real bars or businesses (the big-league
+// ballpark by Armour Square stays unnamed). Park names like "Lincoln Park" are allowed.
 const BANNED = [
   /north\s*side/i, /south\s*side/i, /west\s*side/i, /\bUSSSA\b/i, /USA\s*Softball/i, /\bASA\b/, /\bNSA\b/, /\bISA\b/,
   /\bUptown\b/i, /Roscoe Village/i, /Old Town/i, /Lakeview/i, /Wrigleyville/i, /Hyde Park/i, /Andersonville/i,
   /Buena Park/i, /Logan Square/i, /Wicker Park/i, /Bucktown/i, /Edgewater/i, /Rogers Park/i, /\bthe Loop\b/i,
-  /Michael's/i, /Shelli/i, /Lorem ipsum/i, /TODO/,
+  /Pilsen/i, /Bridgeport/i, /Lincoln Square/i, /West Town/i, /West Loop/i, /Noble Square/i, /Canaryville/i, /Wrigley/i,
+  /Far North/i, /Near North/i, /Lower West/i,
+  /Michael's/i, /Shelli/i, /White Sox/i, /\bSox\b/i, /\bCubs\b/i, /Willis Tower/i, /Boniface/i, /Lorem ipsum/i, /TODO/,
   /\bGodot\b/i, /\bVulkan\b/i, /integrated graphics/i, /\b\d+\s*fps\b/i, /\b\d+\s*GB\b/, /dual-core/i, /Intel UHD/i, /minimum specs/i, /Windows 1[01]/i,
+  // no team counts (owner, 2026-12-22: the number of teams is in flight)
+  /\b(\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|twenty|thirty|forty|fifty)(-\w+)?\s+(men's\s+|co-ed\s+|local\s+|real\s+|new\s+)?teams\b/i,
+  /\bteams so far\b/i,
   /<dt>\s*Bases\s*<\/dt>/i, /\b\d{2}\s*-?\s*(ft|feet|foot|')\.?\s*(base|bases|basepaths?)\b/i, /\bbases?\s*(are|at)?\s*\d{2}\s*(ft|feet)\b/i,
 ];
 const MAX_FILE = 25 * 1024 * 1024;

@@ -46,9 +46,15 @@ Never copy its source code, internal notes, docs or anything private into this r
 it are the soundtrack teaser clips and album covers (see Media); the owner asked for
 that on 2026-12-21.
 
-Useful places to read: `README.md` (feature tour), `docs/CAREER.md`, `docs/RULES_COMPARISON.md`,
-`docs/SIXTEEN_INCH.md`, `docs/PARK_DIMENSIONS.md`, `docs/BEER_LEAGUE.md`, `docs/CHIRP.md`,
-`steam/store_page.md`, `assets/audio/music/soundtrack.json`. If the code and the
+Useful places to read: `README.md` (feature tour), `DEMO_NOTES.md` (what changed in each
+version, newest first: start here to catch the site up), `scripts/sim/ballpark.gd`
+(`PARK_IDS`/`FIELD_ORDER`: the one list of fields), `docs/CAREER.md`, `docs/RULES_COMPARISON.md`,
+`docs/SIXTEEN_INCH.md`, `docs/PARK_DIMENSIONS.md`, `docs/NEIGHBORHOODS.md`, `docs/RIVALRY.md`,
+`docs/BEER_LEAGUE.md`, `docs/CHIRP.md`, `steam/store_page.md`, `assets/audio/music/soundtrack.json`.
+The site's facts below were last caught up to game **0.39.3** (2026-12-22).
+
+In a Claude Code cloud session the game repo may be checked out at `/home/user/slowpitch-sim`
+instead (Linux, no Windows paths). Treat it exactly the same: read-only, no edits, no builds. If the code and the
 owner's notes disagree, **ask the owner**.
 
 ## Game facts (verified; use only these, never invent features)
@@ -63,7 +69,7 @@ owner's notes disagree, **ask the owner**.
   league and a co-ed league. **Never name a rules organization** (no ASA, USA Softball,
   USSSA or anything else). The owner chose "no org names" on 2026-12-21.
   - 12": optic-yellow 12" ball, gloves, 6–14 ft legal arc, every count
-    starts 1–1, foul with two strikes is out, two home runs per team at the fenced field.
+    starts 1–1, foul with two strikes is out, two home runs per team at the fenced fields.
     (The ump calling "High!"/"Low!" on illegal arcs is in the game, but the owner calls it
     "very minor": don't feature it on the site, 2026-12-21.)
   - 16": big white 16" ball that dies off the bat (strongest hitters top out in the high
@@ -75,10 +81,28 @@ owner's notes disagree, **ask the owner**.
   can each be turned off.
 - Modes: Play Now, Season (the Shirt Game; champions get t-shirts), Career, Home Run
   Derby, Train Your Eye (5 pitch-recognition drills × 10 levels), Practice, Two Players.
+  Plus Create & Edit Rosters (edit any player, "make them a slugger/speedster/ace", sign
+  from an indy pool of free agents, make your own players and teams, save the league).
+- Season (game 0.35.5+): six games, one a week (longer round robins optional), then
+  everyone makes the playoffs, single elimination to the Shirt Game. Shirt Fever: fielders
+  dive further and runners run harder as the season goes on.
+- Rivalries (game 0.39.0+, Season and Career): nobody starts with a rival; heat comes from
+  one-run/close games, dirty games, chirps' bad blood, warnings, ejections and bench-clearers,
+  and cools off over time. Tiers Grudge, Rivals, Bad Blood: a game against them starts with
+  bad blood between the benches and both teams hustle harder. "Bragging rights" = the season
+  series. (The 0.38.0 "crosstown rival" and its cup are gone: don't mention them.)
+- Nicknames (game 0.37.2+): everyone goes by a nickname, first name optional, no last names.
+  Verified examples: the Stepdads are Cargo Shorts, Sunscreen, Grill Master (Lawnmower, Leaf
+  Blower...); the Swamp Donkeys Possum, Raccoon, Coyote, Gopher; Cream Team Cream Soda,
+  Cheddar, Gouda; the career's first captain is Gary "Clipboard". The Duck Boys keep first
+  names: never quote a Duck Boy's name/nickname (one is the dev's own).
+- Baserunning (0.37.1): rundowns, and on the open fields an inside-the-park home run ends as
+  the batter scores.
 - Three swings: baseball (uppercut, fly balls, home runs), cut (short and level, line
   drives that stay low), judy (inside-out push the other way).
 - Chirps between pitches (rattle or fire up; warnings → ejections → forfeit; benches
-  clear). Support your teammates. A 24-can cooler per bench (loose → buzzed → sloppy;
+  clear). Every chirp is a real one recorded at the team's games, swearing and all by
+  default (game 0.35.3+), or clean with one setting. Say "swearing and all"; don't quote any. Support your teammates. A 24-can cooler per bench (loose → buzzed → sloppy;
   the park district can confiscate it). Nobody is shown drinking on the field.
 - **Career mode** (rec-league scrub to legend): create a player → indy free agent
   (sign up at 1 a.m.; volunteer captain named Gary) → recruited (offers; "the Stepdads
@@ -87,17 +111,40 @@ owner's notes disagree, **ask the owner**.
   dive bar = the Beer League Hall of Fame. Training points, Social Cred, bar-night
   choices (stay for pitchers, one and done, batting cages, karaoke), events (missing
   ball bag, a dog in left field), spring/summer/fall seasons plus winter. A sober career
-  reaches Legend at the same pace.
-- **The parks: seven real Chicago fields**, rebuilt from map data, lidar and game
-  video, picked from a map of the city. Name the park/field, **never a neighborhood,
-  never "North Side"** (or any "side"):
-  Clarendon Park North Field (night, fences 221–306 ft, 2-HR limit), Hamlin Park NW
-  (night, open), Lincoln Park South Field 5 (day, big lawn), Stanton Park (day),
-  Humboldt Park Field 3 (7:30 pm golden hour, lagoon behind the backstop), Grant Park
-  Diamond 13 (dusk, skyline over center field, 16-inch diamond, no lights), Washington
-  Park Diamond 17 (2 pm, grass infield, lawn ~2,000 ft past left). Every field but
-  Clarendon has no fence. "The Beloved Blue" (a much-loved real umpire, he/him) calls
-  games at Lincoln Park and Stanton in his recorded voice. Never use his real name.
+  reaches Legend at the same pace. Since game 0.37.0 the career runs through seven parts of
+  the city: you're from one all career (your origin), you sign up in any of seven local
+  leagues, you get +3 at your own part of town's fields, its teams call you sooner, offers
+  come from every team in the city, and you can move across town. Each career season is six
+  games, then the top four (semifinals, then the final). On the site say "where you're
+  from", "your own part of town", "across town": never name the neighborhoods or leagues.
+- **The parks: 15 parks across Chicago and the suburbs, and counting** (game 0.39.3,
+  2026-12-22; the owner's wording, 2026-12-22: "15 parks across Chicago and suburbs and
+  counting"; one field at each park): twelve in the city and three in the suburbs, rebuilt
+  from map data, lidar and game video, picked
+  from a map of the city that flies across town to each one. Name the park/field, **never a
+  neighborhood, never "North Side"** (or any "side"), and don't name the suburbs' towns
+  either: say "out in the suburbs". Don't name the White Sox, their ballpark, Willis Tower or
+  the church at Eckhart (check.mjs bans them). In the game's own order:
+  Clarendon Park North Field (night, fences 221–306 ft, 2-HR limit); Welles Park Diamond 2
+  (6:30 pm late June, west diamond of five, by the fieldhouse, iron-and-glass gazebo behind
+  first base); Lincoln Park South Field 5 (day, big lawn); Hamlin Park NW (night, open, ten
+  light poles); Stanton Park (day); Grant Park Diamond 13 (dusk, skyline over center field,
+  16-inch diamond, no lights); Humboldt Park Field 3 (7:30 pm golden hour, lagoon behind the
+  backstop); Eckhart Park Diamond 1 (7:30 pm early September, just after sunset, five light
+  poles on, a church's brick towers behind the backstop, the city's tallest tower over
+  center); Union Park SW Field (7:30 pm late June, sun nearly down, church spire behind the
+  plate, the 'L' running by, big lawn); Harrison Park SW (5 pm mid-May, the biggest skinned
+  infield, the 'L' behind the plate); Armour Square Park Diamond 1 (7 pm mid-July, a short
+  field two blocks from a big-league ballpark, its lights on, behind first base); Washington
+  Park Diamond 17 (2 pm, grass infield, lawn ~2,000 ft past left); suburbs: Melas Park Field 2
+  (7:30 pm mid-July, one of four fields in a cloverleaf round a concession stand, 8 ft fence
+  290 ft, red turf infield, 2-HR limit), Forest Park Field 1 (8:30 pm dusk under lights, the
+  16-inch field with the 16-inch softball Hall of Fame behind third base, 271 ft down the
+  left-field line, a low fence down the right side where a ball stops; otherwise open),
+  McCaslin Park Field 1 (3 pm mid-June, one of four turf-infield diamonds in a pinwheel,
+  4 ft fence 301 ft all round, 2-HR limit). **Fenced: Clarendon, Melas, McCaslin**; every
+  other field has no outfield fence. "The Beloved Blue" (a much-loved real umpire, he/him)
+  calls games at Lincoln Park and Stanton in his recorded voice. Never use his real name.
 - Original soundtrack: 37 songs by **The Duck Boys** on three albums (Homecomin9,
   Patchwork Peacocks, Duck Boys Anthems; label Ducks Fly Together). Plays on menus and
   between innings, and during at-bats from a Bluetooth speaker on the cooler. All songs
@@ -107,11 +154,18 @@ owner's notes disagree, **ask the owner**.
 - Made by one dev who manages a rec slowpitch team in Chicago. Swings and fielding
   animated from real game video; bench shouts and umpire calls recorded at real games.
   Don't name the dev or connect the dev to a specific team unless the owner says so.
-- **14 teams so far** in two leagues that never meet. Men's (8): Duck Boys, Patchwork
-  Peacocks, The Incredibles, The Stepdads, The Swamp Donkeys, 12 Inches Combined, Cream
-  Team, Ohio Elite. Co-ed (6; 7 men and 7 women each): Rage Against the Pitching Machine,
-  Smells Like Team Spirit, Fleetwood Smack, Lord of the Swings, Hit Happens, Ctrl Alt
-  Defeat. Some are real Chicago rec teams, kits taken from their own photos, game video or
+- **Teams: never state how many** (the owner, 2026-12-22: "don't say the number of teams
+  since this is in flight. Just mention real teams like before"). No team counts anywhere,
+  in digits or words; check.mjs bans them. The site lists the men's
+  league (Duck Boys, Patchwork Peacocks, The Incredibles, The Stepdads, The Swamp Donkeys, 12
+  Inches Combined, Cream Team, Ohio Elite) and the co-ed league (7 men and 7 women each: Rage
+  Against the Pitching Machine, Smells Like Team Spirit, Fleetwood Smack, Lord of the Swings,
+  Hit Happens, Ctrl Alt Defeat) and says some are real Chicago rec teams with more on the way.
+  The game (0.36.0+) also has local leagues around the city with made-up local teams; they
+  are in flight, so **they're not on the site**: don't add them back until the owner says.
+  Every team has a home field and the home team at its own field gets a small edge ("at home
+  they know every hop"); that line is fine without numbers. Co-ed seasons are the city league
+  only. Some are real Chicago rec teams, kits taken from their own photos, game video or
   uniform mockups; verified real: Duck Boys, Patchwork Peacocks, Ohio Elite, Rage Against
   the Pitching Machine. Don't label any other team as real. Don't name real bars or
   businesses (the postgame easter egg stays a surprise: "pizza and pitchers, win then hit the bar").
