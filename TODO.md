@@ -58,6 +58,8 @@ Good to know:
       instead of redirecting. Cloudflare > `playbeerleaguelegends.com` > **SSL/TLS** >
       **Edge Certificates** > scroll to **Always Use HTTPS** > **On**. (Make sure you're in
       the `playbeerleaguelegends.com` zone, not the account home.)
+- [ ] **Minimum TLS 1.2** (same page): **Minimum TLS Version** > **TLS 1.2**. Turns off
+      outdated encryption. Not urgent (asked 2026-12-22; owner busy that night).
 - [ ] **Web Analytics token:** Cloudflare isn't adding the analytics script by itself
       (common for Workers sites). Account home > **Analytics & Logs** > **Web Analytics** >
       `playbeerleaguelegends.com` > **Manage site** > copy the token from the JS snippet
