@@ -71,7 +71,10 @@ async function counts(db) {
             (SELECT COUNT(*) FROM subscribe_log WHERE status IN ('subscribed', 'pending')) AS subs24,
             (SELECT COUNT(*) FROM visits WHERE path = '/poster') AS scans,
             (SELECT COUNT(*) FROM visits WHERE path = '/poster' AND created_at > ${week}) AS scans7,
-            (SELECT COUNT(*) FROM signups WHERE source = 'poster' AND status IN ('subscribed', 'pending')) AS posterSubs`
+            (SELECT COUNT(*) FROM signups WHERE source = 'poster' AND status IN ('subscribed', 'pending')) AS posterSubs,
+            (SELECT COUNT(*) FROM signups WHERE channel = 'physical' AND status IN ('subscribed', 'pending')) AS phys,
+            (SELECT COUNT(*) FROM signups WHERE channel IS NOT 'physical' AND status IN ('subscribed', 'pending')) AS digi,
+            (SELECT COUNT(*) FROM signups WHERE tagged = 0) AS untagged, (SELECT COUNT(*) FROM signups WHERE tagged = 1) AS tagged`
   ).first();
 }
 
@@ -84,7 +87,19 @@ const SOURCES = {
   team: "Team signup (ticked updates)", post: "Devlog post", devlog: "Devlog page",
 };
 
-function page({ c, teams, fb, sources, notifying, nonce }) {
+const CHANNELS = { physical: "Physical (print)", digital: "Digital" };
+const MEDIA = { print: "print", social: "social", email: "email", referral: "another site", website: "the website, direct" };
+
+function page({ c, teams, fb, sources, campaigns, notifying, nonce }) {
+  const campaignRows = campaigns.map((r) => `<tr>
+    <td data-label="Channel"><strong>${esc(CHANNELS[r.channel] || "Digital")}</strong></td>
+    <td data-label="Source">${r.utm_source ? esc(r.utm_source) : `<span class="dim">before tagging</span>`}</td>
+    <td data-label="Medium">${r.utm_medium ? esc(MEDIA[r.utm_medium] || r.utm_medium) : cell(null)}</td>
+    <td data-label="Campaign">${cell(r.utm_campaign)}</td>
+    <td data-label="New">${r.fresh}</td>
+    <td data-label="Again">${r.again}</td>
+    <td data-label="Latest" class="nowrap">${esc(when(r.latest))}</td>
+  </tr>`).join("");
   const pct = c.scans ? ` (${Math.round((100 * c.posterSubs) / c.scans)}% of scans)` : "";
   const sourceRows = sources.map((s) => `<tr>
     <td data-label="Form"><strong>${esc(SOURCES[s.source] || s.source || "Not recorded")}</strong></td>
@@ -127,6 +142,7 @@ function page({ c, teams, fb, sources, notifying, nonce }) {
   .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; align-items: baseline; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 20px 0 28px; }
   .stat { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .stat b.inline { display: inline; font-size: 1.2rem; }
   .stat b { display: block; font-size: 1.8rem; line-height: 1.1; color: var(--gold); }
   .note { margin: 0 0 24px; padding: 10px 14px; border-radius: 8px; border: 1px dashed var(--line); color: var(--muted); }
   .note.on { border-color: rgba(141, 229, 154, .4); color: var(--ok); }
@@ -159,11 +175,21 @@ function page({ c, teams, fb, sources, notifying, nonce }) {
     <div class="stat"><b>${c.teams}</b>team signups <span class="dim">(${c.teams7} this week)</span></div>
     <div class="stat"><b>${c.fb}</b>suggestions <span class="dim">(${c.fb7} this week)</span></div>
     <div class="stat"><b>${c.subs24}</b>email signups through the site, last 24 hours</div>
+    <div class="stat"><b>${c.phys}</b>physical signups (poster, print) <span class="dim">vs</span> <b class="inline">${c.digi}</b> digital</div>
     <div class="stat"><b>${c.scans}</b>poster scans <span class="dim">(${c.scans7} this week)</span>, ${c.posterSubs} signed up${pct}</div>
   </div>
   <p class="note${notifying ? " on" : ""}">${notifying
     ? "Email alerts are on: each new team signup and suggestion is emailed to you."
     : "Email alerts are off (Cloudflare Email Routing or the NOTIFY_TO secret is missing). Everything still lands here."}</p>
+  <section id="campaigns">
+    <div class="head"><h2>Physical vs digital</h2><span class="dim">Every signup is tagged in Buttondown too (UTM source, medium, campaign). Physical = medium "print".</span></div>
+    ${c.untagged ? `<p class="note">Buttondown didn't accept the campaign tags for ${c.untagged} signup${c.untagged === 1 ? "" : "s"} (they're still subscribed, and counted here). Tell Claude.</p>` : c.tagged ? `<p class="dim">Buttondown has accepted the tags on all ${c.tagged} tagged signup${c.tagged === 1 ? "" : "s"} so far.</p>` : ""}
+    <div class="scroll"><table>
+      <thead><tr><th>Channel</th><th>Source</th><th>Medium</th><th>Campaign</th><th>New signups</th><th>Again</th><th>Latest</th></tr></thead>
+      <tbody>${campaignRows || empty(7, "No signups recorded yet.")}</tbody>
+    </table></div>
+  </section>
+
   <section id="sources">
     <div class="head"><h2>Where people signed up</h2><span class="dim">Email signups by form since Dec 21, 2026. "Again" means already on the list. The list itself is in Buttondown.</span></div>
     <div class="scroll"><table>
@@ -226,14 +252,17 @@ export async function admin(request, env, url) {
   }
   if (url.pathname !== "/admin/") return new Response("Not found", { status: 404, headers: SECURITY });
 
-  const [c, teams, fb, sources] = await Promise.all([
+  const [c, teams, fb, sources, campaigns] = await Promise.all([
     counts(db),
     db.prepare(`SELECT ${TEAM_COLS.join(", ")} FROM teams ORDER BY id DESC LIMIT ${LIMIT}`).all(),
     db.prepare(`SELECT ${FB_COLS.join(", ")} FROM feedback ORDER BY id DESC LIMIT ${LIMIT}`).all(),
     db.prepare(`SELECT source, SUM(status IN ('subscribed', 'pending')) AS fresh, SUM(status = 'already') AS again, MAX(created_at) AS latest
                 FROM signups GROUP BY source ORDER BY fresh DESC, latest DESC`).all(),
+    db.prepare(`SELECT COALESCE(channel, 'digital') AS channel, utm_source, utm_medium, utm_campaign,
+                SUM(status IN ('subscribed', 'pending')) AS fresh, SUM(status = 'already') AS again, MAX(created_at) AS latest
+                FROM signups GROUP BY 1, 2, 3, 4 ORDER BY (channel = 'physical') DESC, fresh DESC, latest DESC`).all(),
   ]);
   const nonce = newNonce();
-  const html = page({ c, teams: teams.results, fb: fb.results, sources: sources.results, notifying: !!(env.NOTIFY && env.NOTIFY_TO), nonce });
+  const html = page({ c, teams: teams.results, fb: fb.results, sources: sources.results, campaigns: campaigns.results, notifying: !!(env.NOTIFY && env.NOTIFY_TO), nonce });
   return new Response(html, { headers: { ...SECURITY, "content-security-policy": pageCsp(nonce), "content-type": "text/html; charset=utf-8" } });
 }

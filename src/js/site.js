@@ -6,6 +6,40 @@
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ---------------- campaign tagging (physical vs digital) ---------------- */
+  // Remember where this visitor came from for 30 days: a campaign link's UTM tags, the
+  // poster's QR code (/poster), or an outside site. A direct visit keeps what was there, so
+  // someone who scans the poster and signs up days later from the home page still counts
+  // as the poster. The Worker turns this into Buttondown's UTM fields (worker/index.js).
+  const ATTR_KEY = "bll-attr";
+  const ATTR_DAYS = 30;
+  (() => {
+    const q = new URLSearchParams(location.search);
+    const utm = {};
+    ["utm_source", "utm_medium", "utm_campaign"].forEach((k) => { const v = (q.get(k) || "").trim(); if (v) utm[k] = v.slice(0, 60); });
+    let ref = "";
+    try { const r = document.referrer ? new URL(document.referrer) : null; if (r && r.host !== location.host && /^https?:$/.test(r.protocol)) ref = r.host; } catch (_) {}
+    let next = null;
+    if (Object.keys(utm).length) next = { ...utm, landing: location.pathname };
+    else if (location.pathname === "/poster") next = { landing: "/poster" };
+    else if (ref) next = { ref, landing: location.pathname };
+    if (next) { next.t = Date.now(); try { localStorage.setItem(ATTR_KEY, JSON.stringify(next)); } catch (_) {} }
+    // tidy the address bar so a copied link doesn't carry this visitor's campaign
+    if (Object.keys(utm).length && history.replaceState) {
+      ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"].forEach((k) => q.delete(k));
+      const rest = q.toString();
+      history.replaceState(history.state, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+    }
+  })();
+  function campaign() {
+    const out = { page: location.pathname };
+    try {
+      const a = JSON.parse(localStorage.getItem(ATTR_KEY) || "null");
+      if (a && Date.now() - a.t < ATTR_DAYS * 864e5) ["utm_source", "utm_medium", "utm_campaign", "ref", "landing"].forEach((k) => { if (a[k]) out[k] = a[k]; });
+    } catch (_) {}
+    return out;
+  }
+
   /* ---------------- signup ---------------- */
   // We validate inline (with typo suggestions), then POST the email to our Worker
   // (/api/subscribe), which adds it through Buttondown's API: no popup, no confirmation
@@ -128,7 +162,7 @@
       button.textContent = "Signing you up...";
       let res = null;
       try {
-        const resp = await fetch("/api/subscribe", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, source: form.dataset.form || "" }) });
+        const resp = await fetch("/api/subscribe", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, source: form.dataset.form || "", ...campaign() }) });
         res = await resp.json().catch(() => null);
       } catch (_) { res = null; }
       form.classList.remove("is-sending");
@@ -327,7 +361,7 @@
       button.disabled = true;
       let res = null;
       try {
-        const resp = await fetch(form.action, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+        const resp = await fetch(form.action, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...data, ...campaign() }) });
         res = await resp.json().catch(() => null);
       } catch (_) { res = null; }
       form.classList.remove("is-sending");

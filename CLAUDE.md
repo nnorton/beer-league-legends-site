@@ -10,7 +10,7 @@ help that or at least not hurt it.
 
 1. Edit `src/`, `devlog/` or config. Run `npm run check` (build plus post-build checks).
 2. Check locally: `npm run dev` (`wrangler dev` on http://127.0.0.1:8788), then
-   `npm run smoke` in another shell (browser test on a phone viewport, ~76 checks locally;
+   `npm run smoke` in another shell (browser test on a phone viewport, ~89 checks locally;
    against the live site the Worker API checks are skipped and every form call is faked).
    For visual or perf changes also look at screenshots and run Lighthouse (below).
 3. Commit with a clear message, push to `main`. Workers Builds auto-deploys (build `npm run build`, then `npx wrangler deploy`).
@@ -181,8 +181,27 @@ rename it (or accept a week of stale caches).
   API key as salt, rows kept a day. Over the limit falls back (never refuses a person).
   Buttondown's API also limits a newsletter to ~100 creates/day at first (grows over time;
   support can raise it); beyond that, people get the fallback.
-- Tags are a paid Buttondown feature and the "What do you play?" question moved to the
-  feedback survey, so signups carry no tags.
+- **Campaign tagging, physical vs digital** (owner, 2026-12-22: "differentiate success of my
+  physical and digital campaigns"). Buttondown **tags need a paid plan** (Basic+; sending one on
+  the free plan fails the signup), so signups carry Buttondown's own **UTM fields** instead
+  (`utm_source`, `utm_medium`, `utm_campaign`, plus `referrer_url` = the page and
+  `metadata: {channel, form}`); Buttondown stores them on every plan and can filter subscribers
+  by them. Physical = medium `print` (or offline/qr/poster/flyer/sticker/event).
+  - The page (`site.js`) remembers for 30 days in localStorage `bll-attr`: a link's UTM params
+    (then tidies them out of the address bar), a landing on /poster, or an outside referrer.
+    A direct visit keeps what's there, so a poster scanner who signs up days later on the home
+    page is still the poster. It sends `page`, `landing`, `ref`, `utm_*` with each signup
+    (and with the team form, for captains who opt in).
+  - The Worker (`attribution()`) decides: UTM params win; else poster form or poster landing =
+    source poster / medium print / campaign poster; else referrer host / referral; else
+    direct / website. If Buttondown ever refuses the extra fields (400/422 that isn't
+    "already"/closed/suppressed), it **retries without them**: a person is never lost to tagging.
+  - D1 `signups` keeps channel, utm_*, and `tagged` (1 accepted, 0 retried without). The
+    dashboard shows physical vs digital totals, a campaign table, and a warning if tagged = 0.
+  - New campaigns need no code: a flyer QR code like
+    `/?utm_source=flyer&utm_medium=print&utm_campaign=bar-flyers` is physical; an Instagram bio
+    link `/?utm_source=instagram&utm_medium=social` is digital. **The printed poster's code is
+    plain /poster** (no UTM); the poster page itself is the tag. Never rename /poster.
 - Conversion tracking: Cloudflare Web Analytics has no custom events, so after a valid
   submit the page `history.pushState`s to `/thanks/` (the beacon counts History API
   navigations as page views). **Signup submissions = page views of `/thanks/`.**

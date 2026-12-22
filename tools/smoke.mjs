@@ -155,8 +155,8 @@ try {
     };
   }, form, box);
   const pagesAfter = (await browser.pages()).length;
-  check("valid submit sends the email (and which form) to /api/subscribe",
-    page.subscribeCalls.length === 1 && JSON.stringify(page.subscribeCalls[0]) === '{"email":"smoke-test@example.com","source":"hero"}',
+  check("valid submit sends the email, which form and which page to /api/subscribe (a direct visit: no campaign)",
+    page.subscribeCalls.length === 1 && JSON.stringify(page.subscribeCalls[0]) === '{"email":"smoke-test@example.com","source":"hero","page":"/"}',
     JSON.stringify(page.subscribeCalls));
   check("no popup, no new tab, nothing posted to Buttondown's page", pagesAfter === pagesBefore && page.buttondownPosts.length === 0,
     JSON.stringify({ pagesBefore, pagesAfter, posts: page.buttondownPosts.length }));
@@ -343,6 +343,36 @@ try {
   } catch (err) {
     check("poster page", false, String(err && err.message));
   }
+  // ---------- campaign tagging: physical (poster) vs digital ----------
+  try {
+    const p = await newPage("/devlog/");
+    await p.evaluate(() => localStorage.removeItem("bll-attr"));
+    await p.goto(BASE + "/poster", { waitUntil: "load" });
+    await p.goto(BASE + "/devlog/", { waitUntil: "load" });
+    await p.type("#email-devlog", "poster-later@example.com");
+    await p.click('form[data-form="devlog"] button[type=submit]');
+    await sleep(1000);
+    const c1 = p.subscribeCalls[p.subscribeCalls.length - 1] || {};
+    check("campaigns: scan the poster, sign up later on another page: still tagged as the poster",
+      c1.email === "poster-later@example.com" && c1.source === "devlog" && c1.landing === "/poster" && !c1.utm_medium, JSON.stringify(c1));
+    await p.evaluate(() => localStorage.removeItem("bll-attr"));
+    await p.goto(BASE + "/?utm_source=Instagram&utm_medium=social&utm_campaign=launch-teaser#teams", { waitUntil: "load" });
+    const addr = await p.evaluate(() => location.search + location.hash);
+    await p.goto(BASE + "/devlog/", { waitUntil: "load" });
+    await p.type("#email-devlog", "insta@example.com");
+    await p.click('form[data-form="devlog"] button[type=submit]');
+    await sleep(1000);
+    const c2 = p.subscribeCalls[p.subscribeCalls.length - 1] || {};
+    check("campaigns: a tagged link (UTM) is remembered for the signup, and the address bar is tidied",
+      addr === "#teams" && c2.utm_source === "Instagram" && c2.utm_medium === "social" && c2.utm_campaign === "launch-teaser" && c2.landing === "/",
+      JSON.stringify({ addr, c2 }));
+    check("campaigns: no console errors", p.errors.length === 0, p.errors.join(" | "));
+    await p.evaluate(() => localStorage.removeItem("bll-attr"));
+    await p.close();
+  } catch (err) {
+    check("campaign tagging", false, String(err && err.message));
+  }
+
   // ---------- security: headers, and nothing on any page trips the CSP ----------
   try {
     const res = await fetch(BASE + "/", { headers: { "user-agent": "bll-smoke-test bot" } });
@@ -408,7 +438,9 @@ if (LOCAL) {
       let body = {};
       try { body = JSON.parse(raw); } catch { /* keep {} */ }
       seen.push({ path: req.url, auth: req.headers.authorization, collision: req.headers["x-buttondown-collision-behavior"], body });
-      const [status, json] = replies[body.email_address] || [500, {}];
+      const [status, json] = body.email_address === "picky@example.com"
+        ? (body.utm_source ? [400, { code: "invalid", detail: "Invalid utm_source." }] : [201, { id: "x", email_address: "picky@example.com", type: "regular" }])
+        : replies[body.email_address] || [500, {}];
       res.writeHead(status, { "content-type": "application/json" });
       res.end(JSON.stringify(json));
     });
@@ -503,6 +535,44 @@ if (LOCAL) {
     check("API: unexpected content types are refused", r415.status === 415, String(r415.status));
     const rxs = await fetch(BASE + "/api/team", { method: "POST", headers: { origin: BASE, "content-type": "application/json", "sec-fetch-site": "cross-site" }, body: '{"team":"x","email":"a@b.co"}' });
     check("API: browsers' cross-site posts are refused", rxs.status === 403, String(rxs.status));
+
+    // campaign tagging: what Buttondown receives
+    const last = () => (seen[seen.length - 1] || {}).body || {};
+    await api({ email: "new@example.com", source: "poster", page: "/poster" });
+    let b = last();
+    check("campaigns: a poster signup reaches Buttondown as source poster, medium print, campaign poster (physical)",
+      b.utm_source === "poster" && b.utm_medium === "print" && b.utm_campaign === "poster" && b.metadata && b.metadata.channel === "physical" &&
+      b.metadata.form === "poster" && /\/poster$/.test(b.referrer_url || ""), JSON.stringify(b));
+    await api({ email: "new@example.com", source: "hero", page: "/", landing: "/poster" });
+    b = last();
+    check("campaigns: poster scanners who sign up later on the home page are physical too", b.utm_medium === "print" && b.metadata.channel === "physical" && b.metadata.form === "hero", JSON.stringify(b));
+    await api({ email: "new@example.com", source: "hero", page: "/", utm_source: "Instagram", utm_medium: "social", utm_campaign: "Launch Teaser!" });
+    b = last();
+    check("campaigns: a tagged digital link keeps its UTM tags (tidied) and is digital",
+      b.utm_source === "instagram" && b.utm_medium === "social" && b.utm_campaign === "launch-teaser" && b.metadata.channel === "digital", JSON.stringify(b));
+    await api({ email: "new@example.com", source: "mid", page: "/", ref: "www.reddit.com" });
+    b = last();
+    check("campaigns: visitors from another site are digital referrals", b.utm_source === "www.reddit.com" && b.utm_medium === "referral" && b.metadata.channel === "digital", JSON.stringify(b));
+    await api({ email: "new@example.com", source: "final", page: "/" });
+    b = last();
+    check("campaigns: direct visitors are digital, source direct, medium website", b.utm_source === "direct" && b.utm_medium === "website" && b.metadata.channel === "digital", JSON.stringify(b));
+    await api({ email: "new@example.com", source: "flyer-test", page: "/", utm_source: "flyer", utm_medium: "print", utm_campaign: "bar-flyers" });
+    b = last();
+    check("campaigns: any print campaign link (e.g. a flyer QR code) counts as physical", b.metadata.channel === "physical" && b.utm_campaign === "bar-flyers", JSON.stringify(b));
+    const seenBefore = seen.length;
+    r = await api({ email: "picky@example.com", source: "hero", page: "/" });
+    check("campaigns: if Buttondown ever refuses the campaign fields, the person is still signed up without them",
+      r.body && r.body.ok && r.body.status === "subscribed" && seen.length === seenBefore + 2 && seen[seenBefore].body.utm_source && !seen[seenBefore + 1].body.utm_source,
+      JSON.stringify({ r, calls: seen.slice(seenBefore).map((x) => Object.keys(x.body)) }));
+    const warn = await (await fetch(BASE + "/admin/", { headers: auth })).text();
+    check("dashboard: says when Buttondown didn't take the tags (so it's never silent)", /didn't accept the campaign tags for \d+ signup/.test(warn));
+    const tteam = await teamApi({ team: "Campaign Test", email: "captain@example.com", updates: true, page: "/", landing: "/poster" });
+    b = last();
+    check("campaigns: a team captain who opts in is tagged too", tteam.body && tteam.body.updates === "subscribed" && b.metadata && b.metadata.form === "team" && b.metadata.channel === "physical", JSON.stringify(b));
+    const camp = await (await fetch(BASE + "/admin/", { headers: auth })).text();
+    check("dashboard: physical vs digital totals and a campaign table",
+      /<b>\d+<\/b>physical signups/.test(camp) && /Physical vs digital<\/h2>/.test(camp) && /Physical \(print\)/.test(camp) && /bar-flyers/.test(camp),
+      (camp.match(/<b>\d+<\/b>physical signups.{0,160}/) || [""])[0]);
 
     // poster scans (people only) and signups by form
     const scans = async () => Number(((await (await fetch(BASE + "/admin/", { headers: auth })).text()).match(/<b>(\d+)<\/b>poster scans/) || [])[1]);

@@ -21,6 +21,32 @@ const API_HEADERS = {
 };
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: API_HEADERS });
 
+// Campaign tagging. Every signup is physical (print: the poster, flyers...) or digital, and
+// carries a UTM source / medium / campaign, which Buttondown stores on the subscriber and can
+// filter by on every plan (tags would need a paid plan). The page sends what it saw: UTM
+// parameters from a campaign link, the poster landing, or an outside referrer, remembered
+// for 30 days (src/js/site.js). Physical = medium print (or another offline medium).
+const PHYSICAL_MEDIA = new Set(["print", "offline", "qr", "poster", "flyer", "sticker", "event"]);
+const utmValue = (v, max = 60) => String(v ?? "").toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^[-.]+|[-.]+$/g, "").slice(0, max);
+function attribution(data, form) {
+  let utm_source = utmValue(data.utm_source);
+  let utm_medium = utmValue(data.utm_medium);
+  let utm_campaign = utmValue(data.utm_campaign);
+  const landing = String(data.landing ?? "").slice(0, 100);
+  const ref = utmValue(data.ref, 100);
+  if (!utm_source && !utm_medium) {
+    if (form === "poster" || landing === "/poster") { utm_source = "poster"; utm_medium = "print"; utm_campaign = utm_campaign || "poster"; }
+    else if (ref) { utm_source = ref; utm_medium = "referral"; }
+    else { utm_source = "direct"; utm_medium = "website"; }
+  }
+  return { utm_source, utm_medium, utm_campaign, channel: PHYSICAL_MEDIA.has(utm_medium) ? "physical" : "digital" };
+}
+// The page the form was on, as a full URL for Buttondown's referrer_url.
+const pageUrl = (url, page) => {
+  const p = String(page ?? "").split(/[?#]/)[0].slice(0, 200);
+  return /^\/(?!\/)[\w\-./]*$/.test(p) ? url.origin + p : "";
+};
+
 const clean = (v, max) => String(v ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim().slice(0, max);
 
 // Same-site posts only (fetch sends Origin; so do browsers for plain form posts).
@@ -91,7 +117,7 @@ async function sha256(text) {
 // skipping confirmation per subscriber via the API.
 // Returns {ok, status: subscribed|already|pending} or {ok:false, error, fallback?}.
 // fallback:true means "hand the visitor to Buttondown's own embed form instead".
-async function addSubscriber(env, request, email, source) {
+async function addSubscriber(env, request, email, source, attr = null, referrerUrl = "") {
   if (!env.BUTTONDOWN_API_KEY) return { ok: false, error: "not-configured", fallback: true };
 
   // Single opt-in means anyone could add anyone, so throttle per visitor. The IP is
@@ -108,9 +134,18 @@ async function addSubscriber(env, request, email, source) {
     if (row && row.n >= limit) return { ok: false, error: "slow", fallback: true };
   }
 
-  let res, body = null;
-  try {
-    res = await fetch(env.BUTTONDOWN_API_URL || BUTTONDOWN_API, {
+  // ip_address lets Buttondown's firewall judge the real visitor, not Cloudflare.
+  const base = { email_address: email, type: "regular", ...(ip ? { ip_address: ip } : {}) };
+  const tagged = attr ? {
+    ...base,
+    ...(attr.utm_source ? { utm_source: attr.utm_source } : {}),
+    ...(attr.utm_medium ? { utm_medium: attr.utm_medium } : {}),
+    ...(attr.utm_campaign ? { utm_campaign: attr.utm_campaign } : {}),
+    ...(referrerUrl ? { referrer_url: referrerUrl } : {}),
+    metadata: { channel: attr.channel, form: source || "" },
+  } : base;
+  const send = async (payload) => {
+    const r = await fetch(env.BUTTONDOWN_API_URL || BUTTONDOWN_API, {
       method: "POST",
       headers: {
         Authorization: `Token ${env.BUTTONDOWN_API_KEY}`,
@@ -119,10 +154,19 @@ async function addSubscriber(env, request, email, source) {
         // "unactivated"; overwrite upgrades it. Unsubscribed/blocked addresses stay put (400).
         "X-Buttondown-Collision-Behavior": "overwrite",
       },
-      // ip_address lets Buttondown's firewall judge the real visitor, not Cloudflare.
-      body: JSON.stringify({ email_address: email, type: "regular", ...(ip ? { ip_address: ip } : {}) }),
+      body: JSON.stringify(payload),
     });
-    body = await res.json().catch(() => null);
+    return [r, await r.json().catch(() => null)];
+  };
+  let res, body = null;
+  let taggedOk = tagged !== base;
+  try {
+    [res, body] = await send(tagged);
+    if (tagged !== base && (res.status === 400 || res.status === 422) && !/already|exists|not_accepting|suppressed|blocked/i.test(JSON.stringify(body || {}))) {
+      console.error("buttondown refused the campaign fields; signing up without them", res.status, JSON.stringify(body || {}).slice(0, 200));
+      [res, body] = await send(base);
+      taggedOk = false;
+    }
   } catch (err) {
     console.error("buttondown unreachable", err && err.message);
     return { ok: false, error: "upstream", fallback: true };
@@ -145,8 +189,11 @@ async function addSubscriber(env, request, email, source) {
   }
   // Which form it came from (hero, poster, team...), for the dashboard. No email kept here.
   if (out.ok) {
-    writes.push(env.FEEDBACK_DB.prepare("INSERT INTO signups (source, status, country) VALUES (?, ?, ?)")
-      .bind(source || null, out.status, request.cf?.country || null));
+    writes.push(env.FEEDBACK_DB.prepare(
+      "INSERT INTO signups (source, status, country, channel, utm_source, utm_medium, utm_campaign, tagged) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+    ).bind(source || null, out.status, request.cf?.country || null,
+      attr?.channel || null, attr?.utm_source || null, attr?.utm_medium || null, attr?.utm_campaign || null,
+      attr ? (taggedOk ? 1 : 0) : null));
   }
   if (writes.length) await env.FEEDBACK_DB.batch(writes);
   return out;
@@ -159,7 +206,7 @@ async function subscribe(request, env, url) {
   const email = clean(data.email, 254);
   if (!EMAIL_RE.test(email)) return json({ ok: false, error: "email" }, 400);
   const source = clean(data.source, 20).toLowerCase().replace(/[^a-z0-9-]/g, "");
-  const out = await addSubscriber(env, request, email, source);
+  const out = await addSubscriber(env, request, email, source, attribution(data, source), pageUrl(url, data.page));
   const status = out.ok ? 200 : out.error === "slow" ? 429 : out.error === "not-configured" ? 503 : out.fallback ? 502 : 400;
   return json(out, status);
 }
@@ -220,7 +267,7 @@ async function team(request, env, url, ctx) {
   let updates = null;
   if (wantsUpdates) {
     try {
-      const out = await addSubscriber(env, request, email, "team");
+      const out = await addSubscriber(env, request, email, "team", attribution(data, "team"), pageUrl(url, data.page));
       updates = out.ok ? out.status : "failed";
     } catch (err) {
       console.error("team updates signup failed", err && err.message);
