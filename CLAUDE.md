@@ -10,7 +10,7 @@ help that or at least not hurt it.
 
 1. Edit `src/`, `devlog/` or config. Run `npm run check` (build plus post-build checks).
 2. Check locally: `npm run dev` (`wrangler dev` on http://127.0.0.1:8788), then
-   `npm run smoke` in another shell (browser test on a phone viewport, ~53 checks locally;
+   `npm run smoke` in another shell (browser test on a phone viewport, ~66 checks locally;
    against the live site the Worker API checks are skipped and every form call is faked).
    For visual or perf changes also look at screenshots and run Lighthouse (below).
 3. Commit with a clear message, push to `main`. Workers Builds auto-deploys (build `npm run build`, then `npx wrangler deploy`).
@@ -136,6 +136,7 @@ src/index.html        the single landing page (hero, review, games, career, park
 src/_partials/        head (SEO/OG), header, footer (+ sticky phone CTA bar), sprite (SVG icons), signup (the form), feedback (optional survey), team (put your team in the game)
 src/_templates/       devlog index + post layouts
 src/thanks/           /thanks/ (noindex): the conversion page
+src/poster.html       /poster (noindex, not in the sitemap): where the owner's printed poster's QR code lands
 src/404.html, robots.txt, site.webmanifest, _headers (security + cache), _redirects
 src/css/site.css      one stylesheet; src/js/site.js one script (no deps)
 src/fonts/            self-hosted Barlow 500 + Barlow Condensed 700 (OFL), the game's UI fonts
@@ -188,6 +189,16 @@ rename it (or accept a week of stale caches).
   `/thanks/` is also a real page.
 - Repeat the CTA. Every page with content gets the signup partial
   (`<!-- include signup.html id="unique-id" variant="..." -->`; ids must be unique per page).
+  The page sends the form id as `source` with the email; the Worker records each successful
+  signup in D1 `signups` (source, status, country; no email) for the dashboard's "Where people
+  signed up". Ids in use: hero, mid, final, post, devlog, poster; team = the team form's opt-in.
+- **/poster** (`src/poster.html`): the owner printed a poster whose QR code points to
+  `https://playbeerleaguelegends.com/poster`. **Never move or rename it, and never redirect it
+  away** (printed codes can't be updated). It's the signup first: crest, "Get on the list.", the
+  form above the fold on a phone, then what the updates are. `/poster/` 307s to `/poster`. The
+  Worker runs for it only to count scans in D1 `visits` (people only: bots, link previews,
+  prefetches and scripts are skipped), then serves the page. Dashboard: poster scans, signups
+  from it, and the rate.
 - `tools/smoke.mjs` answers the browser's /api/subscribe itself (request interception) and
   stubs buttondown.com, so it is safe against production. Against local `npm run dev` it
   also tests the Worker's /api/subscribe, which the dev script points at a mock Buttondown
@@ -222,7 +233,7 @@ rename it (or accept a week of stale caches).
 
 - **Dashboard:** https://playbeerleaguelegends.com/admin/ (Worker, `worker/admin.js`). HTTP Basic
   auth against the Worker secret `ADMIN_PASSWORD` (any username; the owner was told "admin").
-  Shows counts, every team signup and suggestion (newest first, Chicago time, mailto links)
+  Shows counts (incl. poster scans and signups by form), every team signup and suggestion (newest first, Chicago time, mailto links)
   and CSV downloads (`/admin/teams.csv`, `/admin/feedback.csv`; cells starting with = + - @
   get a leading apostrophe so spreadsheets never run visitor text as formulas). Visitor text
   is HTML-escaped. Responses are no-store, noindex, frame-denied, tight CSP; plain-http
@@ -306,7 +317,7 @@ the top of `site.css`.
   Its script `worker/index.js` runs only for `/api/*` (`run_worker_first`), so page and
   media requests stay free and unlimited; API calls count toward the 100k/day free Worker
   requests. Bindings: D1 `FEEDBACK_DB` (database `bll-feedback`), send_email `NOTIFY`, secrets
-  `BUTTONDOWN_API_KEY`, `ADMIN_PASSWORD`, `NOTIFY_TO`. The script also runs for `/admin`, `/admin/*`. Secrets set in the dashboard survive deploys. Workers applies `_headers` and
+  `BUTTONDOWN_API_KEY`, `ADMIN_PASSWORD`, `NOTIFY_TO`. The script also runs for `/admin`, `/admin/*`, `/poster`, `/poster/`. Secrets set in the dashboard survive deploys. Workers applies `_headers` and
   `_redirects`; `src/.assetsignore` stops them being served as files. Limits: 25 MiB per
   file, 20,000 files (Free).
 - Deploys: Workers Builds, connected in the dashboard (Worker > Settings > Builds), production

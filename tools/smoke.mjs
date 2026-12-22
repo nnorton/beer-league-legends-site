@@ -153,8 +153,8 @@ try {
     };
   }, form, box);
   const pagesAfter = (await browser.pages()).length;
-  check("valid submit sends just the email to /api/subscribe",
-    page.subscribeCalls.length === 1 && JSON.stringify(page.subscribeCalls[0]) === '{"email":"smoke-test@example.com"}',
+  check("valid submit sends the email (and which form) to /api/subscribe",
+    page.subscribeCalls.length === 1 && JSON.stringify(page.subscribeCalls[0]) === '{"email":"smoke-test@example.com","source":"hero"}',
     JSON.stringify(page.subscribeCalls));
   check("no popup, no new tab, nothing posted to Buttondown's page", pagesAfter === pagesBefore && page.buttondownPosts.length === 0,
     JSON.stringify({ pagesBefore, pagesAfter, posts: page.buttondownPosts.length }));
@@ -312,6 +312,35 @@ try {
     check(`${path} renders (${info.h1})`, info.h1 && okShape && p.errors.filter((e) => !(path.includes("definitely-not") && /404/.test(e))).length === 0, p.errors.join(" | "));
     await p.close();
   }
+  // ---------- /poster: where the poster's QR code lands ----------
+  try {
+    const res = await fetch(BASE + "/poster", { redirect: "manual", headers: { "user-agent": "bll-smoke-test bot" } });
+    const html = await res.text();
+    check("poster: /poster opens directly (no redirect) and stays out of search results",
+      res.status === 200 && /<meta name="robots" content="noindex/.test(html) && /rel="canonical" href="[^"]*\/poster"/.test(html), String(res.status));
+    const p = await newPage("/poster");
+    await sleep(1200);
+    const st = await p.evaluate(() => {
+      const btn = document.querySelector('form[data-form="poster"] button[type=submit]');
+      const r = btn && btn.getBoundingClientRect();
+      return { h1: (document.querySelector("h1") || {}).textContent, forms: document.querySelectorAll(".js-signup").length, btnBottom: r ? Math.round(r.bottom) : null, vh: innerHeight };
+    });
+    check("poster: one signup form, button on the first screen of a phone", st.forms === 1 && st.btnBottom && st.btnBottom <= st.vh, JSON.stringify(st));
+    await p.type("#email-poster", "poster-test@example.com");
+    await p.click('form[data-form="poster"] button[type=submit]');
+    await sleep(1000);
+    const done = await p.evaluate(() => ({
+      shown: !document.querySelector('[data-signup="poster"] .signup-done').hidden,
+      title: document.querySelector('[data-signup="poster"] .js-done-title').textContent, path: location.pathname,
+    }));
+    check("poster: signing up sends source \"poster\" and says You're subscribed in place",
+      p.subscribeCalls.length === 1 && p.subscribeCalls[0].source === "poster" && p.subscribeCalls[0].email === "poster-test@example.com" &&
+      done.shown && done.title === "You're subscribed" && done.path === "/thanks/", JSON.stringify({ calls: p.subscribeCalls, done }));
+    check("poster: no console errors or failed requests", p.errors.length === 0, p.errors.join(" | "));
+    await p.close();
+  } catch (err) {
+    check("poster page", false, String(err && err.message));
+  }
 } finally {
   await browser.close();
 }
@@ -414,6 +443,23 @@ if (LOCAL) {
     check("dashboard: suggestions CSV downloads", fcsv.status === 200 && (await fcsv.text()).includes("wish"));
     const odd = await fetch(BASE + "/admin/nope", { headers: auth });
     check("dashboard: unknown dashboard pages are 404", odd.status === 404);
+
+    // poster scans (people only) and signups by form
+    const scans = async () => Number(((await (await fetch(BASE + "/admin/", { headers: auth })).text()).match(/<b>(\d+)<\/b>poster scans/) || [])[1]);
+    const scansBefore = await scans();
+    const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+    const visit = await fetch(BASE + "/poster", { headers: { "user-agent": iphone } });
+    await fetch(BASE + "/poster", { headers: { "user-agent": "facebookexternalhit/1.1" } });
+    await fetch(BASE + "/poster", { headers: { "user-agent": iphone, "sec-purpose": "prefetch" } });
+    await sleep(500);
+    const scansAfter = await scans();
+    check("dashboard: a phone opening /poster counts as one scan; link previews and prefetches don't",
+      visit.status === 200 && scansAfter === scansBefore + 1, JSON.stringify({ status: visit.status, scansBefore, scansAfter }));
+    r = await api({ email: "new@example.com", source: "poster" });
+    const src = await (await fetch(BASE + "/admin/", { headers: auth })).text();
+    check("dashboard: signups are counted by form, poster included",
+      r.body && r.body.ok && /Poster \(QR code\)/.test(src) && /Home page, top|Team signup/.test(src) && /\d+<\/b>poster scans[^<]*<span[^>]*>[^<]*<\/span>, [1-9]\d* signed up/.test(src),
+      (src.match(/<b>\d+<\/b>poster scans.{0,120}/) || [""])[0]);
   } catch (err) {
     check("API: mock Buttondown on :8799 and the dev server", false, String(err && err.message));
   } finally {

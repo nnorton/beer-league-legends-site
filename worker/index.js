@@ -46,7 +46,7 @@ async function sha256(text) {
 // skipping confirmation per subscriber via the API.
 // Returns {ok, status: subscribed|already|pending} or {ok:false, error, fallback?}.
 // fallback:true means "hand the visitor to Buttondown's own embed form instead".
-async function addSubscriber(env, request, email) {
+async function addSubscriber(env, request, email, source) {
   if (!env.BUTTONDOWN_API_KEY) return { ok: false, error: "not-configured", fallback: true };
 
   // Single opt-in means anyone could add anyone, so throttle per visitor. The IP is
@@ -91,16 +91,23 @@ async function addSubscriber(env, request, email) {
   else out = { ok: false, error: `buttondown-${res.status}`, fallback: true };
   if (!out.ok) console.error("buttondown said", res.status, text.slice(0, 300));
 
+  const writes = [];
   if (ipHash) {
-    await env.FEEDBACK_DB.batch([
+    writes.push(
       env.FEEDBACK_DB.prepare("INSERT INTO subscribe_log (ip_hash, status) VALUES (?, ?)").bind(ipHash, out.ok ? out.status : out.error),
       env.FEEDBACK_DB.prepare("DELETE FROM subscribe_log WHERE created_at < strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-1 day')"),
-    ]);
+    );
   }
+  // Which form it came from (hero, poster, team...), for the dashboard. No email kept here.
+  if (out.ok) {
+    writes.push(env.FEEDBACK_DB.prepare("INSERT INTO signups (source, status, country) VALUES (?, ?, ?)")
+      .bind(source || null, out.status, request.cf?.country || null));
+  }
+  if (writes.length) await env.FEEDBACK_DB.batch(writes);
   return out;
 }
 
-// POST /api/subscribe {email}: the signup forms.
+// POST /api/subscribe {email, source}: the signup forms. source = which form (hero, poster...).
 async function subscribe(request, env, url) {
   if (request.method !== "POST") return json({ ok: false, error: "method" }, 405);
   if (!sameSite(request, url)) return json({ ok: false, error: "origin" }, 403);
@@ -109,7 +116,8 @@ async function subscribe(request, env, url) {
   try { data = await request.json(); } catch { return json({ ok: false, error: "bad-body" }, 400); }
   const email = clean(data.email, 254);
   if (!EMAIL_RE.test(email)) return json({ ok: false, error: "email" }, 400);
-  const out = await addSubscriber(env, request, email);
+  const source = clean(data.source, 20).toLowerCase().replace(/[^a-z0-9-]/g, "");
+  const out = await addSubscriber(env, request, email, source);
   const status = out.ok ? 200 : out.error === "slow" ? 429 : out.error === "not-configured" ? 503 : out.fallback ? 502 : 400;
   return json(out, status);
 }
@@ -168,7 +176,7 @@ async function team(request, env, url, ctx) {
   let updates = null;
   if (wantsUpdates) {
     try {
-      const out = await addSubscriber(env, request, email);
+      const out = await addSubscriber(env, request, email, "team");
       updates = out.ok ? out.status : "failed";
     } catch (err) {
       console.error("team updates signup failed", err && err.message);
@@ -177,6 +185,22 @@ async function team(request, env, url, ctx) {
   }
   alert(ctx, env, teamEmail({ team: name, email, where, plays, league, note, updates: ["subscribed", "already", "pending"].includes(updates) }));
   return done({ updates });
+}
+
+// GET /poster: the poster's QR code lands here. Serve the page as usual and count the
+// visit for the dashboard (people only: bots, link previews and scripts are skipped).
+const NOT_A_PERSON = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|discord|slack|embedly|headless|lighthouse|curl|wget|python|okhttp|go-http|java\/|undici|^node\b/i;
+async function poster(request, env, url, ctx) {
+  const res = await env.ASSETS.fetch(request);
+  const ua = request.headers.get("user-agent") || "";
+  const prefetch = /prefetch|prerender/i.test(request.headers.get("sec-purpose") || request.headers.get("purpose") || "");
+  if (request.method === "GET" && res.status === 200 && ua && !NOT_A_PERSON.test(ua) && !prefetch && env.FEEDBACK_DB) {
+    const job = env.FEEDBACK_DB.prepare("INSERT INTO visits (path, country) VALUES (?, ?)")
+      .bind("/poster", request.cf?.country || null).run()
+      .catch((err) => console.error("visit not counted", err && err.message));
+    if (ctx && ctx.waitUntil) ctx.waitUntil(job);
+  }
+  return res;
 }
 
 // Email the owner after the response goes out; a mail problem never fails the form.
@@ -189,6 +213,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return admin(request, env, url);
+    if (url.pathname === "/poster" || url.pathname === "/poster/") return poster(request, env, url, ctx);
     const routes = { "/api/subscribe": subscribe, "/api/feedback": feedback, "/api/team": team };
     const handler = routes[url.pathname];
     if (handler) {

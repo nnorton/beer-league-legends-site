@@ -173,6 +173,28 @@ button { cursor: pointer; }
   .video-toggle { top: auto; bottom: 22px; right: 22px; }
 }
 
+/* ---------- /poster: where the poster's QR code lands ---------- */
+.hero--poster { padding-bottom: 30px; }
+.hero--poster .poster-crest { width: min(40vw, 260px); margin-bottom: 6px; }
+.poster-kicker { font: 700 .95rem var(--f-cond); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); text-shadow: 0 1px 10px rgba(0, 0, 0, .8); }
+.poster-title {
+  margin: 2px 0 8px; font: 700 clamp(2.4rem, 11vw, 3.6rem)/.95 var(--f-cond); letter-spacing: .01em;
+  text-transform: uppercase; color: var(--white); text-shadow: 0 2px 18px rgba(0, 0, 0, .8);
+}
+.hero--poster .lede { margin-bottom: 14px; }
+.poster-more { padding-top: 40px; }
+.poster-list { display: grid; gap: 12px; max-width: 46em; margin: 0 0 26px; padding: 0; list-style: none; }
+.poster-list li { padding: 14px 16px; border-radius: 10px; border: 1px solid var(--line); border-left: 3px solid var(--gold); background: var(--panel); color: var(--text); }
+.poster-list strong { color: var(--white); }
+.poster-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 760px; }
+.poster-shots img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+.poster-home { margin-top: 26px; }
+.nowrap { white-space: nowrap; }
+@media (min-width: 960px) {
+  .hero--poster { padding: 26px 0 56px; }
+  .poster-title { margin-bottom: 12px; }
+}
+
 /* ---------- signup ---------- */
 .signup { width: 100%; }
 .field-label, .plays legend {

@@ -58,7 +58,10 @@ async function counts(db) {
   return db.prepare(
     `SELECT (SELECT COUNT(*) FROM teams) AS teams, (SELECT COUNT(*) FROM teams WHERE created_at > ${week}) AS teams7,
             (SELECT COUNT(*) FROM feedback) AS fb, (SELECT COUNT(*) FROM feedback WHERE created_at > ${week}) AS fb7,
-            (SELECT COUNT(*) FROM subscribe_log WHERE status IN ('subscribed', 'pending')) AS subs24`
+            (SELECT COUNT(*) FROM subscribe_log WHERE status IN ('subscribed', 'pending')) AS subs24,
+            (SELECT COUNT(*) FROM visits WHERE path = '/poster') AS scans,
+            (SELECT COUNT(*) FROM visits WHERE path = '/poster' AND created_at > ${week}) AS scans7,
+            (SELECT COUNT(*) FROM signups WHERE source = 'poster' AND status IN ('subscribed', 'pending')) AS posterSubs`
   ).first();
 }
 
@@ -66,7 +69,19 @@ const mail = (e) => (e ? `<a href="mailto:${esc(e)}">${esc(e)}</a>` : `<span cla
 const cell = (v) => (v == null || v === "" ? `<span class="dim">-</span>` : esc(v));
 const long = (v) => (v == null || v === "" ? `<span class="dim">-</span>` : `<div class="long">${esc(v)}</div>`);
 
-function page({ c, teams, fb, notifying }) {
+const SOURCES = {
+  hero: "Home page, top", mid: "Home page, middle", final: "Home page, bottom", poster: "Poster (QR code)",
+  team: "Team signup (ticked updates)", post: "Devlog post", devlog: "Devlog page",
+};
+
+function page({ c, teams, fb, sources, notifying }) {
+  const pct = c.scans ? ` (${Math.round((100 * c.posterSubs) / c.scans)}% of scans)` : "";
+  const sourceRows = sources.map((s) => `<tr>
+    <td data-label="Form"><strong>${esc(SOURCES[s.source] || s.source || "Not recorded")}</strong></td>
+    <td data-label="New">${s.fresh}</td>
+    <td data-label="Again">${s.again}</td>
+    <td data-label="Latest" class="nowrap">${esc(when(s.latest))}</td>
+  </tr>`).join("");
   const teamRows = teams.map((t) => `<tr>
     <td data-label="When" class="nowrap">${esc(when(t.created_at))}</td>
     <td data-label="Team"><strong>${esc(t.team)}</strong></td>
@@ -134,10 +149,18 @@ function page({ c, teams, fb, notifying }) {
     <div class="stat"><b>${c.teams}</b>team signups <span class="dim">(${c.teams7} this week)</span></div>
     <div class="stat"><b>${c.fb}</b>suggestions <span class="dim">(${c.fb7} this week)</span></div>
     <div class="stat"><b>${c.subs24}</b>email signups through the site, last 24 hours</div>
+    <div class="stat"><b>${c.scans}</b>poster scans <span class="dim">(${c.scans7} this week)</span>, ${c.posterSubs} signed up${pct}</div>
   </div>
   <p class="note${notifying ? " on" : ""}">${notifying
     ? "Email alerts are on: each new team signup and suggestion is emailed to you."
-    : "Email alerts are off until Cloudflare Email Routing is set up (see TODO.md). Everything still lands here."}</p>
+    : "Email alerts are off (Cloudflare Email Routing or the NOTIFY_TO secret is missing). Everything still lands here."}</p>
+  <section id="sources">
+    <div class="head"><h2>Where people signed up</h2><span class="dim">Email signups by form since Dec 21, 2026. "Again" means already on the list. The list itself is in Buttondown.</span></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Form</th><th>New signups</th><th>Again</th><th>Latest</th></tr></thead>
+      <tbody>${sourceRows || empty(4, "No signups recorded yet.")}</tbody>
+    </table></div>
+  </section>
 
   <section id="teams">
     <div class="head"><h2>Team signups (${c.teams})</h2><a href="/admin/teams.csv">Download CSV</a></div>
@@ -154,6 +177,7 @@ function page({ c, teams, fb, notifying }) {
       <tbody>${fbRows || empty(6, "No suggestions yet.")}</tbody>
     </table></div>
   </section>
+
 </div></body></html>`;
 }
 
@@ -183,11 +207,13 @@ export async function admin(request, env, url) {
   }
   if (url.pathname !== "/admin/") return new Response("Not found", { status: 404, headers: SECURITY });
 
-  const [c, teams, fb] = await Promise.all([
+  const [c, teams, fb, sources] = await Promise.all([
     counts(db),
     db.prepare(`SELECT ${TEAM_COLS.join(", ")} FROM teams ORDER BY id DESC LIMIT ${LIMIT}`).all(),
     db.prepare(`SELECT ${FB_COLS.join(", ")} FROM feedback ORDER BY id DESC LIMIT ${LIMIT}`).all(),
+    db.prepare(`SELECT source, SUM(status IN ('subscribed', 'pending')) AS fresh, SUM(status = 'already') AS again, MAX(created_at) AS latest
+                FROM signups GROUP BY source ORDER BY fresh DESC, latest DESC`).all(),
   ]);
-  const html = page({ c, teams: teams.results, fb: fb.results, notifying: !!(env.NOTIFY && env.NOTIFY_TO) });
+  const html = page({ c, teams: teams.results, fb: fb.results, sources: sources.results, notifying: !!(env.NOTIFY && env.NOTIFY_TO) });
   return new Response(html, { headers: { ...SECURITY, "content-type": "text/html; charset=utf-8" } });
 }

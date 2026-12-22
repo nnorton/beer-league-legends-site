@@ -128,7 +128,7 @@
       button.textContent = "Signing you up...";
       let res = null;
       try {
-        const resp = await fetch("/api/subscribe", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email }) });
+        const resp = await fetch("/api/subscribe", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, source: form.dataset.form || "" }) });
         res = await resp.json().catch(() => null);
       } catch (_) { res = null; }
       form.classList.remove("is-sending");

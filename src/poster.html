@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-share-text="{{shareText}}" data-launch="{{launchMonth}}">
+<head>
+<!-- include head.html title="Sign up for updates · Beer League Legends" path="/poster" robots="noindex,follow" -->
+</head>
+<body>
+<!-- include sprite.html -->
+<!-- include header.html -->
+<main id="main">
+
+  <!-- ============ The poster's QR code lands here: the signup, first thing ============ -->
+  <section class="hero hero--poster" aria-labelledby="poster-title">
+    <div class="hero-bg">
+      <video class="hero-video js-hero-video" muted loop playsinline preload="none" disablepictureinpicture width="720" height="720"
+        poster="/media/video/hero-poster.webp" aria-label="Gameplay montage: a night game from above, two batters, the benches clearing, a diving catch and a championship celebration"
+        data-src-720-webm="/media/video/hero-720.webm" data-src-720-mp4="/media/video/hero-720.mp4"
+        data-src-480-webm="/media/video/hero-480.webm" data-src-480-mp4="/media/video/hero-480.mp4"></video>
+      <button type="button" class="video-toggle js-video-toggle" aria-pressed="false" hidden>
+        <svg class="when-playing" aria-hidden="true"><use href="#i-pause"/></svg>
+        <svg class="when-paused" aria-hidden="true"><use href="#i-play"/></svg>
+        <span class="sr-only js-video-toggle-label">Pause background video</span>
+      </button>
+    </div>
+    <div class="wrap hero-inner">
+      <img class="hero-crest poster-crest" src="/img/logo-420.webp" srcset="/img/logo-420.webp 420w, /img/logo-840.webp 840w" sizes="(min-width: 960px) 260px, 40vw" width="840" height="684" alt="Beer League Legends" fetchpriority="high" decoding="async">
+      <p class="poster-kicker">You found the poster. Good eye.</p>
+      <h1 id="poster-title" class="poster-title">Get on the list.</h1>
+      <p class="lede">Sign up for updates on Beer League Legends, the softball game for the beer league, not the pros. Real Chicago park fields, <span class="nowrap">12-inch</span> and <span class="nowrap">16-inch</span>, coming to PC and Mac.</p>
+      <div class="cta-card">
+        <p class="cta-when"><span class="cta-when-label">Opening day</span> <span class="cta-when-date">{{launchMonth}}</span></p>
+        <!-- include signup.html id="poster" variant="hero" -->
+      </div>
+      <a class="trailer-link js-trailer" href="/media/video/trailer.mp4">
+        <span class="trailer-link-icon" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
+        <span>Watch the trailer <span class="trailer-link-time">1:12</span></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============ What the updates are ============ -->
+  <section class="section poster-more" aria-labelledby="poster-more-title">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker">What you'll get</p>
+        <h2 id="poster-more-title">News from the dugout. No spam.</h2>
+      </header>
+      <ul class="poster-list">
+        <li><strong>New fields.</strong> Seven real Chicago fields so far, rebuilt from the real parks. More around the city are in the works.</li>
+        <li><strong>New teams.</strong> 14 teams so far, some of them real Chicago rec teams. Play on one? <a href="/#teams">Sign up your team</a>.</li>
+        <li><strong>Opening day.</strong> A heads-up the day it's out, {{launchMonth}}. Unsubscribe anytime.</li>
+      </ul>
+      <div class="poster-shots">
+        <img src="/media/gallery/square-it-up-540.webp" width="540" height="540" alt="A batter in a green and black jersey makes contact at the plate at night, with city buildings behind the backstop." loading="lazy" decoding="async">
+        <img src="/media/gallery/benches-clear-540.webp" width="540" height="540" alt="Both teams pile onto the infield in a cartoon dust cloud under a BENCHES CLEAR! banner." loading="lazy" decoding="async">
+        <img src="/media/gallery/hall-of-fame-540.webp" width="540" height="540" alt="A framed team photo under pink neon reading Beer League Hall of Fame." loading="lazy" decoding="async">
+      </div>
+      <p class="poster-home"><a class="btn btn--ghost" href="/">See the whole game</a></p>
+    </div>
+  </section>
+</main>
+<!-- include footer.html -->
+
+<dialog class="trailer js-trailer-dialog" aria-label="Beer League Legends trailer">
+  <div class="trailer-inner">
+    <video class="trailer-video js-trailer-video" controls playsinline preload="none" width="1080" height="1350" poster="/media/video/trailer-poster.webp" data-src="/media/video/trailer.mp4"></video>
+    <button type="button" class="lightbox-btn lightbox-close js-dialog-close"><svg aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Close trailer</span></button>
+  </div>
+</dialog>
+</body>
+</html>
