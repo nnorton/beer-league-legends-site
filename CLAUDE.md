@@ -96,6 +96,8 @@ owner's notes disagree, **ask the owner**.
   Blower...); the Swamp Donkeys Possum, Raccoon, Coyote, Gopher; Cream Team Cream Soda,
   Cheddar, Gouda; the career's first captain is Gary "Clipboard". The Duck Boys keep first
   names: never quote a Duck Boy's name/nickname (one is the dev's own).
+  Don't feature nicknames on the site (owner, 2026-12-23: "we don't need to emphasize the
+  nickname portion").
 - Baserunning (0.37.1): rundowns, and on the open fields an inside-the-park home run ends as
   the batter scores.
 - Three swings: baseball (uppercut, fly balls, home runs), cut (short and level, line
@@ -372,6 +374,10 @@ navy `--bg #080b11`, slate panels, gold accent `--gold #ffd133`, crest green and
 its UI fonts (Barlow, Barlow Condensed). Kicker labels have a gold left bar like the game's
 selected menu item. Dark only. Not esports neon. Colors live in CSS custom properties at
 the top of `site.css`.
+
+**Feature cards** (the six `.play-card`s under the rule-set cards; owner, 2026-12-23: "too wordy",
+"make the benefits clearer / more concise"): a short title and one line each, no paragraphs. Don't
+feature nicknames or Train Your Eye there (it stays in the modes list). Keep any new card that short.
 
 **The signup is the one call to action** (owner, 2026-12-21). Rules:
 - Solid gold fill is reserved for signup/share buttons; everything else is outline or ghost.

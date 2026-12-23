@@ -1,7 +1,7 @@
 ---
 title: 15 parks and counting
 date: 2026-12-22
-summary: Eight new parks, out past the city limits for the first time, plus home fields, grudges that turn into rivalries, and a nickname for everybody.
+summary: Eight new parks, out past the city limits for the first time, plus home fields, grudges that turn into rivalries, and a playoff for the shirt.
 author: The League Office
 ---
 
@@ -20,10 +20,9 @@ Every one is rebuilt the same way as the first seven: map data, lidar and real g
 
 Pick any of them from the map and it flies you across town to get there. Three fields have fences now, with two home runs a team. On the rest, a ball in the gap rolls until it stops, and these days that's an inside-the-park home run.
 
-## Grudges, nicknames and the rest
+## Grudges, playoffs and the rest
 
 - **Rivalries are earned.** Nobody starts with a rival. One-run games, dirty games, warnings and bench-clearers build up the heat, and the next meeting starts with the benches already hot.
-- **Everybody has a nickname.** No last names in this league. The Stepdads are Cargo Shorts, Sunscreen and Grill Master. Your first captain in Career mode is Gary "Clipboard."
 - **Home field.** Every team has one, and at home they know every hop.
 - **Where you're from matters.** In Career mode you're from somewhere, you play a little better on your own part of town's fields, and teams from all over the city can call.
 - **Seasons are six games, then the playoffs,** in Season and Career alike.
