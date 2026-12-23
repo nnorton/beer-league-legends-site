@@ -381,6 +381,9 @@ the top of `site.css`.
 **Feature cards** (the six `.play-card`s under the rule-set cards; owner, 2026-12-23: "too wordy",
 "make the benefits clearer / more concise"): a short title and one line each, no paragraphs. Don't
 feature nicknames or Train Your Eye there (it stays in the modes list). Keep any new card that short.
+"Play for the shirt" leads, full width (`.play-card--lead`; owner, 2026-12-23: "bring back the
+shirt game"), with six cards under it: keep a multiple of six so the rows stay even at two
+and three columns.
 
 **The signup is the one call to action** (owner, 2026-12-21). Rules:
 - Solid gold fill is reserved for signup/share buttons; everything else is outline or ghost.
