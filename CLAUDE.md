@@ -83,9 +83,10 @@ owner's notes disagree, **ask the owner**.
   Derby, Train Your Eye (5 pitch-recognition drills × 10 levels), Practice, Two Players.
   Plus Create & Edit Rosters (edit any player, "make them a slugger/speedster/ace", sign
   from an indy pool of free agents, make your own players and teams, save the league).
-- Season (game 0.35.5+): six games, one a week (longer round robins optional), then
-  everyone makes the playoffs, single elimination to the Shirt Game. Shirt Fever: fielders
-  dive further and runners run harder as the season goes on.
+- Season: Shirt Fever (fielders dive further and runners run harder as the season goes on),
+  champions get t-shirts. **Don't describe the season or playoff structure** (number of games,
+  who makes the playoffs, semifinals, bracket): the owner, 2026-12-23, plans to change it in
+  the game. check.mjs bans "playoff", "semifinal" and "six games".
 - Rivalries (game 0.39.0+, Season and Career): nobody starts with a rival; heat comes from
   one-run/close games, dirty games, chirps' bad blood, warnings, ejections and bench-clearers,
   and cools off over time. Tiers Grudge, Rivals, Bad Blood: a game against them starts with
@@ -116,8 +117,8 @@ owner's notes disagree, **ask the owner**.
   reaches Legend at the same pace. Since game 0.37.0 the career runs through seven parts of
   the city: you're from one all career (your origin), you sign up in any of seven local
   leagues, you get +3 at your own part of town's fields, its teams call you sooner, offers
-  come from every team in the city, and you can move across town. Each career season is six
-  games, then the top four (semifinals, then the final). On the site say "where you're
+  come from every team in the city, and you can move across town. At the Captain tier of
+  Social Cred you can found your own team. On the site say "where you're
   from", "your own part of town", "across town": never name the neighborhoods or leagues.
 - **The parks: 15 parks across Chicago and the suburbs, and counting** (game 0.39.3,
   2026-12-22; the owner's wording, 2026-12-22: "15 parks across Chicago and suburbs and

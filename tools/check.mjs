@@ -27,6 +27,8 @@ const BANNED = [
   // no team counts (owner, 2026-12-22: the number of teams is in flight)
   /\b(\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|twenty|thirty|forty|fifty)(-\w+)?\s+(men's\s+|co-ed\s+|local\s+|real\s+|new\s+)?teams\b/i,
   /\bteams so far\b/i,
+  // no season/playoff structure (owner, 2026-12-23: it will change in the game)
+  /playoff/i, /semi-?final/i, /\bsix[- ]games?\b/i, /\btop four\b/i,
   /<dt>\s*Bases\s*<\/dt>/i, /\b\d{2}\s*-?\s*(ft|feet|foot|')\.?\s*(base|bases|basepaths?)\b/i, /\bbases?\s*(are|at)?\s*\d{2}\s*(ft|feet)\b/i,
 ];
 const MAX_FILE = 25 * 1024 * 1024;
