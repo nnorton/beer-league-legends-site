@@ -84,9 +84,11 @@ owner's notes disagree, **ask the owner**.
   Plus Create & Edit Rosters (edit any player, "make them a slugger/speedster/ace", sign
   from an indy pool of free agents, make your own players and teams, save the league).
 - Season: Shirt Fever (fielders dive further and runners run harder as the season goes on),
-  champions get t-shirts. **Don't describe the season or playoff structure** (number of games,
-  who makes the playoffs, semifinals, bracket): the owner, 2026-12-23, plans to change it in
-  the game. check.mjs bans "playoff", "semifinal" and "six games".
+  champions get t-shirts. The Shirt Game and the fact that there are playoffs are fine to
+  mention. **Don't describe the playoff format** (who makes it, how many rounds, semifinals,
+  quarterfinals, "top four") or the season length: the owner, 2026-12-23, "it may expand
+  beyond just a semi final and a final". check.mjs bans "semifinal", "quarterfinal",
+  "top two/four/eight" and "six games".
 - Rivalries (game 0.39.0+, Season and Career): nobody starts with a rival; heat comes from
   one-run/close games, dirty games, chirps' bad blood, warnings, ejections and bench-clearers,
   and cools off over time. Tiers Grudge, Rivals, Bad Blood: a game against them starts with
