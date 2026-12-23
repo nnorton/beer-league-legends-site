@@ -311,7 +311,9 @@ rename it (or accept a week of stale caches).
 
 - **Dashboard:** https://playbeerleaguelegends.com/admin/ (Worker, `worker/admin.js`). HTTP Basic
   auth against the Worker secret `ADMIN_PASSWORD` (any username; the owner was told "admin").
-  Shows counts (incl. poster scans and signups by form), every team signup and suggestion (newest first, Chicago time, mailto links)
+  Shows counts (incl. poster scans and signups by form), **Poster vs everything else** (owner,
+  2026-12-23: poster scans, other visits, signups from the poster and other signups, hour by hour
+  for 48 hours and day by day for 14, plus all time, Chicago time), every team signup and suggestion (newest first, Chicago time, mailto links)
   and CSV downloads (`/admin/teams.csv`, `/admin/feedback.csv`; cells starting with = + - @
   get a leading apostrophe so spreadsheets never run visitor text as formulas). Visitor text
   is HTML-escaped. Responses are no-store, noindex, frame-denied, tight CSP; plain-http
@@ -402,7 +404,13 @@ and three columns.
   Its script `worker/index.js` runs only for `/api/*` (`run_worker_first`), so page and
   media requests stay free and unlimited; API calls count toward the 100k/day free Worker
   requests. Bindings: D1 `FEEDBACK_DB` (database `bll-feedback`), send_email `NOTIFY`, secrets
-  `BUTTONDOWN_API_KEY`, `ADMIN_PASSWORD`, `NOTIFY_TO`. The script also runs for `/admin`, `/admin/*`, `/poster`, `/poster/`. Secrets set in the dashboard survive deploys. Workers applies `_headers` and
+  `BUTTONDOWN_API_KEY`, `ADMIN_PASSWORD`, `NOTIFY_TO`. The script also runs for `/admin`, `/admin/*`, `/poster`, `/poster/`.
+  **Other visits** (home page and devlog) are counted by a ping from `js/site.js` to `POST /api/visit`
+  (since 2026-12-23), not by running the Worker on those pages: they stay static and free, and a
+  failed ping breaks nothing. The ping skips /poster (counted in the Worker), anyone who came by
+  the poster in the last 30 days, pages opened straight from /poster and `navigator.webdriver`
+  browsers (the smoke test's); the Worker skips bots and counts a visitor once per half hour
+  into `visits` (path, country; no new columns, so no migration). Secrets set in the dashboard survive deploys. Workers applies `_headers` and
   `_redirects`; `src/.assetsignore` stops them being served as files. Limits: 25 MiB per
   file, 20,000 files (Free).
 - Deploys: Workers Builds, connected in the dashboard (Worker > Settings > Builds), production
@@ -452,7 +460,7 @@ and three columns.
   Content-Length (413). Per-visitor limits in D1 `rate_log` (`worker/limits.js`, IP hashed
   with a secret salt, rows kept a day): suggestions and team signups `FORM_LIMIT_PER_HOUR`
   (default 15 each, 429 `slow`; the page says "give it a few minutes"), subscribe its own 10/hour,
-  poster scans count once per visitor per half hour, and **10 wrong dashboard passwords lock
+  poster scans and other visits count once per visitor per half hour, and **10 wrong dashboard passwords lock
   that visitor out for 15 minutes** (429, `ADMIN_FAIL_LIMIT`). /poster over http 301s to https.
 - **Dashboard**: CSP `default-src 'none'` with a fresh nonce for its one style block (never
   'unsafe-inline'), frame DENY, no-referrer, CORP/COOP, no-store, noindex.

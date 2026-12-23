@@ -40,6 +40,28 @@
     return out;
   }
 
+  /* ---------------- visit count (the owner's dashboard) ---------------- */
+  // One small ping per view of the home page or the devlog, so the dashboard can show
+  // poster traffic next to everything else. No cookies and nothing about the visitor is
+  // sent: the Worker counts each visitor once per half hour and skips bots. Not sent from
+  // /poster (it counts its own scans), by anyone who came by the poster in the last 30 days
+  // (they're poster traffic), or by automated browsers.
+  (() => {
+    if (navigator.webdriver || !/^\/(devlog\/([a-z0-9-]+\/)?)?$/.test(location.pathname)) return;
+    try {
+      const r = document.referrer ? new URL(document.referrer) : null;
+      if (r && r.host === location.host && /^\/poster\/?$/.test(r.pathname)) return;
+    } catch (_) {}
+    if (campaign().landing === "/poster") return;
+    const send = () => {
+      try {
+        fetch("/api/visit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ path: location.pathname }), keepalive: true }).catch(() => {});
+      } catch (_) {}
+    };
+    if (document.prerendering) document.addEventListener("prerenderingchange", send, { once: true });
+    else send();
+  })();
+
   /* ---------------- signup ---------------- */
   // We validate inline (with typo suggestions), then POST the email to our Worker
   // (/api/subscribe), which adds it through Buttondown's API: no popup, no confirmation

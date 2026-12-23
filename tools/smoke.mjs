@@ -43,8 +43,10 @@ const browser = await puppeteer.launch({
   ],
 });
 
-async function newPage(path = "/") {
+async function newPage(path = "/", { person = false } = {}) {
   const page = await browser.newPage();
+  // Automated browsers don't send the visit ping; `person` makes this page look like a person's.
+  if (person) await page.evaluateOnNewDocument(() => Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }));
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   page.errors = [];
   page.on("pageerror", (e) => page.errors.push(`pageerror: ${e.message}`));
@@ -54,6 +56,7 @@ async function newPage(path = "/") {
   page.subscribeCalls = [];
   page.teamCalls = [];
   page.buttondownPosts = [];
+  page.visitCalls = [];
   await page.setRequestInterception(true);
   page.on("request", (req) => {
     if (req.isInterceptResolutionHandled()) return;
@@ -64,6 +67,11 @@ async function newPage(path = "/") {
       page.subscribeCalls.push(body);
       const reply = MOCK_SUBSCRIBE[body.email] || { status: 200, json: { ok: true, status: "subscribed" } };
       return req.respond({ status: reply.status, contentType: "application/json", body: JSON.stringify(reply.json) });
+    }
+    // visit pings never reach the Worker from here, so test runs never count as traffic
+    if (url.startsWith(BASE + "/api/visit")) {
+      try { page.visitCalls.push(JSON.parse(req.postData() || "{}")); } catch { page.visitCalls.push({}); }
+      return req.respond({ status: 200, contentType: "application/json", body: '{"ok":true}' });
     }
     if (url.startsWith(BASE + "/api/team")) {
       let body = {};
@@ -406,6 +414,40 @@ try {
   } catch (err) {
     check("security headers and CSP", false, String(err && err.message));
   }
+
+  // ---------- the visit ping (poster vs everything else on the dashboard) ----------
+  try {
+    const robot = await newPage("/");
+    check("visits: automated browsers don't ping /api/visit", robot.visitCalls.length === 0, JSON.stringify(robot.visitCalls));
+    await robot.close();
+    const p = await newPage("/thanks/", { person: true });
+    await p.evaluate(() => localStorage.removeItem("bll-attr"));
+    await p.goto(BASE + "/", { waitUntil: "load" });
+    await sleep(200);
+    const home = p.visitCalls.slice();
+    await p.goto(BASE + "/devlog/", { waitUntil: "load" });
+    const post = await p.evaluate(() => { const a = document.querySelector('a[href^="/devlog/"][href$="/"]:not([href="/devlog/"])'); return a ? a.getAttribute("href") : null; });
+    if (post) await p.goto(BASE + post, { waitUntil: "load" });
+    await sleep(200);
+    const devlog = p.visitCalls.slice(home.length);
+    check("visits: the home page and the devlog each send one ping with their path (and /thanks/ doesn't)",
+      home.length === 1 && home[0].path === "/" && devlog.length === (post ? 2 : 1) && devlog[0].path === "/devlog/" && (!post || devlog[1].path === post),
+      JSON.stringify({ home, devlog }));
+    const before = p.visitCalls.length;
+    await p.goto(BASE + "/", { waitUntil: "load", referer: BASE + "/poster" });
+    await sleep(200);
+    const fromPoster = p.visitCalls.length - before;
+    await p.goto(BASE + "/poster", { waitUntil: "load" });
+    await p.goto(BASE + "/", { waitUntil: "load" });
+    await sleep(200);
+    check("visits: /poster, a page opened straight from the poster, and later visits by a poster scanner send no ping (they're poster traffic)",
+      fromPoster === 0 && p.visitCalls.length === before, JSON.stringify(p.visitCalls.slice(before)));
+    check("visits: no console errors", p.errors.length === 0, p.errors.join(" | "));
+    await p.evaluate(() => localStorage.removeItem("bll-attr"));
+    await p.close();
+  } catch (err) {
+    check("visit ping", false, String(err && err.message));
+  }
 } finally {
   await browser.close();
 }
@@ -587,6 +629,30 @@ if (LOCAL) {
     const scansAfter = await scans();
     check("dashboard: a phone opening /poster counts as one scan (once per half hour); link previews and prefetches don't",
       visit.status === 200 && scansAfter === scansBefore + 1, JSON.stringify({ status: visit.status, scansBefore, scansAfter }));
+    // other visits (/api/visit) next to poster scans on the dashboard
+    const allTime = async () => {
+      const html = await (await fetch(BASE + "/admin/", { headers: auth })).text();
+      const row = (html.match(/data-row="all-time">([\s\S]*?)<\/tr>/) || [])[1] || "";
+      const n = (label) => Number((row.match(new RegExp(`data-label="${label}"[^>]*>(\\d+)<`)) || [0, "0"])[1]);
+      return { html, scans: n("Poster scans"), other: n("Other visits"), ps: n("Poster signups"), os: n("Other signups") };
+    };
+    const ping = (payload, headers = {}) => fetch(BASE + "/api/visit", { method: "POST", headers: { "content-type": "application/json", origin: BASE, "user-agent": iphone, ...headers }, body: JSON.stringify(payload) });
+    const t0 = await allTime();
+    const visitor = { "cf-connecting-ip": `198.51.100.${1 + Math.floor(Math.random() * 250)}` };
+    const v1 = await ping({ path: "/" }, visitor);
+    await ping({ path: "/devlog/" }, visitor); // same person, half an hour hasn't passed
+    await ping({ path: "/" }, { "user-agent": "Googlebot/2.1", "cf-connecting-ip": "203.0.113.9" });
+    const bad = await ping({ path: "/poster" }, { "cf-connecting-ip": "203.0.113.10" });
+    const cross = await ping({ path: "/" }, { origin: "https://example.com", "cf-connecting-ip": "203.0.113.11" });
+    await sleep(500);
+    const t1 = await allTime();
+    check("visits: a person's home page ping counts once per half hour; bots, other paths and other sites don't",
+      v1.status === 200 && bad.status === 400 && cross.status === 403 && t1.other === t0.other + 1 && t1.scans === t0.scans,
+      JSON.stringify({ v1: v1.status, bad: bad.status, cross: cross.status, before: t0.other, after: t1.other }));
+    check("dashboard: Poster vs everything else, hour by hour and day by day, with all-time totals that match the poster scan count",
+      /Poster vs everything else<\/h2>/.test(t1.html) && /Hour by hour, last 48 hours/.test(t1.html) && /data-row="last-48"/.test(t1.html) && /Today \(/.test(t1.html) &&
+      t1.scans === (await scans()) && t1.ps + t1.os > 0, JSON.stringify({ scans: t1.scans, other: t1.other, ps: t1.ps, os: t1.os }));
+
     r = await api({ email: "new@example.com", source: "poster" });
     const src = await (await fetch(BASE + "/admin/", { headers: auth })).text();
     check("dashboard: signups are counted by form, poster included",

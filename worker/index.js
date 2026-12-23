@@ -287,17 +287,37 @@ async function poster(request, env, url, ctx) {
   const res = await env.ASSETS.fetch(request);
   const ua = request.headers.get("user-agent") || "";
   const prefetch = /prefetch|prerender/i.test(request.headers.get("sec-purpose") || request.headers.get("purpose") || "");
-  if (request.method === "GET" && res.status === 200 && ua && !NOT_A_PERSON.test(ua) && !prefetch && env.FEEDBACK_DB) {
-    const job = (async () => {
-      // the same person reloading (or a script hammering it) counts once per half hour
-      const key = await visitorKey(env, request);
-      if (key && (await recent(env, "poster", key, 30)) > 0) return;
-      await env.FEEDBACK_DB.prepare("INSERT INTO visits (path, country) VALUES (?, ?)").bind("/poster", request.cf?.country || null).run();
-      await note(env, "poster", key);
-    })().catch((err) => console.error("visit not counted", err && err.message));
-    if (ctx && ctx.waitUntil) ctx.waitUntil(job);
-  }
+  if (request.method === "GET" && res.status === 200 && ua && !NOT_A_PERSON.test(ua) && !prefetch) countVisit(env, ctx, request, "poster", "/poster");
   return res;
+}
+
+// One row in `visits` for the dashboard, after the response goes out. The same person
+// reloading (or a script hammering it) counts once per half hour per bucket.
+function countVisit(env, ctx, request, bucket, path) {
+  if (!env.FEEDBACK_DB) return;
+  const job = (async () => {
+    const key = await visitorKey(env, request);
+    if (key && (await recent(env, bucket, key, 30)) > 0) return;
+    await env.FEEDBACK_DB.prepare("INSERT INTO visits (path, country) VALUES (?, ?)").bind(path, request.cf?.country || null).run();
+    await note(env, bucket, key);
+  })().catch((err) => console.error("visit not counted", err && err.message));
+  if (ctx && ctx.waitUntil) ctx.waitUntil(job);
+}
+
+// POST /api/visit {path}: the home page and the devlog ping this once per page view
+// (js/site.js), so the dashboard can show poster traffic next to everything else. The
+// pages stay static (no Worker run, no free-plan limit on them); a failed ping breaks
+// nothing. The page leaves out /poster (counted above), anyone who came by the poster in
+// the last 30 days, and automated browsers; bots are skipped here too.
+const VISIT_PATH = /^\/(devlog\/([a-z0-9-]+\/)?)?$/;
+async function visit(request, env, url, ctx) {
+  const { error, data } = await readPost(request, url);
+  if (error) return error;
+  const path = clean(data.path, 100);
+  if (!VISIT_PATH.test(path)) return json({ ok: false, error: "path" }, 400);
+  const ua = request.headers.get("user-agent") || "";
+  if (ua && !NOT_A_PERSON.test(ua)) countVisit(env, ctx, request, "visit", path);
+  return json({ ok: true });
 }
 
 // Email the owner after the response goes out; a mail problem never fails the form.
@@ -311,7 +331,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return admin(request, env, url);
     if (url.pathname === "/poster" || url.pathname === "/poster/") return poster(request, env, url, ctx);
-    const routes = { "/api/subscribe": subscribe, "/api/feedback": feedback, "/api/team": team };
+    const routes = { "/api/subscribe": subscribe, "/api/feedback": feedback, "/api/team": team, "/api/visit": visit };
     const handler = routes[url.pathname];
     if (handler) {
       try {

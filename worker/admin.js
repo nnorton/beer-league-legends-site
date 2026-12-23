@@ -87,10 +87,65 @@ const SOURCES = {
   team: "Team signup (ticked updates)", post: "Devlog post", devlog: "Devlog page",
 };
 
+// Poster vs everything else. A signup is the poster's if it came through the poster's form
+// or from someone who scanned it (their visit is remembered for 30 days: utm_source poster).
+const POSTER_SIGNUP = "(COALESCE(utm_source, '') = 'poster' OR COALESCE(source, '') = 'poster')";
+const NEW_SIGNUP = "status IN ('subscribed', 'pending')";
+const HOUR_LABEL = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric", hour: "numeric" });
+const DAY_LABEL = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric" });
+const DAY_KEY = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
+const KINDS = ["scans", "other", "ps", "os"];
+const utc = (iso) => Date.parse(iso.endsWith("Z") ? iso : iso + "Z");
+
+// D1 has no time zones, so counts come back per UTC hour (Chicago is always a whole number
+// of hours off UTC) and are grouped into Chicago hours and days here.
+function traffic(visitRows, signupRows, all, now = Date.now()) {
+  const hours = new Map();
+  const bump = (h, kind, n) => {
+    if (!hours.has(h)) hours.set(h, { at: Date.parse(`${h}:00:00Z`), scans: 0, other: 0, ps: 0, os: 0 });
+    hours.get(h)[kind] += Number(n) || 0;
+  };
+  for (const r of visitRows) { bump(r.h, "scans", r.scans); bump(r.h, "other", r.other); }
+  for (const r of signupRows) { bump(r.h, "ps", r.ps); bump(r.h, "os", r.os); }
+  const since = all.otherSince ? utc(all.otherSince) : null;
+  const sinceDay = since ? DAY_KEY.format(new Date(since)) : null;
+
+  const lastHours = [...hours.values()].filter((r) => r.at > now - 48 * 3600e3).sort((a, b) => b.at - a.at)
+    .map((r) => ({ ...r, label: HOUR_LABEL.format(new Date(r.at)), counted: since != null && r.at + 3600e3 > since }));
+  const today = DAY_KEY.format(new Date(now));
+  const first = DAY_KEY.format(new Date(now - 13 * 864e5));
+  const days = new Map([[today, { key: today, at: now, scans: 0, other: 0, ps: 0, os: 0 }]]);
+  for (const r of hours.values()) {
+    const key = DAY_KEY.format(new Date(r.at));
+    if (key < first) continue;
+    if (!days.has(key)) days.set(key, { key, at: r.at, scans: 0, other: 0, ps: 0, os: 0 });
+    for (const k of KINDS) days.get(key)[k] += r[k];
+  }
+  const daily = [...days.values()].sort((a, b) => (a.key < b.key ? 1 : -1))
+    .map((d) => ({ ...d, label: d.key === today ? `Today (${DAY_LABEL.format(new Date(d.at))})` : DAY_LABEL.format(new Date(d.at)), counted: sinceDay != null && d.key >= sinceDay }));
+  const sum = (rows) => Object.fromEntries(KINDS.map((k) => [k, rows.reduce((n, r) => n + r[k], 0)]));
+  return {
+    lastHours, daily, since,
+    lastHoursTotal: { ...sum(lastHours), counted: since != null },
+    allTime: { scans: all.scans || 0, other: all.other || 0, ps: all.ps || 0, os: all.os || 0, counted: since != null },
+  };
+}
+
+const trafficRow = (label, r, attrs = "") => `<tr${attrs}>
+    <td data-label="When" class="nowrap"><strong>${esc(label)}</strong></td>
+    <td data-label="Poster scans" class="poster">${r.scans}</td>
+    <td data-label="Other visits">${r.counted ? r.other : `<span class="dim">-</span>`}</td>
+    <td data-label="Poster signups" class="poster">${r.ps}</td>
+    <td data-label="Other signups">${r.os}</td>
+  </tr>`;
+const TRAFFIC_HEAD = `<thead><tr><th>When</th><th class="poster">Poster scans</th><th>Other visits</th><th class="poster">Signups from the poster</th><th>Other signups</th></tr></thead>`;
+
 const CHANNELS = { physical: "Physical (print)", digital: "Digital" };
 const MEDIA = { print: "print", social: "social", email: "email", referral: "another site", website: "the website, direct" };
 
-function page({ c, teams, fb, sources, campaigns, notifying, nonce }) {
+function page({ c, t, teams, fb, sources, campaigns, notifying, nonce }) {
+  const hourRows = t.lastHours.map((r) => trafficRow(r.label, r)).join("");
+  const dayRows = t.daily.map((r) => trafficRow(r.label, r)).join("");
   const campaignRows = campaigns.map((r) => `<tr>
     <td data-label="Channel"><strong>${esc(CHANNELS[r.channel] || "Digital")}</strong></td>
     <td data-label="Source">${r.utm_source ? esc(r.utm_source) : `<span class="dim">before tagging</span>`}</td>
@@ -155,6 +210,9 @@ function page({ c, teams, fb, sources, campaigns, notifying, nonce }) {
   tr:last-child td { border-bottom: 0; }
   tbody tr:nth-child(odd) { background: rgba(255, 255, 255, .02); }
   .nowrap { white-space: nowrap; }
+  h3 { margin: 18px 0 8px; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .poster, th.poster { color: var(--gold); }
+  tr.total td { border-top: 2px solid var(--line); background: #0e1520; }
   .long { max-width: 420px; white-space: pre-wrap; overflow-wrap: anywhere; }
   @media (max-width: 760px) {
     table { min-width: 0; } thead { display: none; }
@@ -164,6 +222,7 @@ function page({ c, teams, fb, sources, campaigns, notifying, nonce }) {
     td::before { content: attr(data-label); padding-top: 2px; font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
     td[colspan] { display: block; } td[colspan]::before { content: none; }
     .long { max-width: none; }
+    tr.total { border-top: 2px solid var(--line); background: #0e1520; } tr.total td { border-top: 0; background: none; }
   }
 </style></head>
 <body><div class="wrap">
@@ -181,6 +240,21 @@ function page({ c, teams, fb, sources, campaigns, notifying, nonce }) {
   <p class="note${notifying ? " on" : ""}">${notifying
     ? "Email alerts are on: each new team signup and suggestion is emailed to you."
     : "Email alerts are off (Cloudflare Email Routing or the NOTIFY_TO secret is missing). Everything still lands here."}</p>
+  <section id="traffic">
+    <div class="head"><h2>Poster vs everything else</h2><span class="dim">Chicago time.</span></div>
+    <p class="dim"><span class="poster">Poster scans</span>: people opening the poster's QR code link. <strong>Other visits</strong>: people opening the home page or the devlog who didn't come by the poster in the last 30 days${t.since ? `, counted since ${esc(when(new Date(t.since).toISOString()))}` : " (counting starts with this update; none yet)"}. Each person counts once per half hour, and bots don't count. Signups go by where the person first came from, so a poster scan followed by a signup on the home page is the poster's.</p>
+    <h3>Hour by hour, last 48 hours</h3>
+    <div class="scroll"><table>
+      ${TRAFFIC_HEAD}
+      <tbody>${hourRows ? hourRows + trafficRow("Last 48 hours", t.lastHoursTotal, ' class="total" data-row="last-48"') : empty(5, "Nothing in the last 48 hours.")}</tbody>
+    </table></div>
+    <h3>Day by day, last 14 days</h3>
+    <div class="scroll"><table>
+      ${TRAFFIC_HEAD}
+      <tbody>${dayRows}${trafficRow("All time", t.allTime, ' class="total" data-row="all-time"')}</tbody>
+    </table></div>
+  </section>
+
   <section id="campaigns">
     <div class="head"><h2>Physical vs digital</h2><span class="dim">Every signup is tagged in Buttondown too (UTM source, medium, campaign). Physical = medium "print".</span></div>
     ${c.untagged ? `<p class="note">Buttondown didn't accept the campaign tags for ${c.untagged} signup${c.untagged === 1 ? "" : "s"} (they're still subscribed, and counted here). Tell Claude.</p>` : c.tagged ? `<p class="dim">Buttondown has accepted the tags on all ${c.tagged} tagged signup${c.tagged === 1 ? "" : "s"} so far.</p>` : ""}
@@ -252,7 +326,8 @@ export async function admin(request, env, url) {
   }
   if (url.pathname !== "/admin/") return new Response("Not found", { status: 404, headers: SECURITY });
 
-  const [c, teams, fb, sources, campaigns] = await Promise.all([
+  const fortnight = "strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-15 days')";
+  const [c, teams, fb, sources, campaigns, visitHours, signupHours, visitAll, signupAll] = await Promise.all([
     counts(db),
     db.prepare(`SELECT ${TEAM_COLS.join(", ")} FROM teams ORDER BY id DESC LIMIT ${LIMIT}`).all(),
     db.prepare(`SELECT ${FB_COLS.join(", ")} FROM feedback ORDER BY id DESC LIMIT ${LIMIT}`).all(),
@@ -261,8 +336,16 @@ export async function admin(request, env, url) {
     db.prepare(`SELECT COALESCE(channel, 'digital') AS channel, utm_source, utm_medium, utm_campaign,
                 SUM(status IN ('subscribed', 'pending')) AS fresh, SUM(status = 'already') AS again, MAX(created_at) AS latest
                 FROM signups GROUP BY 1, 2, 3, 4 ORDER BY (channel = 'physical') DESC, fresh DESC, latest DESC`).all(),
+    db.prepare(`SELECT substr(created_at, 1, 13) AS h, SUM(path = '/poster') AS scans, SUM(path <> '/poster') AS other
+                FROM visits WHERE created_at > ${fortnight} GROUP BY h`).all(),
+    db.prepare(`SELECT substr(created_at, 1, 13) AS h, SUM(${POSTER_SIGNUP}) AS ps, SUM(NOT ${POSTER_SIGNUP}) AS os
+                FROM signups WHERE ${NEW_SIGNUP} AND created_at > ${fortnight} GROUP BY h`).all(),
+    db.prepare(`SELECT SUM(path = '/poster') AS scans, SUM(path <> '/poster') AS other,
+                MIN(CASE WHEN path <> '/poster' THEN created_at END) AS otherSince FROM visits`).first(),
+    db.prepare(`SELECT SUM(${POSTER_SIGNUP}) AS ps, SUM(NOT ${POSTER_SIGNUP}) AS os FROM signups WHERE ${NEW_SIGNUP}`).first(),
   ]);
+  const t = traffic(visitHours.results, signupHours.results, { ...visitAll, ...signupAll });
   const nonce = newNonce();
-  const html = page({ c, teams: teams.results, fb: fb.results, sources: sources.results, campaigns: campaigns.results, notifying: !!(env.NOTIFY && env.NOTIFY_TO), nonce });
+  const html = page({ c, t, teams: teams.results, fb: fb.results, sources: sources.results, campaigns: campaigns.results, notifying: !!(env.NOTIFY && env.NOTIFY_TO), nonce });
   return new Response(html, { headers: { ...SECURITY, "content-security-policy": pageCsp(nonce), "content-type": "text/html; charset=utf-8" } });
 }

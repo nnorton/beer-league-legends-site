@@ -1,7 +1,8 @@
 // Per-visitor rate limits in D1 (table rate_log). A visitor is their IP, hashed with a
 // secret salt so no raw IP is ever stored; rows older than a day are deleted.
 // Buckets: "feedback", "team" (form posts), "admin-fail" (wrong dashboard passwords),
-// "poster" (one counted scan per visitor per half hour).
+// "poster" (one counted scan per visitor per half hour), "visit" (one counted home page or
+// devlog visit per visitor per half hour).
 
 async function sha256(text) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
