@@ -82,7 +82,8 @@ owner's notes disagree, **ask the owner**.
   league and a co-ed league. **Never name a rules organization** (no ASA, USA Softball,
   USSSA or anything else). The owner chose "no org names" on 2026-12-21.
   - 12": optic-yellow 12" ball, gloves, 6–14 ft legal arc, every count
-    starts 1–1, foul with two strikes is out, two home runs per team at the fenced fields.
+    starts 1–1, foul with two strikes is out, a home run limit at the fenced fields
+    (it's the park's own: Clarendon two; Melas and McCaslin three, then one up).
     (The ump calling "High!"/"Low!" on illegal arcs is in the game, but the owner calls it
     "very minor": don't feature it on the site, 2026-12-21.)
   - 16": big white 16" ball that dies off the bat (strongest hitters top out in the high
@@ -135,9 +136,9 @@ owner's notes disagree, **ask the owner**.
   come from every team in the city, and you can move across town. At the Captain tier of
   Social Cred you can found your own team. On the site say "where you're
   from", "your own part of town", "across town": never name the neighborhoods or leagues.
-- **The parks: 15 parks across Chicago and the suburbs, and counting** (game 0.39.3,
-  2026-12-22; the owner's wording, 2026-12-22: "15 parks across Chicago and suburbs and
-  counting"; one field at each park): twelve in the city and three in the suburbs, rebuilt
+- **The parks: 16 parks across Chicago and the suburbs, and counting** (game 0.55.1,
+  2026-12-26; the owner's wording, 2026-12-22: "15 parks across Chicago and suburbs and
+  counting", with the number kept current; one field at each park): thirteen in the city and three in the suburbs, rebuilt
   from map data, lidar and game video, picked
   from a map of the city that flies across town to each one. Name the park/field, **never a
   neighborhood, never "North Side"** (or any "side"), and don't name the suburbs' towns
@@ -145,7 +146,9 @@ owner's notes disagree, **ask the owner**.
   the church at Eckhart (check.mjs bans them). In the game's own order:
   Clarendon Park North Field (night, fences 221–306 ft, 2-HR limit); Welles Park Diamond 2
   (6:30 pm late June, west diamond of five, by the fieldhouse, iron-and-glass gazebo behind
-  first base); Lincoln Park South Field 5 (day, big lawn); Hamlin Park NW (night, open, ten
+  first base); Waveland Park Diamond 4 (5 pm on the Fourth of July weekend, sunny, one of four
+  diamonds sharing a lawn on the lakefront, a brick clock tower past left-center, Lake Michigan
+  beyond, no fence); Lincoln Park South Field 5 (day, big lawn); Hamlin Park NW (night, open, ten
   light poles); Stanton Park (day); Grant Park Diamond 13 (dusk, skyline over center field,
   16-inch diamond, no lights); Humboldt Park Field 3 (7:30 pm golden hour, lagoon behind the
   backstop); Eckhart Park Diamond 1 (7:30 pm early September, just after sunset, five light
@@ -156,11 +159,11 @@ owner's notes disagree, **ask the owner**.
   field two blocks from a big-league ballpark, its lights on, behind first base); Washington
   Park Diamond 17 (2 pm, grass infield, lawn ~2,000 ft past left); suburbs: Melas Park Field 2
   (7:30 pm mid-July, one of four fields in a cloverleaf round a concession stand, 8 ft fence
-  290 ft, red turf infield, 2-HR limit), Forest Park Field 1 (8:30 pm dusk under lights, the
+  290 ft, red turf infield, three home runs a team, then one up), Forest Park Field 1 (8:30 pm dusk under lights, the
   16-inch field with the 16-inch softball Hall of Fame behind third base, 271 ft down the
   left-field line, a low fence down the right side where a ball stops; otherwise open),
   McCaslin Park Field 1 (3 pm mid-June, one of four turf-infield diamonds in a pinwheel,
-  4 ft fence 301 ft all round, 2-HR limit). **Fenced: Clarendon, Melas, McCaslin**; every
+  4 ft fence 301 ft all round, three home runs a team, then one up). **Fenced: Clarendon, Melas, McCaslin**; every
   other field has no outfield fence. "The Beloved Blue" (a much-loved real umpire, he/him)
   calls games at Lincoln Park and Stanton in his own words, in an AI voice; he has since
   retired (the game says both). Never use his real name.
