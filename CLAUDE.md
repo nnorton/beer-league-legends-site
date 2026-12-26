@@ -74,7 +74,7 @@ owner's notes disagree, **ask the owner**.
     "very minor": don't feature it on the site, 2026-12-21.)
   - 16": big white 16" ball that dies off the bat (strongest hitters top out in the high
     80s mph) and goes soft as the game goes on ("gone to mush"), no gloves, barehanded
-    catches can dislocate a finger.
+    catches can dislocate a finger. Also called clincher or Chicago ball (owner, 2026-12-26).
   - **Never state a base distance** for either rule set (the owner, 2026-12-21: "remove
     the bases distance description from the website. It's not accurate"). check.mjs bans it.
 - Settings: innings, home run limit, run rule, league time limit; Chirps and Drinking
@@ -164,6 +164,7 @@ owner's notes disagree, **ask the owner**.
   **Some lyrics on the game's album name neighborhoods and real bars** (the title track's
   first chorus and roll call, the lines before the Sign Up at 1 A.M. chorus): the clips'
   start times avoid those lines, so check the words before moving one or adding a song.
+  "Changing on the Train" is a joke: don't present it as part of the culture (owner, 2026-12-26).
 - Made by one dev who manages a rec slowpitch team in Chicago. Swings and fielding
   animated from real game video; bench shouts and umpire calls recorded at real games.
   Don't name the dev or connect the dev to a specific team unless the owner says so.
