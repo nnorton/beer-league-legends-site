@@ -9,7 +9,7 @@ author: The League Office
 
 The game isn't out until February, but you can start on the music today. **Beer League Legends (Original Game Soundtrack)** by The Duck Boys is out now: 27 original songs made for the game.
 
-The album embodies the spirit of the game, and it's meant to put the spotlight on what makes Chicago slowpitch culture one of a kind: the 16-inch ball, the bare hands, changing on the train, the cooler by the lake and the bar afterward.
+The album embodies the spirit of the game, and it's meant to put the spotlight on what makes Chicago slowpitch culture one of a kind: the 16-inch ball, the bare hands, the cooler by the lake and the bar afterward.
 
 **[Listen on Spotify](https://open.spotify.com/album/37nOKfUOxz0B71bGZEjRym)**
 
