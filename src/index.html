@@ -34,6 +34,9 @@
 
 <main id="main">
 
+  <!-- ============ NEWS (one line, one release at a time; swap or remove it when it's old) ============ -->
+  <a class="news" href="#soundtrack"><span class="news-tag">New</span> <span class="news-text">The original soundtrack is out now</span><svg aria-hidden="true"><use href="#i-next"/></svg></a>
+
   <!-- ============ HERO (modeled on the game's title screen) ============ -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-bg">
@@ -428,60 +431,114 @@
     </div>
   </section>
 
-  <!-- ============ SOUNDTRACK ============ -->
+  <!-- ============ SOUNDTRACK (the game's own album leads; owner, 2026-12-26) ============ -->
   <section class="section" id="soundtrack" aria-labelledby="soundtrack-title">
     <div class="wrap soundtrack">
       <header class="section-head">
         <p class="kicker">Original soundtrack</p>
-        <h2 id="soundtrack-title">37 songs. Three albums. One Bluetooth speaker on a cooler.</h2>
-        <p class="section-lede">The whole soundtrack is original, by The Duck Boys. It plays on the menus and between innings. During at-bats it keeps going, quieter, from a Bluetooth speaker somebody brought and set on the cooler by the home bench. Turn it up, down or off. Here are three clips (nothing plays until you press play), and the full albums are on Spotify.</p>
+        <h2 id="soundtrack-title">The Beer League Legends soundtrack is out now.</h2>
+        <p class="section-lede">27 original songs made for the game, from &ldquo;Sign Up at 1 A.M.&rdquo; to &ldquo;Over the Taps.&rdquo; Hear the whole album on Spotify, or try a clip here. Nothing plays until you press play.</p>
       </header>
 
-      <ul class="tracks">
-        <li class="track js-track">
-          <img class="track-cover" src="/media/covers/homecomin9.webp" width="256" height="256" loading="lazy" decoding="async" alt="Homecomin9 album cover: four angry red cartoon ducks on a Chicago flag.">
-          <div class="track-info">
-            <p class="track-title">Swing Hard</p>
-            <p class="track-album">Homecomin9</p>
-            <div class="track-bar" aria-hidden="true"><span class="js-track-progress"></span></div>
-          </div>
-          <button type="button" class="track-play js-track-play" aria-pressed="false">
-            <svg class="when-paused" aria-hidden="true"><use href="#i-play"/></svg>
-            <svg class="when-playing" aria-hidden="true"><use href="#i-pause"/></svg>
-            <span class="sr-only">Play a clip of Swing Hard</span>
-          </button>
-          <audio preload="none" src="/media/audio/swing-hard.mp3"></audio>
-        </li>
-        <li class="track js-track">
-          <img class="track-cover" src="/media/covers/patchwork-peacocks.webp" width="256" height="256" loading="lazy" decoding="async" alt="Patchwork Peacocks album cover: a fierce peacock crest.">
-          <div class="track-info">
-            <p class="track-title">Let's Play Ball</p>
-            <p class="track-album">Patchwork Peacocks</p>
-            <div class="track-bar" aria-hidden="true"><span class="js-track-progress"></span></div>
-          </div>
-          <button type="button" class="track-play js-track-play" aria-pressed="false">
-            <svg class="when-paused" aria-hidden="true"><use href="#i-play"/></svg>
-            <svg class="when-playing" aria-hidden="true"><use href="#i-pause"/></svg>
-            <span class="sr-only">Play a clip of Let's Play Ball</span>
-          </button>
-          <audio preload="none" src="/media/audio/lets-play-ball.mp3"></audio>
-        </li>
-        <li class="track js-track">
-          <img class="track-cover" src="/media/covers/duck-boys-anthems.webp" width="256" height="256" loading="lazy" decoding="async" alt="Duck Boys Anthems album cover: a scowling green duck under the words Duck Boys.">
-          <div class="track-info">
-            <p class="track-title">Rise Under Neon Skies</p>
-            <p class="track-album">Duck Boys Anthems</p>
-            <div class="track-bar" aria-hidden="true"><span class="js-track-progress"></span></div>
-          </div>
-          <button type="button" class="track-play js-track-play" aria-pressed="false">
-            <svg class="when-paused" aria-hidden="true"><use href="#i-play"/></svg>
-            <svg class="when-playing" aria-hidden="true"><use href="#i-pause"/></svg>
-            <span class="sr-only">Play a clip of Rise Under Neon Skies</span>
-          </button>
-          <audio preload="none" src="/media/audio/rise-under-neon-skies.mp3"></audio>
-        </li>
-      </ul>
-      <p class="soundtrack-more"><a class="btn btn--ghost" href="https://open.spotify.com/artist/2rZdRJnKnmP3TbH1eiLZgk" target="_blank" rel="noopener">Listen to The Duck Boys on Spotify<span class="sr-only"> (opens in a new tab)</span></a></p>
+      <div class="album">
+        <img class="album-cover" src="/media/covers/beer-league-legends.webp" width="512" height="512" loading="lazy" decoding="async" alt="Soundtrack cover: the Beer League Legends crest on black.">
+        <div class="album-head">
+          <h3 class="album-title">Beer League Legends <span>(Original Game Soundtrack)</span></h3>
+          <p class="album-meta">The Duck Boys <span aria-hidden="true">&middot;</span> 27 songs</p>
+        </div>
+        <p class="album-cta"><a class="btn btn--secondary" href="https://open.spotify.com/album/37nOKfUOxz0B71bGZEjRym" target="_blank" rel="noopener">Listen on Spotify<span class="sr-only"> (opens in a new tab)</span></a></p>
+        <ul class="album-clips">
+            <li class="track js-track">
+              <div class="track-info">
+                <p class="track-title">Beer League Legends</p>
+                <p class="track-album">Track 2</p>
+                <div class="track-bar" aria-hidden="true"><span class="js-track-progress"></span></div>
+              </div>
+              <button type="button" class="track-play js-track-play" aria-pressed="false">
+                <svg class="when-paused" aria-hidden="true"><use href="#i-play"/></svg>
+                <svg class="when-playing" aria-hidden="true"><use href="#i-pause"/></svg>
+                <span class="sr-only">Play a clip of Beer League Legends</span>
+              </button>
+              <audio preload="none" src="/media/audio/beer-league-legends.mp3"></audio>
+            </li>
+            <li class="track js-track">
+              <div class="track-info">
+                <p class="track-title">Sign Up at 1 A.M.</p>
+                <p class="track-album">Track 3</p>
+                <div class="track-bar" aria-hidden="true"><span class="js-track-progress"></span></div>
+              </div>
+              <button type="button" class="track-play js-track-play" aria-pressed="false">
+                <svg class="when-paused" aria-hidden="true"><use href="#i-play"/></svg>
+                <svg class="when-playing" aria-hidden="true"><use href="#i-pause"/></svg>
+                <span class="sr-only">Play a clip of Sign Up at 1 A.M.</span>
+              </button>
+              <audio preload="none" src="/media/audio/sign-up-at-1-am.mp3"></audio>
+            </li>
+            <li class="track js-track">
+              <div class="track-info">
+                <p class="track-title">No Gloves</p>
+                <p class="track-album">Track 20</p>
+                <div class="track-bar" aria-hidden="true"><span class="js-track-progress"></span></div>
+              </div>
+              <button type="button" class="track-play js-track-play" aria-pressed="false">
+                <svg class="when-paused" aria-hidden="true"><use href="#i-play"/></svg>
+                <svg class="when-playing" aria-hidden="true"><use href="#i-pause"/></svg>
+                <span class="sr-only">Play a clip of No Gloves</span>
+              </button>
+              <audio preload="none" src="/media/audio/no-gloves.mp3"></audio>
+            </li>
+        </ul>
+      </div>
+
+      <div class="more-music">
+        <h3 class="more-music-title">And there's more in the game.</h3>
+        <p class="more-music-copy">Beer League Legends has another 37 original songs about softball and rec league teams, from three more Duck Boys albums. The whole mix plays on the menus and between innings. During at-bats it keeps going, quieter, from a Bluetooth speaker somebody brought and set on the cooler by the home bench. Turn it up, down or off.</p>
+        <ul class="tracks">
+          <li class="track js-track">
+            <img class="track-cover" src="/media/covers/homecomin9.webp" width="256" height="256" loading="lazy" decoding="async" alt="Homecomin9 album cover: four angry red cartoon ducks on a Chicago flag.">
+            <div class="track-info">
+              <p class="track-title">Swing Hard</p>
+              <p class="track-album">Homecomin9</p>
+              <div class="track-bar" aria-hidden="true"><span class="js-track-progress"></span></div>
+            </div>
+            <button type="button" class="track-play js-track-play" aria-pressed="false">
+              <svg class="when-paused" aria-hidden="true"><use href="#i-play"/></svg>
+              <svg class="when-playing" aria-hidden="true"><use href="#i-pause"/></svg>
+              <span class="sr-only">Play a clip of Swing Hard</span>
+            </button>
+            <audio preload="none" src="/media/audio/swing-hard.mp3"></audio>
+          </li>
+          <li class="track js-track">
+            <img class="track-cover" src="/media/covers/patchwork-peacocks.webp" width="256" height="256" loading="lazy" decoding="async" alt="Patchwork Peacocks album cover: a fierce peacock crest.">
+            <div class="track-info">
+              <p class="track-title">Let's Play Ball</p>
+              <p class="track-album">Patchwork Peacocks</p>
+              <div class="track-bar" aria-hidden="true"><span class="js-track-progress"></span></div>
+            </div>
+            <button type="button" class="track-play js-track-play" aria-pressed="false">
+              <svg class="when-paused" aria-hidden="true"><use href="#i-play"/></svg>
+              <svg class="when-playing" aria-hidden="true"><use href="#i-pause"/></svg>
+              <span class="sr-only">Play a clip of Let's Play Ball</span>
+            </button>
+            <audio preload="none" src="/media/audio/lets-play-ball.mp3"></audio>
+          </li>
+          <li class="track js-track">
+            <img class="track-cover" src="/media/covers/duck-boys-anthems.webp" width="256" height="256" loading="lazy" decoding="async" alt="Duck Boys Anthems album cover: a scowling green duck under the words Duck Boys.">
+            <div class="track-info">
+              <p class="track-title">Rise Under Neon Skies</p>
+              <p class="track-album">Duck Boys Anthems</p>
+              <div class="track-bar" aria-hidden="true"><span class="js-track-progress"></span></div>
+            </div>
+            <button type="button" class="track-play js-track-play" aria-pressed="false">
+              <svg class="when-paused" aria-hidden="true"><use href="#i-play"/></svg>
+              <svg class="when-playing" aria-hidden="true"><use href="#i-pause"/></svg>
+              <span class="sr-only">Play a clip of Rise Under Neon Skies</span>
+            </button>
+            <audio preload="none" src="/media/audio/rise-under-neon-skies.mp3"></audio>
+          </li>
+        </ul>
+        <p class="soundtrack-more"><a class="btn btn--ghost" href="https://open.spotify.com/artist/2rZdRJnKnmP3TbH1eiLZgk" target="_blank" rel="noopener">More from The Duck Boys on Spotify<span class="sr-only"> (opens in a new tab)</span></a></p>
+      </div>
     </div>
   </section>
 

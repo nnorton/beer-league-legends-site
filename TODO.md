@@ -82,4 +82,4 @@ Good to know:
 - [ ] **Contact:** an email address for press/contact in the footer? (None shown now.)
 
 Resolved: the official crest logo and game look (taken from the game's own branding),
-the soundtrack (three clips plus a link to The Duck Boys on Spotify).
+the soundtrack (the game's own album first, six clips, links to the album and The Duck Boys on Spotify).

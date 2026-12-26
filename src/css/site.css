@@ -114,6 +114,18 @@ button { cursor: pointer; }
 @media (max-width: 879px) { .header-cta { display: none; } }
 @media (min-width: 880px) { .site-nav { display: flex; } }
 
+/* ---------- news line above the hero (green, never gold fill: that's the signup's) ---------- */
+.news {
+  display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 8px 20px;
+  background: linear-gradient(90deg, rgba(47, 179, 74, .1), rgba(47, 179, 74, .26), rgba(47, 179, 74, .1)), var(--bg-2);
+  border-bottom: 1px solid rgba(47, 179, 74, .4); color: var(--white); text-decoration: none;
+  font: 700 1.05rem/1.15 var(--f-cond); letter-spacing: .04em;
+}
+.news:hover { color: var(--gold); }
+.news:focus-visible { outline-offset: -3px; }
+.news-tag { flex: none; padding: 3px 8px; border-radius: 4px; background: var(--green); color: var(--ink); font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; }
+.news svg { flex: none; width: 16px; height: 16px; }
+
 /* ---------- hero: the title screen ---------- */
 .hero { position: relative; isolation: isolate; overflow: hidden; padding: 14px 0 40px; text-align: center; }
 .hero-bg { position: absolute; inset: 0; }
@@ -313,7 +325,7 @@ button { cursor: pointer; }
 .section-lede { margin-top: 16px; font-size: 1.1rem; color: var(--muted); max-width: 42em; }
 
 /* panels share the game's menu look */
-.game, .play-card, .park, .track, .career-notes li, .post-card a, .boxscore {
+.game, .play-card, .park, .track, .album, .career-notes li, .post-card a, .boxscore {
   background: linear-gradient(180deg, rgba(23, 32, 48, .92), rgba(17, 24, 35, .92)); border: 1px solid var(--line);
 }
 
@@ -539,6 +551,30 @@ button { cursor: pointer; }
 @media (min-width: 960px) { .band-inner { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 52px; } }
 
 /* ---------- soundtrack ---------- */
+.album {
+  display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-areas: "cover head" "cta cta" "clips clips"; gap: 18px 16px; align-items: center;
+  padding: 16px; border-radius: 12px; border-top: 4px solid var(--green);
+}
+.album-cover { grid-area: cover; width: 100%; border-radius: 8px; }
+.album-head { grid-area: head; }
+.album-title { font: 700 clamp(1.5rem, 5vw, 2.3rem)/1.02 var(--f-cond); text-transform: uppercase; color: var(--white); }
+.album-title span { display: block; margin-top: 4px; font-size: .62em; font-weight: 600; letter-spacing: .03em; color: var(--muted); }
+.album-meta { margin-top: 8px; color: var(--muted); }
+.album-cta { grid-area: cta; }
+.album-cta .btn { width: 100%; }
+.album-clips { grid-area: clips; display: grid; gap: 10px; }
+.album-clips .track { background: rgba(5, 8, 13, .45); }
+.more-music { margin-top: clamp(38px, 6vw, 56px); }
+.more-music-title { font: 700 clamp(1.5rem, 5vw, 2.1rem)/1.02 var(--f-cond); text-transform: uppercase; color: var(--white); }
+.more-music-copy { margin: 10px 0 22px; max-width: 42em; color: var(--muted); }
+@media (min-width: 900px) {
+  .album {
+    grid-template-columns: minmax(0, 440px) minmax(0, 1fr); grid-template-areas: "cover head" "cover cta" "cover clips"; grid-template-rows: auto auto 1fr; gap: 16px 32px;
+    padding: 24px;
+  }
+  .album-cta .btn { width: auto; }
+  .album-clips { align-self: end; }
+}
 .tracks { display: grid; gap: 12px; }
 .track { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 12px; }
 .track.is-playing { border-color: rgba(255, 209, 51, .6); border-left: 4px solid var(--gold); }

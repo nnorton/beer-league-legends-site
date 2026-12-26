@@ -150,12 +150,20 @@ owner's notes disagree, **ask the owner**.
   4 ft fence 301 ft all round, 2-HR limit). **Fenced: Clarendon, Melas, McCaslin**; every
   other field has no outfield fence. "The Beloved Blue" (a much-loved real umpire, he/him)
   calls games at Lincoln Park and Stanton in his recorded voice. Never use his real name.
-- Original soundtrack: 37 songs by **The Duck Boys** on three albums (Homecomin9,
-  Patchwork Peacocks, Duck Boys Anthems; label Ducks Fly Together). Plays on menus and
-  between innings, and during at-bats from a Bluetooth speaker on the cooler. All songs
-  are on Spotify: https://open.spotify.com/artist/2rZdRJnKnmP3TbH1eiLZgk (the owner,
-  2026-12-21). The site plays three 30 s clips (Swing Hard, Let's Play Ball, Rise Under
-  Neon Skies; Claude's pick, the owner said "make best judgement") and links to Spotify.
+- Original soundtrack (game 0.52.44+): 64 songs by **The Duck Boys** on four albums, label
+  Ducks Fly Together. **The game's own album leads** (owner, 2026-12-26: "Highlight this
+  first and mention that there are additional original songs about softball / rec league
+  teams in the game"): *Beer League Legends (Original Game Soundtrack)*, 27 songs, out
+  2026-12-25, https://open.spotify.com/album/37nOKfUOxz0B71bGZEjRym (plain album link: no
+  `si=` or `utm_` from a personal share link). Then "37 more", from Homecomin9, Patchwork
+  Peacocks and Duck Boys Anthems, with the artist page:
+  https://open.spotify.com/artist/2rZdRJnKnmP3TbH1eiLZgk (the owner, 2026-12-21). Plays on
+  menus and between innings, and during at-bats from a Bluetooth speaker on the cooler. The
+  site plays six 30 s clips, Claude's picks: Beer League Legends, Sign Up at 1 A.M. and No
+  Gloves from the game's album; Swing Hard, Let's Play Ball and Rise Under Neon Skies.
+  **Some lyrics on the game's album name neighborhoods and real bars** (the title track's
+  first chorus and roll call, the lines before the Sign Up at 1 A.M. chorus): the clips'
+  start times avoid those lines, so check the words before moving one or adding a song.
 - Made by one dev who manages a rec slowpitch team in Chicago. Swings and fielding
   animated from real game video; bench shouts and umpire calls recorded at real games.
   Don't name the dev or connect the dev to a specific team unless the owner says so.
@@ -191,7 +199,7 @@ Plain static site, no framework. `npm run build` (`build.mjs`) renders `src/` â†
 ```
 site.config.json      siteUrl, buttondownUsername (the ONE place), launch text, analyticsToken, share text
 build.mjs             templating ({{var}}, <!-- include x.html a="b" -->), devlog, sitemap, RSS
-src/index.html        the single landing page (hero, review, games, career, parks, league/teams, gallery, band CTA, soundtrack, about, final CTA)
+src/index.html        the single landing page (news line, hero, review, games, career, parks, league/teams, gallery, band CTA, soundtrack, about, final CTA)
 src/_partials/        head (SEO/OG), header, footer (+ sticky phone CTA bar), sprite (SVG icons), signup (the form), feedback (optional survey), team (put your team in the game)
 src/_templates/       devlog index + post layouts
 src/thanks/           /thanks/ (noindex): the conversion page
@@ -362,7 +370,8 @@ their own words. Only verified facts.
     JS picks the size, starts it after `load`, pauses it offscreen or for reduced motion
     and Save-Data, and it has a pause button.
   - Trailer: click-to-play `trailer.mp4` (18 MB; the Workers static-asset per-file limit is 25 MiB).
-  - Gallery: 8 square stills, 1080 + 540 WebP. Audio: three 30 s MP3 clips + covers.
+  - Gallery: 8 square stills, 1080 + 540 WebP. Audio: six 30 s MP3 clips + covers.
+    In a cloud session: `GAME_REPO=/home/user/slowpitch-sim bash tools/make-media.sh audio`.
 - `node tools/make-images.mjs` makes the crest logo WebPs, `og.jpg` and the icons from the
   game's own branding (read-only from the game repo: `assets/branding/logo.png`,
   `assets/icon/icon.png`, `steam/store/main_capsule.jpg`), with ffmpeg and headless Edge/Chrome.
@@ -391,6 +400,9 @@ and three columns.
 - Solid gold fill is reserved for signup/share buttons; everything else is outline or ghost.
 - On a 390x844 phone the email field and button sit above the fold in the hero.
 - Signup forms ask for the email only. Optional questions come after, in the feedback survey.
+- The news line above the hero (`.news`, home page only) is one short link to a section, green,
+  never gold fill. One piece of news at a time; swap or remove it when it's old, and keep the
+  hero's email field and button above the phone fold with it there.
 - The CTA repeats: hero, a mid-page band, the final section, every devlog page, and a
   sticky bottom bar on phones that shows only while no signup form is on screen and never
   after signing up (`localStorage bll-signed-up`). Desktop has the header button instead.

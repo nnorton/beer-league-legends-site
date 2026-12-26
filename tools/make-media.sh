@@ -18,7 +18,7 @@ TRAILER="assets/Beer League Legends Trailer v3.mp4"
 GAME="${GAME_REPO:-$HOME/code/slowpitch-sim-readonly}"
 MUSIC="$GAME/assets/audio/music"
 OUT="src/media"
-FF="ffmpeg -hide_banner -loglevel error -y"
+FF="ffmpeg -nostdin -hide_banner -loglevel error -y"  # -nostdin: the clip lists below are read from stdin
 WHAT="${1:-all}"
 
 mkdir -p "$OUT/video" "$OUT/gallery" "$OUT/audio" "$OUT/covers"
@@ -84,6 +84,9 @@ fi
 
 if [[ $WHAT == all || $WHAT == audio ]]; then
   echo "== soundtrack teaser clips (30 s each, faded) and covers"
+  # The game album's lyrics name neighborhoods and real bars in places (the title track's first
+  # chorus and roll call, the lines before the "Sign Up at 1 A.M." chorus). The site never does,
+  # so these windows steer around them: check the words before moving a start time.
   while read -r start src name title album; do
     [[ -z $start ]] && continue
     $FF -ss "$start" -t 30 -i "$MUSIC/$src" -af "afade=t=in:st=0:d=1.5,afade=t=out:st=27:d=3" \
@@ -94,10 +97,15 @@ if [[ $WHAT == all || $WHAT == audio ]]; then
 95 homecomin9/02-swing-hard.ogg                 swing-hard            Swing_Hard             Homecomin9
 90 patchwork-peacocks/04-lets-play-ball.ogg     lets-play-ball        Let's_Play_Ball        Patchwork_Peacocks
 50 duck-boys-anthems/03-rise-under-neon-skies.ogg rise-under-neon-skies Rise_Under_Neon_Skies Duck_Boys_Anthems
+72.8 beer-league-legends/02-beer-league-legends.ogg beer-league-legends Beer_League_Legends Beer_League_Legends_(Original_Game_Soundtrack)
+65 beer-league-legends/03-sign-up-at-1-am.ogg   sign-up-at-1-am       Sign_Up_at_1_A.M.      Beer_League_Legends_(Original_Game_Soundtrack)
+75.5 beer-league-legends/20-no-gloves.ogg       no-gloves             No_Gloves              Beer_League_Legends_(Original_Game_Soundtrack)
 EOF
   for c in homecomin9 patchwork-peacocks duck-boys-anthems; do
     webp "$MUSIC/covers/$c.jpg" "$OUT/covers/$c.webp" "scale=256:256:flags=lanczos" 80
   done
+  # the game's own album leads the section, so its cover is the full 512
+  webp "$MUSIC/covers/beer-league-legends.jpg" "$OUT/covers/beer-league-legends.webp" "scale=512:512:flags=lanczos" 82
 fi
 
 echo "== sizes"
