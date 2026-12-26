@@ -26,6 +26,6 @@ Pick any of them from the map and it flies you across town to get there. Three f
 - **Home field.** Every team has one, and at home they know every hop.
 - **Where you're from matters.** In Career mode you're from somewhere, you play a little better on your own part of town's fields, and teams from all over the city can call.
 - **Make your own.** Edit any player on any team, sign free agents and save the whole league as your own roster.
-- **Real chirps,** recorded at real games, swearing and all. Or keep it clean: it's one setting.
+- **Real chirps** from real games, swearing and all. Or keep it clean: it's one setting.
 
 More parks and more real teams are on the way. Sign up for updates and you'll hear about each one as it lands.

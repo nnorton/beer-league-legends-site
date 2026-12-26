@@ -57,6 +57,19 @@ In a Claude Code cloud session the game repo may be checked out at `/home/user/s
 instead (Linux, no Windows paths). Treat it exactly the same: read-only, no edits, no builds. If the code and the
 owner's notes disagree, **ask the owner**.
 
+## How the copy should read (owner, 2026-12-26: "more human-readable", "less like AI wrote it")
+
+- Write it the way a teammate would say it: whole sentences, plain words, one idea at a time.
+  Say what the thing is or does, then stop.
+- Leave out slogan habits: strings of fragments ("Real teams. Real uniforms. Room for yours."),
+  "X, not Y", "from X to Y" headlines, a colon before a big reveal, lists of three for rhythm,
+  a punchline on every line. Headings don't end in a period.
+- Keep the jokes that are in the game (Gary, the Stepdads, the dog in left field, My mom).
+  One in a section is plenty.
+- Anything set in the headline font is in capitals, the news line included (the owner noticed
+  when it wasn't). The page title is in Title Case.
+- Don't repeat a feature in two sections just to fill a slot.
+
 ## Game facts (verified; use only these, never invent features)
 
 - Fun, arcade-leaning sim of recreational slowpitch softball: the beer league, not the pros.
@@ -106,7 +119,7 @@ owner's notes disagree, **ask the owner**.
 - Three swings: baseball (uppercut, fly balls, home runs), cut (short and level, line
   drives that stay low), judy (inside-out push the other way).
 - Chirps between pitches (rattle or fire up; warnings → ejections → forfeit; benches
-  clear). Every chirp is a real one recorded at the team's games, swearing and all by
+  clear). Every chirp's words are real ones from the team's games, swearing and all by
   default (game 0.35.3+), or clean with one setting. Say "swearing and all"; don't quote any. Support your teammates. A 24-can cooler per bench (loose → buzzed → sloppy;
   the park district can confiscate it). Nobody is shown drinking on the field.
 - **Career mode** (rec-league scrub to legend): create a player → indy free agent
@@ -149,7 +162,8 @@ owner's notes disagree, **ask the owner**.
   McCaslin Park Field 1 (3 pm mid-June, one of four turf-infield diamonds in a pinwheel,
   4 ft fence 301 ft all round, 2-HR limit). **Fenced: Clarendon, Melas, McCaslin**; every
   other field has no outfield fence. "The Beloved Blue" (a much-loved real umpire, he/him)
-  calls games at Lincoln Park and Stanton in his recorded voice. Never use his real name.
+  calls games at Lincoln Park and Stanton in his own words, in an AI voice; he has since
+  retired (the game says both). Never use his real name.
 - Original soundtrack (game 0.52.44+): 64 songs by **The Duck Boys** on four albums, label
   Ducks Fly Together. **The game's own album leads** (owner, 2026-12-26: "Highlight this
   first and mention that there are additional original songs about softball / rec league
@@ -166,7 +180,9 @@ owner's notes disagree, **ask the owner**.
   start times avoid those lines, so check the words before moving one or adding a song.
   "Changing on the Train" is a joke: don't present it as part of the culture (owner, 2026-12-26).
 - Made by one dev who manages a rec slowpitch team in Chicago. Swings and fielding
-  animated from real game video; bench shouts and umpire calls recorded at real games.
+  animated from real game video. **Every voice is an AI voice** (game 0.52.14+, for
+  privacy): the words of the chirps and umpire calls come from real games, the recordings
+  don't. Never say or imply that a voice is recorded or is the real person's.
   Don't name the dev or connect the dev to a specific team unless the owner says so.
 - **Teams: never state how many** (the owner, 2026-12-22: "don't say the number of teams
   since this is in flight. Just mention real teams like before"). No team counts anywhere,

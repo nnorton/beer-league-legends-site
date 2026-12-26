@@ -69,7 +69,7 @@ function render(text, local, where, depth = 0) {
 // Page defaults used by the head partial; pages override via include attributes.
 const pageDefaults = {
   ...vars,
-  title: `${config.siteName}: the slowpitch softball game for the beer league`,
+  title: `${config.siteName}: The Slowpitch Softball Game for the Beer League`,
   description: config.description,
   path: "/",
   robots: "index,follow",
@@ -168,7 +168,7 @@ await writeFile(
   render(indexTpl, {
     ...pageDefaults,
     title: esc(`Devlog · ${config.siteName}`),
-    description: esc(`Notes from the dugout: development updates on ${config.siteName}, the slowpitch softball game coming ${config.launchMonth}.`),
+    description: esc(`News about ${config.siteName}, a slowpitch softball video game coming out in ${config.launchMonth}.`),
     path: "/devlog/",
     postList: list,
   }, "devlog/index"),

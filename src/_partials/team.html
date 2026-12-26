@@ -2,7 +2,7 @@
   <form class="team-form js-team" action="/api/team" method="post" novalidate aria-labelledby="team-form-title">
     <p class="team-kicker">Put your team in the game</p>
     <h3 class="team-title" id="team-form-title">Sign up your team</h3>
-    <p class="team-copy">The dev is adding more real teams. Tell us who you are and where you play, and the dev will reach out to talk uniforms and logos.</p>
+    <p class="team-copy">The dev is adding more real teams. Tell us who you are and where you play, and you'll get an email about uniforms and logos.</p>
     <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
     <div class="field">
       <label class="field-label" for="team-name">Team name</label>
@@ -41,16 +41,16 @@
     <label class="check"><input type="checkbox" name="updates" value="1"><span>Also sign me up for updates on the game</span></label>
     <button type="submit" class="btn btn--secondary btn--big">Sign up my team</button>
     <p class="team-msg" role="status"></p>
-    <p class="fine">Goes to the developer only and is never shared.</p>
+    <p class="fine">Only the developer sees this. It's never shared.</p>
   </form>
 
   <div class="team-done" id="team-sent" tabindex="-1">
     <p class="done-kicker">Got it</p>
-    <p class="done-title js-team-done-title">Your team is on the sign-up sheet.</p>
-    <p class="done-copy js-team-done-copy">Thanks. The dev will reach out by email.</p>
+    <p class="done-title js-team-done-title">Your team is on the sign-up sheet</p>
+    <p class="done-copy js-team-done-copy">Thanks. The dev will email you.</p>
     <div class="share">
       <p class="share-title">Tell your team chat</p>
-      <p class="share-copy">Somebody should know you might end up in a video game.</p>
+      <p class="share-copy">Let them know they might end up in a video game.</p>
       <div class="share-actions">
         <button type="button" class="btn btn--primary js-share" data-share-url="{{siteUrl}}/" hidden><svg aria-hidden="true"><use href="#i-share"/></svg>Share with your team</button>
         <button type="button" class="btn btn--ghost js-copy" data-share-url="{{siteUrl}}/"><svg aria-hidden="true"><use href="#i-link"/></svg>Copy link</button>

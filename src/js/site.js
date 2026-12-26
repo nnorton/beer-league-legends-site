@@ -118,8 +118,8 @@
 
   const LAUNCH = document.documentElement.dataset.launch || "February 2027";
   const DONE_COPY = {
-    subscribed: ["You're subscribed", "Updates will go to ", ", including launch day, " + LAUNCH + ". Nothing to confirm."],
-    already: ["Already on the list", "", " is already signed up for updates. More are on the way."],
+    subscribed: ["You're subscribed", "Updates will go to ", ", including one on launch day in " + LAUNCH + ". Nothing to confirm."],
+    already: ["Already on the list", "", " is already signed up for updates."],
     pending: ["One more step", "Buttondown sent a confirmation link to ", ". Tap it to start getting updates."],
   };
 
@@ -207,7 +207,7 @@
 
   /* ---------------- share ---------------- */
   const SHARE_TEXT = document.documentElement.dataset.shareText ||
-    "Beer League Legends: a slowpitch softball video game for the beer league. Out February 2027. Get on the list:";
+    "Beer League Legends is a slowpitch softball video game set at real Chicago parks. It comes out in February 2027. Sign up for updates:";
   const canShare = typeof navigator.share === "function";
 
   function setStatus(btn, text) {
@@ -235,7 +235,7 @@
     btn.addEventListener("click", async () => {
       try {
         await navigator.share({ title: "Beer League Legends", text: SHARE_TEXT, url: btn.dataset.shareUrl });
-        setStatus(btn, "Sent. Your team thanks you.");
+        setStatus(btn, "Sent.");
       } catch (err) {
         if (err && err.name === "AbortError") return;
         const ok = await copyText(btn.dataset.shareUrl);
@@ -366,7 +366,7 @@
         nameInput.focus();
         return;
       }
-      const r = emailInput.value.trim() ? validate(emailInput) : { ok: false, msg: "Add an email so the dev can reach you." };
+      const r = emailInput.value.trim() ? validate(emailInput) : { ok: false, msg: "Add an email so the dev can write back." };
       if (!r.ok && !(r.fix && warnedFix === emailInput.value.trim())) {
         if (r.fix) warnedFix = emailInput.value.trim();
         showFieldError(form, emailInput, r);
@@ -398,7 +398,7 @@
         return;
       }
 
-      $(".js-team-done-title", done).textContent = `${data.team} is on the sign-up sheet.`;
+      $(".js-team-done-title", done).textContent = `${data.team} is on the sign-up sheet`;
       const strong = document.createElement("strong");
       strong.textContent = data.email;
       const extra = {
@@ -407,7 +407,7 @@
         pending: " Check your inbox to confirm the updates.",
         failed: " The updates signup didn't go through, so use the signup form at the bottom of the page.",
       }[res.updates] || "";
-      $(".js-team-done-copy", done).replaceChildren("Thanks. The dev will reach out at ", strong, "." + extra);
+      $(".js-team-done-copy", done).replaceChildren("Thanks. The dev will email you at ", strong, "." + extra);
       card.classList.add("is-done");
       done.focus({ preventScroll: true });
       done.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });

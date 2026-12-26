@@ -1,7 +1,7 @@
 {
   "name": "{{siteName}}",
   "short_name": "Beer League",
-  "description": "The slowpitch softball game for the beer league. Coming {{launchMonth}}.",
+  "description": "A slowpitch softball video game. Coming {{launchMonth}}.",
   "start_url": "/",
   "display": "browser",
   "background_color": "#080b11",

@@ -1,7 +1,7 @@
 <form class="feedback js-feedback" action="/api/feedback" method="post" id="feedback-{{id}}" aria-labelledby="feedback-{{id}}-title">
   <p class="feedback-kicker">Optional <span aria-hidden="true">&middot;</span> 30 seconds</p>
-  <p class="feedback-title" id="feedback-{{id}}-title">Help shape the game</p>
-  <p class="feedback-copy">Tell the dev where you play and what you want in it. Every answer gets read before launch.</p>
+  <p class="feedback-title" id="feedback-{{id}}-title">Tell the dev about your league</p>
+  <p class="feedback-copy">Where do you play, and what should be in the game? The dev reads every answer.</p>
   <input type="hidden" name="source" value="{{id}}">
   <input type="hidden" name="email" value="" class="js-feedback-email">
   <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -24,5 +24,5 @@
   </div>
   <button type="submit" class="btn btn--secondary">Send to the dev</button>
   <p class="feedback-msg" role="status"></p>
-  <p class="fine">Goes to the developer only, with the email you signed up with. Never shared, never added to the list.</p>
+  <p class="fine">Only the developer sees this, along with the email you signed up with. It's never shared.</p>
 </form>
