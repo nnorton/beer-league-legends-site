@@ -488,6 +488,10 @@ button { cursor: pointer; }
   font: 600 1.08rem/1.2 var(--f-cond); letter-spacing: .04em; text-transform: uppercase; color: var(--text);
 }
 .league-col li:last-child { border-bottom: 0; }
+/* a real team's own social handle, next to its name (owner, 2026-12-27: the Duck Boys' Instagram) */
+.league-team { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; }
+.league-ig { font: 600 .95rem var(--f-body); letter-spacing: 0; text-transform: none; color: var(--muted); text-decoration: none; }
+.league-ig:hover { color: var(--gold); text-decoration: underline; }
 .league-open a { display: inline-flex; align-items: center; gap: 10px; color: var(--gold); text-decoration: none; }
 .league-open a::before {
   content: "+"; display: grid; place-items: center; width: 24px; height: 24px; flex: none;
@@ -526,6 +530,7 @@ button { cursor: pointer; }
 .shot { position: relative; display: block; overflow: hidden; border-radius: 10px; border: 1px solid var(--line); background: #000; }
 .shot img { width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform .35s ease, opacity .2s ease; }
 .gallery-item--trailer .shot img { aspect-ratio: 16 / 10; object-position: 50% 42%; }
+.gallery-item--tall .shot img { aspect-ratio: 4 / 5; object-position: 50% 34%; } /* trailer 2's 9:16 end card: crest, date and tagline above the button */
 .shot:hover img { transform: scale(1.04); }
 .shot-play {
   position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px;
@@ -639,7 +644,9 @@ button { cursor: pointer; }
 @media (min-width: 900px) { .footer-inner { grid-template-columns: auto 1fr; align-items: center; } .footer-nav { justify-content: flex-end; } .footer-fine { grid-column: 1 / -1; } }
 
 /* ---------- dialogs ---------- */
-dialog { padding: 0; border: 0; background: transparent; color: var(--text); max-width: 100vw; max-height: 100vh; }
+/* overflow: visible so the close and arrow buttons placed outside the image/video on wide screens
+   aren't clipped by the browser's default dialog overflow (auto) */
+dialog { padding: 0; border: 0; background: transparent; color: var(--text); max-width: 100vw; max-height: 100vh; overflow: visible; }
 dialog::backdrop { background: rgba(4, 6, 10, .92); }
 .lightbox-inner, .trailer-inner { position: relative; }
 .lightbox-inner { width: min(92vw, 78vh, 1000px); }
@@ -658,6 +665,8 @@ dialog::backdrop { background: rgba(4, 6, 10, .92); }
 .lightbox-close { top: 8px; right: 8px; }
 .trailer-inner { width: min(92vw, calc(88vh * .8), 640px); }
 .trailer-video { width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 10px; background: #000; }
+.trailer--tall .trailer-inner { width: min(92vw, calc(88vh * .5625), 480px); }
+.trailer--tall .trailer-video { aspect-ratio: 9 / 16; }
 @media (min-width: 1100px) {
   .lightbox-prev { left: -68px; }
   .lightbox-next { right: -68px; }

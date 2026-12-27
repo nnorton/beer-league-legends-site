@@ -2,11 +2,13 @@
 # Builds every optimized media file the site serves from the large originals.
 #
 #   bash tools/make-media.sh            # everything
-#   bash tools/make-media.sh hero       # one group: hero | trailer | stills | audio
+#   bash tools/make-media.sh hero       # one group: hero | trailer | trailer2 | stills | audio
 #
 # Inputs (never committed; see .gitignore):
 #   assets/Beer League Legends Trailer v3.mp4   1080x1350 (4:5), 72 s, gameplay in the
 #                                                top 1080x1080, caption band below
+#   assets/Beer League Legends Trailer 2.mp4    1080x1920 (9:16), 2:08 (trailer 2, Dec 27 2026;
+#                                                the owner's file was "Keep the Majors - Chicago Cut")
 # Soundtrack clips and album covers are read (read-only!) from the game repo, as the
 # owner directed for the soundtrack teaser. Nothing is ever written there.
 #
@@ -15,6 +17,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 TRAILER="assets/Beer League Legends Trailer v3.mp4"
+TRAILER2="assets/Beer League Legends Trailer 2.mp4"
 GAME="${GAME_REPO:-$HOME/code/slowpitch-sim-readonly}"
 MUSIC="$GAME/assets/audio/music"
 OUT="src/media"
@@ -58,6 +61,22 @@ if [[ $WHAT == all || $WHAT == trailer ]]; then
   # Poster: the logo crest over the field at 12.5 s, full 4:5 frame.
   $FF -ss 12.5 -i "$TRAILER" -vf "scale=720:900:flags=lanczos" -frames:v 1 -c:v libwebp -quality 78 "$OUT/video/trailer-poster.webp"
   $FF -ss 12.5 -i "$TRAILER" -vf "scale=720:900:flags=lanczos" -frames:v 1 -q:v 4 "$OUT/video/trailer-poster.jpg"
+fi
+
+if [[ $WHAT == all || $WHAT == trailer2 ]]; then
+  echo "== trailer 2 (vertical 9:16, click to play, with sound; two-pass to ~22 MB, under the 25 MiB limit)"
+  # Lots of motion and film grain: a CRF encode lands near 40 MB, so aim for a size instead.
+  # 1250k video + 128k audio over 2:08 = about 22 MB.
+  PASSDIR="$(mktemp -d)"
+  PASSLOG="$PASSDIR/trailer2"
+  $FF -i "$TRAILER2" -vf "scale=720:1280:flags=lanczos" -c:v libx264 -preset slow -b:v 1250k -maxrate 2500k -bufsize 5000k \
+    -profile:v high -pix_fmt yuv420p -pass 1 -passlogfile "$PASSLOG" -an -f mp4 /dev/null
+  $FF -i "$TRAILER2" -vf "scale=720:1280:flags=lanczos" -c:v libx264 -preset slow -b:v 1250k -maxrate 2500k -bufsize 5000k \
+    -profile:v high -pix_fmt yuv420p -pass 2 -passlogfile "$PASSLOG" -movflags +faststart -c:a aac -b:a 128k "$OUT/video/trailer-2.mp4"
+  rm -rf -- "$PASSDIR"
+  # Poster: the end card at 2:05.5 (the crest, FEBRUARY 2027 and the tagline).
+  $FF -ss 125.5 -i "$TRAILER2" -vf "scale=720:1280:flags=lanczos" -frames:v 1 -c:v libwebp -quality 78 "$OUT/video/trailer-2-poster.webp"
+  $FF -ss 125.5 -i "$TRAILER2" -vf "scale=720:1280:flags=lanczos" -frames:v 1 -q:v 4 "$OUT/video/trailer-2-poster.jpg"
 fi
 
 if [[ $WHAT == all || $WHAT == stills ]]; then

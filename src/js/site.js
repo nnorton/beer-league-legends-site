@@ -519,13 +519,19 @@
     });
   }
 
-  /* trailer */
+  /* trailers: one player for both; each link carries its video, poster and shape
+     (trailer 2 is vertical 9:16, data-shape="tall"; trailer 1 is 4:5) */
   const td = $(".js-trailer-dialog");
   if (supportsDialog && td) {
     const tv = $(".js-trailer-video", td);
     $$(".js-trailer").forEach((a) => a.addEventListener("click", (e) => {
       e.preventDefault();
-      if (!tv.getAttribute("src")) tv.src = tv.dataset.src;
+      const src = a.getAttribute("href") || tv.dataset.src;
+      if (tv.getAttribute("src") !== src) {
+        if (a.dataset.poster) tv.poster = a.dataset.poster;
+        tv.src = src;
+      }
+      td.classList.toggle("trailer--tall", a.dataset.shape === "tall");
       if (video && !video.paused) video.pause();
       openDialog(td);
       tv.play().catch(() => {});

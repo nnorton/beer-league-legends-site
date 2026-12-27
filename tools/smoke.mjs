@@ -51,7 +51,12 @@ async function newPage(path = "/", { person = false } = {}) {
   page.errors = [];
   page.on("pageerror", (e) => page.errors.push(`pageerror: ${e.message}`));
   page.on("console", (m) => { if (m.type() === "error" && !/buttondown|ERR_CONNECTION_REFUSED/i.test(m.text())) page.errors.push(`console: ${m.text()}`); });
-  page.on("requestfailed", (r) => { if (!/buttondown/.test(r.url())) page.errors.push(`requestfailed: ${r.url()}`); });
+  page.on("requestfailed", (r) => {
+    if (/buttondown/.test(r.url())) return;
+    // switching trailers (or closing one) mid-download cancels that video's request: expected
+    if (/\/media\/video\//.test(r.url()) && /ERR_ABORTED/.test(r.failure()?.errorText || "")) return;
+    page.errors.push(`requestfailed: ${r.url()} ${r.failure()?.errorText || ""}`);
+  });
   page.on("response", (r) => { if (r.status() >= 400 && r.url().startsWith(BASE)) page.errors.push(`HTTP ${r.status()}: ${r.url()}`); });
   page.subscribeCalls = [];
   page.teamCalls = [];
@@ -214,15 +219,29 @@ try {
   st = await page.$eval(".js-lightbox", (d) => d.open);
   check("Escape closes the lightbox", st === false);
 
-  // trailer
+  // trailers: the hero link plays trailer 2 (vertical); the gallery has both
+  const trailerState = () => page.evaluate(() => {
+    const d = document.querySelector(".js-trailer-dialog"), v = d.querySelector(".js-trailer-video");
+    return { open: d.open, tall: d.classList.contains("trailer--tall"), src: v.currentSrc || v.getAttribute("src"), poster: v.getAttribute("poster"), paused: v.paused, ratio: +(v.clientWidth / v.clientHeight).toFixed(3) };
+  });
   await page.click(".trailer-link.js-trailer");
   await sleep(800);
-  st = await page.evaluate(() => { const v = document.querySelector(".js-trailer-video"); return { open: document.querySelector(".js-trailer-dialog").open, src: v.currentSrc || v.getAttribute("src"), paused: v.paused }; });
-  check("trailer opens in a dialog and plays with sound on click", st.open && /trailer\.mp4$/.test(st.src) && !st.paused, JSON.stringify(st));
+  st = await trailerState();
+  check("trailer 2 opens from the hero in a tall (9:16) player and plays with sound", st.open && st.tall && /trailer-2\.mp4$/.test(st.src) && /trailer-2-poster/.test(st.poster) && !st.paused && Math.abs(st.ratio - 0.5625) < 0.01, JSON.stringify(st));
   await page.keyboard.press("Escape");
   await sleep(200);
   st = await page.$eval(".js-trailer-video", (v) => v.paused);
   check("closing the trailer pauses it", st === true);
+  await page.click('.gallery a.js-trailer[href$="/trailer.mp4"]');
+  await sleep(800);
+  st = await trailerState();
+  check("trailer 1 still plays from the gallery, in its 4:5 player", st.open && !st.tall && /\/trailer\.mp4$/.test(st.src) && /\/trailer-poster\.webp$/.test(st.poster) && !st.paused && Math.abs(st.ratio - 0.8) < 0.01, JSON.stringify(st));
+  await page.keyboard.press("Escape");
+  await sleep(200);
+  const sizes = await page.evaluate(() => Promise.all(["/media/video/trailer-2.mp4", "/media/video/trailer.mp4"].map((u) => fetch(u, { method: "HEAD" }).then((r) => `${r.status} ${r.headers.get("content-type")}`))));
+  check("both trailer files are served as video", sizes.every((s) => /^200 video\/mp4/.test(s)), sizes.join(", "));
+  st = await page.evaluate(() => { const a = [...document.querySelectorAll("#teams .league-col li")].find((li) => /^Duck Boys/.test(li.textContent.trim()))?.querySelector("a"); return a && { href: a.getAttribute("href"), target: a.target, rel: a.rel, text: a.textContent }; });
+  check("the Duck Boys link to their Instagram from the league list (new tab)", st && st.href === "https://www.instagram.com/duckboyssoftball/" && st.target === "_blank" && /noopener/.test(st.rel) && /@duckboyssoftball/.test(st.text), JSON.stringify(st));
 
   // soundtrack: the game's own album leads, linked from the news line and out to Spotify
   st = await page.evaluate(() => ({

@@ -202,6 +202,9 @@ owner's notes disagree, **ask the owner**.
   uniform mockups; verified real: Duck Boys, Patchwork Peacocks, Ohio Elite, Rage Against
   the Pitching Machine. Don't label any other team as real. Don't name real bars or
   businesses (the postgame easter egg stays a surprise: "pizza and pitchers, win then hit the bar").
+  The Duck Boys' Instagram, @duckboyssoftball (https://www.instagram.com/duckboyssoftball/), is
+  linked next to their name in the league list (owner, 2026-12-27). A real team's own handle goes
+  there only when the owner gives it.
 - **It's still growing** (the owner, 2026-12-21: the site was "too matter of fact"). Present
   fields, teams and modes as what's in *so far* and say more is coming. The owner is
   building more fields around the city and wants more real teams in the game, so the site
@@ -382,7 +385,7 @@ their own words. Only verified facts.
 
 ### Media
 
-- `bash tools/make-media.sh [hero|trailer|stills|audio]` rebuilds everything from
+- `bash tools/make-media.sh [hero|trailer|trailer2|stills|audio]` rebuilds everything from
   `assets/Beer League Legends Trailer v3.mp4` (1080x1350, 72 s; gameplay in the top
   1080x1080, captions in the band below) and, for audio, reads the game repo's
   soundtrack (read-only).
@@ -390,6 +393,14 @@ their own words. Only verified facts.
     JS picks the size, starts it after `load`, pauses it offscreen or for reduced motion
     and Save-Data, and it has a pause button.
   - Trailer: click-to-play `trailer.mp4` (18 MB; the Workers static-asset per-file limit is 25 MiB).
+  - Trailer 2 (owner, 2026-12-27): `trailer-2.mp4` from `assets/Beer League Legends Trailer 2.mp4`
+    (1080x1920, 9:16, 2:07; the owner's file "Keep the Majors - Chicago Cut"), 720x1280 two-pass
+    to ~21 MiB (a CRF encode is ~40 MB: lots of motion and grain). Poster: its end card at 2:05.5.
+    The hero link and the poster page play trailer 2; the gallery has both (2 first). One
+    `<dialog>` plays either: each `.js-trailer` link carries its `href`, `data-poster`, and
+    `data-shape="tall"` for 9:16 (the dialog gets `.trailer--tall`); trailer 1 is 4:5. The
+    owner's trailer names neighborhoods and shows the tournament's team count on screen; that's
+    the owner's own video. Our copy around it still follows the rules here.
   - Gallery: 8 square stills, 1080 + 540 WebP. Audio: six 30 s MP3 clips + covers.
     In a cloud session: `GAME_REPO=/home/user/slowpitch-sim bash tools/make-media.sh audio`.
 - `node tools/make-images.mjs` makes the crest logo WebPs, `og.jpg` and the icons from the

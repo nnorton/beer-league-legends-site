@@ -16,7 +16,15 @@
   "playMode": ["SinglePlayer", "MultiPlayer"],
   "numberOfPlayers": {"@type": "QuantitativeValue", "minValue": 1, "maxValue": 2},
   "image": "{{siteUrl}}/img/og.jpg",
-  "trailer": {
+  "trailer": [{
+    "@type": "VideoObject",
+    "name": "Beer League Legends trailer 2",
+    "description": "Two minutes of rec league softball: how the game started in Chicago in 1887, career mode, the bars, 12-inch and 16-inch, and the Shirt Game.",
+    "thumbnailUrl": "{{siteUrl}}/media/video/trailer-2-poster.jpg",
+    "contentUrl": "{{siteUrl}}/media/video/trailer-2.mp4",
+    "uploadDate": "2026-12-27",
+    "duration": "PT2M8S"
+  }, {
     "@type": "VideoObject",
     "name": "Beer League Legends trailer",
     "description": "72 seconds of slowpitch softball: real Chicago park fields, three swings, chirps, bench-clearing brawls, career mode and the Shirt Game.",
@@ -24,7 +32,7 @@
     "contentUrl": "{{siteUrl}}/media/video/trailer.mp4",
     "uploadDate": "2026-12-21",
     "duration": "PT1M12S"
-  }
+  }]
 }
 </script>
 </head>
@@ -60,9 +68,9 @@
         <p class="cta-when"><span class="cta-when-label">Opening day</span> <span class="cta-when-date">{{launchMonth}}</span></p>
         <!-- include signup.html id="hero" variant="hero" -->
       </div>
-      <a class="trailer-link js-trailer" href="/media/video/trailer.mp4">
+      <a class="trailer-link js-trailer" href="/media/video/trailer-2.mp4" data-poster="/media/video/trailer-2-poster.webp" data-shape="tall">
         <span class="trailer-link-icon" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
-        <span>Watch the trailer <span class="trailer-link-time">1:12</span></span>
+        <span>Watch trailer 2 <span class="trailer-link-time">2:07</span></span>
       </a>
     </div>
   </section>
@@ -368,7 +376,7 @@
           <div class="league-col">
             <h3 class="league-title">Men's league</h3>
             <ul>
-              <li>Duck Boys</li>
+              <li class="league-team">Duck Boys <a class="league-ig" href="https://www.instagram.com/duckboyssoftball/" target="_blank" rel="noopener">@duckboyssoftball<span class="sr-only"> on Instagram (opens in a new tab)</span></a></li>
               <li>Patchwork Peacocks</li>
               <li>The Incredibles</li>
               <li>The Stepdads</li>
@@ -407,10 +415,16 @@
       </header>
 
       <ul class="gallery js-gallery">
+        <li class="gallery-item gallery-item--trailer gallery-item--tall">
+          <a class="shot js-trailer" href="/media/video/trailer-2.mp4" data-poster="/media/video/trailer-2-poster.webp" data-shape="tall">
+            <img src="/media/video/trailer-2-poster.webp" width="720" height="1280" loading="lazy" decoding="async" alt="The Beer League Legends crest over a ballfield at dusk, with February 2027 under it.">
+            <span class="shot-play"><svg aria-hidden="true"><use href="#i-play"/></svg>Watch trailer 2</span>
+          </a>
+        </li>
         <li class="gallery-item gallery-item--trailer">
-          <a class="shot js-trailer" href="/media/video/trailer.mp4">
+          <a class="shot js-trailer" href="/media/video/trailer.mp4" data-poster="/media/video/trailer-poster.webp">
             <img src="/media/video/trailer-poster.webp" width="720" height="900" loading="lazy" decoding="async" alt="The Beer League Legends crest over a ballfield at night.">
-            <span class="shot-play"><svg aria-hidden="true"><use href="#i-play"/></svg>Watch the trailer</span>
+            <span class="shot-play"><svg aria-hidden="true"><use href="#i-play"/></svg>Watch trailer 1</span>
           </a>
         </li>
         <li class="gallery-item"><a class="shot js-shot" href="/media/gallery/under-the-lights-1080.webp" data-caption="A weeknight game under the lights, from above."><img src="/media/gallery/under-the-lights-540.webp" width="540" height="540" loading="lazy" decoding="async" alt="A dirt infield glows under light towers at night, seen from high above the backstop."></a></li>
@@ -600,9 +614,9 @@
   </div>
 </dialog>
 
-<dialog class="trailer js-trailer-dialog" aria-label="Beer League Legends trailer">
+<dialog class="trailer trailer--tall js-trailer-dialog" aria-label="Beer League Legends trailer">
   <div class="trailer-inner">
-    <video class="trailer-video js-trailer-video" controls playsinline preload="none" width="1080" height="1350" poster="/media/video/trailer-poster.webp" data-src="/media/video/trailer.mp4"></video>
+    <video class="trailer-video js-trailer-video" controls playsinline preload="none" width="720" height="1280" poster="/media/video/trailer-2-poster.webp" data-src="/media/video/trailer-2.mp4"></video>
     <button type="button" class="lightbox-btn lightbox-close js-dialog-close"><svg aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Close trailer</span></button>
   </div>
 </dialog>
