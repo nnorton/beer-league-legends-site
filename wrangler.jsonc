@@ -28,7 +28,8 @@
   ],
   // Email alerts to the owner (worker/notify.js). Unrestricted here so no address lands in
   // this public repo: the recipient is the NOTIFY_TO secret, which must be a verified
-  // destination address in Cloudflare Email Routing. Without Email Routing, alerts are off.
+  // destination address in Cloudflare. Sent through Email Sending (not Email Routing: the
+  // domain's incoming mail is at Proton).
   "send_email": [{ "name": "NOTIFY" }],
   // The apex is the canonical site. www is handled by workers/www-redirect.
   "routes": [{ "pattern": "playbeerleaguelegends.com", "custom_domain": true }],

@@ -234,7 +234,7 @@ src/media/            optimized video, gallery stills, audio clips, covers (comm
 src/img/              the game's crest logo (logo-*.webp), og.jpg (1200x630), favicons, PWA icons (tools/make-images.mjs)
 worker/index.js       the Worker: POST /api/subscribe (Buttondown API), /api/feedback and /api/team (D1); everything else = static assets
 worker/admin.js       the owner's dashboard: /admin/ (+ teams.csv, feedback.csv), password-protected
-worker/notify.js      email alerts to the owner for each suggestion / team signup (Email Routing send_email)
+worker/notify.js      email alerts to the owner for each suggestion / team signup (Email Sending, send_email binding)
 migrations/           D1 schema for database bll-feedback (feedback answers, signup rate-limit log, team signups)
 devlog/*.md           devlog posts
 tools/                check.mjs, smoke.mjs, make-media.sh, make-images.mjs, porkbun.mjs, feedback.mjs
@@ -356,9 +356,15 @@ rename it (or accept a week of stale caches).
   (Reply-To = the submitter when known) through the `send_email` binding `NOTIFY`, from
   `notify@playbeerleaguelegends.com` to the `NOTIFY_TO` secret, after the response
   (`ctx.waitUntil`; a mail failure never fails a form). Max 30 alerts per hour (bot floods
-  only fill the dashboard). Needs Cloudflare Email Routing on the zone and `NOTIFY_TO` as a
-  verified destination address; until then it's a no-op. The binding is unrestricted on
+  only fill the dashboard). Needs Cloudflare **Email Sending** on for the domain
+  (`npx wrangler email sending settings playbeerleaguelegends.com`) and `NOTIFY_TO` as a
+  verified destination address (`npx wrangler email routing addresses list`; the free plan
+  sends only to those). If either is missing, sends fail quietly (logged as "notify failed")
+  and the dashboard still says alerts are on. The binding is unrestricted on
   purpose so no address appears in `wrangler.jsonc` (public).
+  To change the address: `addresses create <email>`, the owner clicks the link Cloudflare
+  emails them, then `npx wrangler secret put NOTIFY_TO` and send a test. Switch the secret only
+  after it's verified, or alerts are lost meanwhile.
 - Local dev (`npm run dev`) sets `ADMIN_PASSWORD=dev-admin`, `NOTIFY_TO=owner@example.com` and
   `DEV=1` (wrangler dev hands the Worker the production hostname over http, so the https
   redirect checks `DEV`). Simulated alert emails land in `.wrangler/tmp/email/`.
@@ -464,10 +470,14 @@ and three columns.
   `wrangler.jsonc` `routes` (`wrangler deploy` creates its DNS record and certificate).
   `www` is a custom domain on `workers/www-redirect`, a 5-line Worker that 301s to the apex;
   it is not on Workers Builds: deploy it with `npx wrangler deploy -c workers/www-redirect/wrangler.jsonc`.
-  The zone is on Cloudflare (nameservers set at Porkbun). Its mail goes through Cloudflare
-  **Email Routing** (enabled 2026-12-21; MX route1-3.mx.cloudflare.net) so the Worker can email
-  the owner; the owner's alert address is a verified destination and the NOTIFY_TO secret.
-  SPF should be `v=spf1 include:_spf.mx.cloudflare.net ~all` (check with nslookup against
+  The zone is on Cloudflare (nameservers set at Porkbun). **The domain's own mailboxes are at
+  Proton Mail** (seen 2026-12-29): MX mail/mailsec.protonmail.ch, SPF
+  `v=spf1 include:_spf.protonmail.ch ~all`, three `protonmail*._domainkey` CNAMEs, DMARC
+  `p=none`. Leave those alone. **Never turn Cloudflare Email Routing back on**: it wants the
+  same MX records and would take the owner's incoming mail away from Proton. Moving the mail
+  turned Email Routing off, which is what alerts used to send through, so alerts now use Cloudflare **Email Sending**
+  (on since 2026-12-29), whose records live on `cf-bounce.playbeerleaguelegends.com` and
+  `cf-bounce._domainkey` and don't touch Proton's (check with nslookup against
   carla.ns.cloudflare.com). `beerleaguelegends.net` stays on **Porkbun**
   nameservers and URL-forwards (301, wildcard) to `https://playbeerleaguelegends.com` at Porkbun.
 - The wrangler OAuth token can deploy Workers and custom domains and read zones, but it

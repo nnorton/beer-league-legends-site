@@ -239,7 +239,7 @@ function page({ c, t, teams, fb, sources, campaigns, notifying, nonce }) {
   </div>
   <p class="note${notifying ? " on" : ""}">${notifying
     ? "Email alerts are on: each new team signup and suggestion is emailed to you."
-    : "Email alerts are off (Cloudflare Email Routing or the NOTIFY_TO secret is missing). Everything still lands here."}</p>
+    : "Email alerts are off (the NOTIFY binding or the NOTIFY_TO secret is missing). Everything still lands here."}</p>
   <section id="traffic">
     <div class="head"><h2>Poster vs everything else</h2><span class="dim">Chicago time.</span></div>
     <p class="dim"><span class="poster">Poster scans</span>: people opening the poster's QR code link. <strong>Other visits</strong>: people opening the home page or the devlog who didn't come by the poster in the last 30 days${t.since ? `, counted since ${esc(when(new Date(t.since).toISOString()))}` : " (counting starts with this update; none yet)"}. Each person counts once per half hour, and bots don't count. Signups go by where the person first came from, so a poster scan followed by a signup on the home page is the poster's.</p>

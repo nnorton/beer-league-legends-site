@@ -1,7 +1,7 @@
 // Email the owner about each new suggestion or team signup, through Cloudflare Email
-// Routing's send_email binding (NOTIFY in wrangler.jsonc). Quietly does nothing until
-// Email Routing is on for the zone and the NOTIFY_TO secret names a verified destination
-// address. The address lives only in that secret, never in this public repo.
+// Sending's send_email binding (NOTIFY in wrangler.jsonc). Needs Email Sending on for the
+// domain, and the NOTIFY_TO secret must name a verified destination address (the free plan
+// sends to those only). The address lives only in that secret, never in this public repo.
 
 const MAX_PER_HOUR = 30; // a bot flood fills the dashboard, not the owner's inbox
 const SITE = "https://playbeerleaguelegends.com";
