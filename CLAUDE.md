@@ -364,7 +364,8 @@ rename it (or accept a week of stale caches).
   purpose so no address appears in `wrangler.jsonc` (public).
   To change the address: `addresses create <email>`, the owner clicks the link Cloudflare
   emails them, then `npx wrangler secret put NOTIFY_TO` and send a test. Switch the secret only
-  after it's verified, or alerts are lost meanwhile.
+  after it's verified, or alerts are lost meanwhile. To see whether a send failed, run
+  `npx wrangler tail --format json` during a test and look for "notify failed".
 - Local dev (`npm run dev`) sets `ADMIN_PASSWORD=dev-admin`, `NOTIFY_TO=owner@example.com` and
   `DEV=1` (wrangler dev hands the Worker the production hostname over http, so the https
   redirect checks `DEV`). Simulated alert emails land in `.wrangler/tmp/email/`.
@@ -474,9 +475,9 @@ and three columns.
   Proton Mail** (seen 2026-12-29): MX mail/mailsec.protonmail.ch, SPF
   `v=spf1 include:_spf.protonmail.ch ~all`, three `protonmail*._domainkey` CNAMEs, DMARC
   `p=none`. Leave those alone. **Never turn Cloudflare Email Routing back on**: it wants the
-  same MX records and would take the owner's incoming mail away from Proton. Moving the mail
-  turned Email Routing off, which is what alerts used to send through, so alerts now use Cloudflare **Email Sending**
-  (on since 2026-12-29), whose records live on `cf-bounce.playbeerleaguelegends.com` and
+  same MX records and would take the owner's incoming mail away from Proton. Alerts go out through
+  Cloudflare **Email Sending** (on since 2026-12-29; before that, Email Routing's older sending
+  path, which was still delivering that morning), whose records live on `cf-bounce.playbeerleaguelegends.com` and
   `cf-bounce._domainkey` and don't touch Proton's (check with nslookup against
   carla.ns.cloudflare.com). `beerleaguelegends.net` stays on **Porkbun**
   nameservers and URL-forwards (301, wildcard) to `https://playbeerleaguelegends.com` at Porkbun.
