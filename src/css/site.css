@@ -436,7 +436,7 @@ button { cursor: pointer; }
          radial-gradient(circle at 78% 40%, #fff6d8 0 2px, rgba(255, 220, 140, .5) 3px, transparent 20px),
          linear-gradient(180deg, #232a5c, #6e4a7c 58%, #e39a5c 100%);
 }
-/* phones: 16 parks stacked would be ~5,000px, so they become a swipeable row
+/* phones: 18 parks stacked would be ~5,500px, so they become a swipeable row
    (the next card peeks in at the edge, and the hint under the lede says so) */
 .parks-hint { display: none; }
 @media (max-width: 599px) {
@@ -453,8 +453,10 @@ button { cursor: pointer; }
 @media (min-width: 600px) { .parks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 960px) { .parks { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 /* a field still being built: blueprint sky, chalk-outline diamond, dashed card edge */
-/* 16 parks fill the rows, so on wider screens this card gets a row of its own */
+/* 18 parks fill the rows at two columns, so there this card gets a row of its own; at four
+   they leave two gaps in the last row and it fills them (check this when a park is added) */
 @media (min-width: 600px) { .park--soon { grid-column: 1 / -1; } }
+@media (min-width: 960px) { .park--soon { grid-column: span 2; } }
 .park--soon { border: 1.5px dashed rgba(255, 209, 51, .5); background: var(--panel); }
 .park--soon .park-sky {
   background:
@@ -491,6 +493,8 @@ button { cursor: pointer; }
 /* a real team's own social handle, next to its name (owner, 2026-12-27: the Duck Boys' Instagram) */
 .league-team { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; }
 .league-ig { font: 600 .95rem var(--f-body); letter-spacing: 0; text-transform: none; color: var(--muted); text-decoration: none; }
+/* where a team from out of town is from */
+.league-from { font: 600 .95rem var(--f-body); letter-spacing: 0; text-transform: none; color: var(--muted); }
 .league-ig:hover { color: var(--gold); text-decoration: underline; }
 .league-open a { display: inline-flex; align-items: center; gap: 10px; color: var(--gold); text-decoration: none; }
 .league-open a::before {

@@ -15,13 +15,15 @@ const warnings = [];
 
 // Owner rules (see CLAUDE.md): no North Side, no neighborhoods, no rule-set
 // organizations, only two rule sets, no base distances, no real bars or businesses (the big-league
-// ballpark by Armour Square stays unnamed). Park names like "Lincoln Park" are allowed.
+// ballpark by Armour Square stays unnamed), no suburb's town. Park names like "Lincoln Park" are
+// allowed. The Beloved Blue has no name in the game any more (0.62.9).
 const BANNED = [
   /north\s*side/i, /south\s*side/i, /west\s*side/i, /\bUSSSA\b/i, /USA\s*Softball/i, /\bASA\b/, /\bNSA\b/, /\bISA\b/,
   /\bUptown\b/i, /Roscoe Village/i, /Old Town/i, /Lakeview/i, /Wrigleyville/i, /Hyde Park/i, /Andersonville/i,
   /Buena Park/i, /Logan Square/i, /Wicker Park/i, /Bucktown/i, /Edgewater/i, /Rogers Park/i, /\bthe Loop\b/i,
   /Pilsen/i, /Bridgeport/i, /Lincoln Square/i, /West Town/i, /West Loop/i, /Noble Square/i, /Canaryville/i, /Wrigley/i,
-  /Far North/i, /Near North/i, /Lower West/i,
+  /Far North/i, /Near North/i, /Lower West/i, /Archer Heights/i,
+  /Mount Prospect/i, /Carol Stream/i, /Warrenville/i, /Beloved Blue/i,
   /Michael's/i, /Shelli/i, /White Sox/i, /\bSox\b/i, /\bCubs\b/i, /Willis Tower/i, /Boniface/i, /Lorem ipsum/i, /TODO/,
   /\bGodot\b/i, /\bVulkan\b/i, /integrated graphics/i, /\b\d+\s*fps\b/i, /\b\d+\s*GB\b/, /dual-core/i, /Intel UHD/i, /minimum specs/i, /Windows 1[01]/i,
   // no team counts (owner, 2026-12-22: the number of teams is in flight)
@@ -147,6 +149,18 @@ for (const f of files.filter((f) => f.endsWith(".html"))) {
   for (const re of BANNED) {
     const hit = text.match(re);
     if (hit) errors.push(`${rel}: banned term "${hit[0]}"`);
+  }
+}
+
+// the park count is written in several places: each must match the number of park cards
+{
+  const home = await readFile(path.join(DIST, "index.html"), "utf8");
+  const cards = [...home.matchAll(/<li class="park (?!park--soon)/g)].length;
+  for (const rel of ["index.html", "poster.html"]) {
+    const html = await readFile(path.join(DIST, rel), "utf8").catch(() => "");
+    const said = [...html.matchAll(/\b(\d+) parks\b|Swipe for all (\d+)/g)].map((m) => Number(m[1] || m[2]));
+    if (!said.length) errors.push(`${rel}: no park count found (expected ${cards})`);
+    for (const n of said) if (n !== cards) errors.push(`${rel}: says ${n} parks, but there are ${cards} park cards`);
   }
 }
 

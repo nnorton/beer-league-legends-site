@@ -243,13 +243,16 @@ try {
   st = await page.evaluate(() => { const a = [...document.querySelectorAll("#teams .league-col li")].find((li) => /^Duck Boys/.test(li.textContent.trim()))?.querySelector("a"); return a && { href: a.getAttribute("href"), target: a.target, rel: a.rel, text: a.textContent }; });
   check("the Duck Boys link to their Instagram from the league list (new tab)", st && st.href === "https://www.instagram.com/duckboyssoftball/" && st.target === "_blank" && /noopener/.test(st.rel) && /@duckboyssoftball/.test(st.text), JSON.stringify(st));
 
-  // soundtrack: the game's own album leads, linked from the news line and out to Spotify
+  // news line (the news changes; the link has to land on a section of this page)
+  st = await page.evaluate(() => { const href = document.querySelector(".news")?.getAttribute("href") || ""; return { href, found: /^#[\w-]+$/.test(href) && !!document.querySelector(`main section${href}`) }; });
+  check("news line goes to a section of the page", st.found, JSON.stringify(st));
+
+  // soundtrack: the game's own album leads, linked out to Spotify
   st = await page.evaluate(() => ({
-    news: document.querySelector(".news")?.getAttribute("href"),
     first: document.querySelector("#soundtrack a[href*='spotify']")?.getAttribute("href"),
     clips: [...document.querySelectorAll(".js-track audio")].map((a) => a.getAttribute("src")),
   }));
-  check("news line goes to the soundtrack, and its first Spotify link is the game's album", st.news === "#soundtrack" && st.first === "https://open.spotify.com/album/37nOKfUOxz0B71bGZEjRym", JSON.stringify(st));
+  check("the soundtrack's first Spotify link is the game's album", st.first === "https://open.spotify.com/album/37nOKfUOxz0B71bGZEjRym", JSON.stringify(st));
   const clipStatus = await page.evaluate((srcs) => Promise.all(srcs.map((s) => fetch(s, { method: "HEAD" }).then((r) => `${r.status} ${r.headers.get("content-type")}`))), st.clips);
   check("every soundtrack clip is there", st.clips.length === 6 && clipStatus.every((s) => /^200 audio\//.test(s)), clipStatus.join(", "));
   const autoplaying = await page.$$eval(".js-track audio", (as) => as.some((a) => !a.paused));
