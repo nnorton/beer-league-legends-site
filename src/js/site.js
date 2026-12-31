@@ -310,7 +310,7 @@
     const sent = () => {
       fb.classList.add("is-sent");
       msg.classList.remove("is-error");
-      msg.textContent = "Got it. Thanks for helping build the game.";
+      msg.textContent = "Thanks, the dev has it.";
     };
     if (fb.id === "feedback-thanks" && /[?&]feedback=sent/.test(location.search)) sent();
     fb.addEventListener("submit", async (e) => {

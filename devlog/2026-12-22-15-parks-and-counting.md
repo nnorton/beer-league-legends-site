@@ -1,31 +1,36 @@
 ---
 title: 15 parks and counting
 date: 2026-12-22
-summary: Eight new parks, out past the city limits for the first time, plus home fields, grudges that turn into rivalries, and a team of your own.
+summary: Eight new parks are in, and three of them are out in the suburbs. Rivalries and home fields are in too, and you can make your own team.
 author: The League Office
 ---
 
-The league office has been busy. When the sign-up sheet opened, Beer League Legends had seven fields. Now it's 15 parks across Chicago and the suburbs, and counting.
+When the sign-up sheet opened, Beer League Legends had seven fields. Now it has 15 parks across Chicago and the suburbs, and we're still adding them.
 
 ## Eight new parks
 
-Every one is rebuilt the same way as the first seven: map data, lidar and real game video, lit for its own hour of the day.
+They're built the same way as the first seven, from map data, lidar and video of real games. Each one is set at its own time of day.
 
-- **Welles Park Diamond 2** on a June evening, with the old iron-and-glass gazebo behind first base.
-- **Union Park SW Field** as the sun goes down, with the 'L' rattling by.
-- **Eckhart Park Diamond 1** just after sunset, under the lights, with an old church's brick towers behind the backstop.
-- **Harrison Park SW** on a May afternoon: the biggest all-dirt infield in the game.
-- **Armour Square Park Diamond 1** on a July evening, two blocks from a big-league ballpark with its own lights on.
-- And for the first time, three parks **out in the suburbs**: **Melas Park Field 2** behind its own 8 ft fence, **Forest Park Field 1** under the lights at dusk with the 16-inch softball Hall of Fame behind third base, and **McCaslin Park Field 1** behind a 4 ft fence all the way around.
+- **Welles Park Diamond 2** is a June evening game. The old iron-and-glass gazebo is behind first base.
+- **Union Park SW Field** is played as the sun goes down, and the 'L' runs right by the park.
+- **Eckhart Park Diamond 1** is just after sunset with the lights on. There's an old church with brick towers behind the backstop.
+- **Harrison Park SW** is a May afternoon on the biggest all-dirt infield in the game.
+- **Armour Square Park Diamond 1** is two blocks from a big-league ballpark. It's a July evening, and you can see the ballpark's lights behind first base.
 
-Pick any of them from the map and it flies you across town to get there. Three fields have fences now, with two home runs a team. On the rest, a ball in the gap rolls until it stops, and these days that's an inside-the-park home run.
+The other three are our first parks in the suburbs.
 
-## Grudges, home fields and the rest
+- **Melas Park Field 2** has its own 8 ft fence.
+- **Forest Park Field 1** is under the lights at dusk, with the 16-inch softball Hall of Fame behind third base.
+- **McCaslin Park Field 1** has a 4 ft fence that goes all the way around.
 
-- **Rivalries are earned.** Nobody starts with a rival. One-run games, dirty games, warnings and bench-clearers build up the heat, and the next meeting starts with the benches already hot.
-- **Home field.** Every team has one, and at home they know every hop.
-- **Where you're from matters.** In Career mode you're from somewhere, you play a little better on your own part of town's fields, and teams from all over the city can call.
-- **Make your own.** Edit any player on any team, sign free agents and save the whole league as your own roster.
-- **Real chirps** from real games, swearing and all. Or keep it clean: it's one setting.
+You pick a park from the map and fly across town to it. Three of the fields have fences now, and those have a home run limit. On the rest the ball rolls until it stops, so a ball in the gap can be an inside-the-park home run.
 
-More parks and more real teams are on the way. Sign up for updates and you'll hear about each one as it lands.
+## Also new
+
+- Nobody starts with a rival. Close games, dirty games, warnings and bench-clearers build up bad blood, and the next time you play that team the benches are already mad at each other.
+- Every team has a home field, and the home team gets a small edge there because they know every hop.
+- In Career mode you're from one part of town. You play a little better at the fields there, and teams from all over the city can still make you an offer.
+- You can edit any player on any team, sign free agents and save the whole league as your own.
+- The chirps come from real games, swearing and all. One setting cleans them up.
+
+More parks and more real teams are on the way. Sign up for updates and we'll email you when they're in.

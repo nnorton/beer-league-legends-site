@@ -69,7 +69,7 @@ function render(text, local, where, depth = 0) {
 // Page defaults used by the head partial; pages override via include attributes.
 const pageDefaults = {
   ...vars,
-  title: `${config.siteName}: The Slowpitch Softball Game for the Beer League`,
+  title: `${config.siteName}: A Slowpitch Softball Video Game`,
   description: config.description,
   path: "/",
   robots: "index,follow",
