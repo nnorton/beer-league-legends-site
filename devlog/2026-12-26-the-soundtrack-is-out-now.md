@@ -9,7 +9,7 @@ author: The League Office
 
 The game isn't out until February, but you can listen to the soundtrack now. **Beer League Legends (Original Game Soundtrack)** by The Duck Boys has 27 original songs, all made for the game.
 
-The album is meant to feel like the game and to show people what's different about slowpitch in Chicago. That means 16-inch (people also call it clincher or Chicago ball), bare hands, the cooler by the lake and the bar afterward.
+The album is meant to feel like the game, and to show people what's different about slowpitch in Chicago. A lot of teams here play 16-inch, which people also call clincher or Chicago ball, and they play it without gloves. There's a cooler by the lake during the game and a bar afterward.
 
 **[Listen on Spotify](https://open.spotify.com/album/37nOKfUOxz0B71bGZEjRym)**
 

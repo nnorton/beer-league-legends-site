@@ -155,7 +155,9 @@ for (const f of files.filter((f) => f.endsWith(".html"))) {
 // the park count is written in several places: each must match the number of park cards
 {
   const home = await readFile(path.join(DIST, "index.html"), "utf8");
-  const cards = [...home.matchAll(/<li class="park (?!park--soon)/g)].length;
+  const cards = [...home.matchAll(/<li class="park">/g)].length;
+  const views = new Set([...home.matchAll(/<div class="park-view"><a class="js-shot" href="\/media\/parks\/(\w+)-1600\.webp"/g)].map((m) => m[1]));
+  if (views.size !== cards) errors.push(`index.html: ${cards} park cards but ${views.size} different park pictures (tools/park-shots.mjs)`);
   for (const rel of ["index.html", "poster.html"]) {
     const html = await readFile(path.join(DIST, rel), "utf8").catch(() => "");
     const said = [...html.matchAll(/\b(\d+) parks\b|Swipe for all (\d+)/g)].map((m) => Number(m[1] || m[2]));

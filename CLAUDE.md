@@ -196,6 +196,8 @@ owner's notes disagree, **ask the owner**.
   Hit Happens, Ctrl Alt Defeat) and says some are real Chicago rec teams with more on the way.
   The game (0.36.0+) also has local leagues around the city with made-up local teams; they
   are in flight, so **they're not on the site**: don't add them back until the owner says.
+  Three real teams from those leagues are listed with the men's teams because the owner said so
+  (2026-12-31): Cooleros, Cody Kai and All Da Smoke. Just the names, never their league.
   Every team has a home field and the home team at its own field gets a small edge ("at home
   they know every hop"); that line is fine without numbers. Co-ed seasons are the city league
   only. Some are real Chicago rec teams, kits taken from their own photos, game video or
@@ -230,14 +232,14 @@ src/poster.html       /poster (noindex, not in the sitemap): where the owner's p
 src/404.html, robots.txt, site.webmanifest, _headers (security + cache), _redirects
 src/css/site.css      one stylesheet; src/js/site.js one script (no deps)
 src/fonts/            self-hosted Barlow 500 + Barlow Condensed 700 (OFL), the game's UI fonts
-src/media/            optimized video, gallery stills, audio clips, covers (committed)
+src/media/            optimized video, gallery stills, park pictures, audio clips, covers (committed)
 src/img/              the game's crest logo (logo-*.webp), og.jpg (1200x630), favicons, PWA icons (tools/make-images.mjs)
 worker/index.js       the Worker: POST /api/subscribe (Buttondown API), /api/feedback and /api/team (D1); everything else = static assets
 worker/admin.js       the owner's dashboard: /admin/ (+ teams.csv, feedback.csv), password-protected
 worker/notify.js      email alerts to the owner for each suggestion / team signup (Email Sending, send_email binding)
 migrations/           D1 schema for database bll-feedback (feedback answers, signup rate-limit log, team signups)
 devlog/*.md           devlog posts
-tools/                check.mjs, smoke.mjs, make-media.sh, make-images.mjs, porkbun.mjs, feedback.mjs
+tools/                check.mjs, smoke.mjs, make-media.sh, park-shots.mjs, make-images.mjs, porkbun.mjs, feedback.mjs
 assets/               owner's large originals (gitignored; never commit them)
 ```
 
@@ -408,13 +410,20 @@ their own words. Only verified facts.
     `data-shape="tall"` for 9:16 (the dialog gets `.trailer--tall`); trailer 1 is 4:5. The
     owner's trailer names neighborhoods and shows the tournament's team count on screen; that's
     the owner's own video. Our copy around it still follows the rules here.
+  - Park pictures (owner, 2026-12-31: "Take screenshots from the game and put them in the
+    website"): `node tools/park-shots.mjs [park ids]` runs the current game from a throwaway copy
+    (cloned from GitHub into a temp folder, never the read-only folder; its own save folder, muted,
+    off screen) and writes `src/media/parks/<id>-{480,960,1600}.webp`. Its `SHOTS` list holds each
+    park's camera and teams. **A new park needs a line there**: aim at what its card talks about, use
+    `--try` and look at the picture first. Each card's picture opens in the lightbox (16:9, the
+    parks' own set); check.mjs wants a different picture on every card.
   - Gallery: 8 square stills, 1080 + 540 WebP. Audio: six 30 s MP3 clips + covers.
     In a cloud session: `GAME_REPO=/home/user/slowpitch-sim bash tools/make-media.sh audio`.
 - `node tools/make-images.mjs` makes the crest logo WebPs, `og.jpg` and the icons from the
   game's own branding (read-only from the game repo: `assets/branding/logo.png`,
   `assets/icon/icon.png`, `steam/store/main_capsule.jpg`), with ffmpeg and headless Edge/Chrome.
-- Use only assets the owner puts in `/assets`, plus the soundtrack clips and the game's
-  branding above (the owner asked for both on 2026-12-21: "make sure the design of the
+- Use only assets the owner puts in `/assets`, plus the park pictures, the soundtrack clips and the
+  game's branding above (the owner asked for the last two on 2026-12-21: "make sure the design of the
   website and logo match the logo and design of the game itself"). Commit only optimized versions.
 
 ## Design

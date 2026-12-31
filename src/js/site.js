@@ -488,7 +488,7 @@
 
   /* lightbox */
   const lb = $(".js-lightbox");
-  const shots = $$(".js-shot");
+  let shots = $$(".js-shot"); // the set being looked at: the parks (16:9) or the gallery (square)
   if (supportsDialog && lb && shots.length) {
     const img = $(".js-lightbox-img", lb);
     const cap = $(".js-lightbox-caption", lb);
@@ -503,7 +503,16 @@
       count.textContent = (i + 1) + " / " + shots.length;
       const next = new Image(); next.src = shots[(i + 1) % shots.length].getAttribute("href");
     };
-    shots.forEach((a, n) => a.addEventListener("click", (e) => { e.preventDefault(); show(n); openDialog(lb); }));
+    [".parks", ".gallery"].forEach((list) => {
+      const set = $$(list + " .js-shot");
+      set.forEach((a, n) => a.addEventListener("click", (e) => {
+        e.preventDefault();
+        shots = set;
+        lb.classList.toggle("lightbox--wide", list === ".parks");
+        show(n);
+        openDialog(lb);
+      }));
+    });
     $(".js-lightbox-prev", lb).addEventListener("click", () => show(i - 1));
     $(".js-lightbox-next", lb).addEventListener("click", () => show(i + 1));
     lb.addEventListener("keydown", (e) => {

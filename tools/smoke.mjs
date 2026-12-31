@@ -207,7 +207,7 @@ try {
   check("the other signup form is untouched", st);
 
   // lightbox
-  await page.click(".js-shot");
+  await page.click(".gallery .js-shot");
   await sleep(300);
   st = await page.evaluate(() => ({ open: document.querySelector(".js-lightbox").open, src: document.querySelector(".js-lightbox-img").getAttribute("src"), count: document.querySelector(".js-lightbox-count").textContent }));
   check("gallery opens the lightbox with the full-size shot", st.open && /-1080\.webp$/.test(st.src) && st.count === "1 / 8", JSON.stringify(st));
@@ -218,6 +218,15 @@ try {
   await sleep(200);
   st = await page.$eval(".js-lightbox", (d) => d.open);
   check("Escape closes the lightbox", st === false);
+
+  // the park cards: a real picture on each, opening the parks' own set of 16:9 shots
+  const parkCards = (await page.$$(".parks .park:not(.park--soon)")).length;
+  await page.click(".parks .js-shot");
+  await sleep(400);
+  st = await page.evaluate(() => { const i = document.querySelector(".js-lightbox-img"); return { src: i.getAttribute("src"), loaded: i.naturalWidth > 0, wide: +(i.clientWidth / i.clientHeight).toFixed(2), count: document.querySelector(".js-lightbox-count").textContent }; });
+  check("a park's picture opens full size, in the parks' own set", st.loaded && st.wide === 1.78 && /^\/media\/parks\/.*-1600\.webp$/.test(st.src) && st.count === "1 / " + parkCards, JSON.stringify(st));
+  await page.keyboard.press("Escape");
+  await sleep(200);
 
   // trailers: the hero link plays trailer 2 (vertical); the gallery has both
   const trailerState = () => page.evaluate(() => {
