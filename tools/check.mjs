@@ -158,6 +158,10 @@ for (const f of files.filter((f) => f.endsWith(".html"))) {
   const cards = [...home.matchAll(/<li class="park">/g)].length;
   const views = new Set([...home.matchAll(/<div class="park-view"><a class="js-shot" href="\/media\/parks\/(\w+)-1600\.webp"/g)].map((m) => m[1]));
   if (views.size !== cards) errors.push(`index.html: ${cards} park cards but ${views.size} different park pictures (tools/park-shots.mjs)`);
+  // every card's label is a general time of day, never a clock time (owner, 2026-12-31)
+  const times = [...home.matchAll(/<\/a><span class="park-time">([^<]*)<\/span>/g)].map((m) => m[1]);
+  if (times.length !== cards) errors.push(`index.html: ${cards} park cards but ${times.length} time-of-day labels`);
+  for (const t of times) if (!["Day", "Evening", "Dusk", "Night"].includes(t)) errors.push(`index.html: park label "${t}" should be Day, Evening, Dusk or Night`);
   for (const rel of ["index.html", "poster.html"]) {
     const html = await readFile(path.join(DIST, rel), "utf8").catch(() => "");
     const said = [...html.matchAll(/\b(\d+) parks\b|Swipe for all (\d+)/g)].map((m) => Number(m[1] || m[2]));

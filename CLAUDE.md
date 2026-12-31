@@ -416,7 +416,9 @@ their own words. Only verified facts.
     off screen) and writes `src/media/parks/<id>-{480,960,1600}.webp`. Its `SHOTS` list holds each
     park's camera and teams. **A new park needs a line there**: aim at what its card talks about, use
     `--try` and look at the picture first. Each card's picture opens in the lightbox (16:9, the
-    parks' own set); check.mjs wants a different picture on every card.
+    parks' own set); check.mjs wants a different picture on every card. The label on each picture is a
+    general time of day, never a clock time (owner, 2026-12-31): Day, Evening, Dusk or Night, and
+    the large picture's caption says the same.
   - Gallery: 8 square stills, 1080 + 540 WebP. Audio: six 30 s MP3 clips + covers.
     In a cloud session: `GAME_REPO=/home/user/slowpitch-sim bash tools/make-media.sh audio`.
 - `node tools/make-images.mjs` makes the crest logo WebPs, `og.jpg` and the icons from the
