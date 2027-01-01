@@ -2,7 +2,9 @@
 # Builds every optimized media file the site serves from the large originals.
 #
 #   bash tools/make-media.sh            # everything
-#   bash tools/make-media.sh hero       # one group: hero | trailer | trailer2 | audio (the screenshots: tools/gallery-shots.mjs)
+#   bash tools/make-media.sh audio      # one group: trailer | trailer2 | audio
+#
+# The loop behind the crest: tools/hero-loop.mjs. Screenshots: tools/gallery-shots.mjs, tools/park-shots.mjs.
 #
 # Inputs (never committed; see .gitignore):
 #   assets/Beer League Legends Trailer v3.mp4   1080x1350 (4:5), 72 s, gameplay in the
@@ -29,30 +31,6 @@ mkdir -p "$OUT/video" "$OUT/gallery" "$OUT/audio" "$OUT/covers"
 webp() { # webp <in> <out> <filter> [quality]
   $FF -i "$1" -vf "$3" -frames:v 1 -c:v libwebp -quality "${4:-80}" -compression_level 6 "$2"
 }
-
-if [[ $WHAT == all || $WHAT == hero ]]; then
-  echo "== hero loop (muted, ~11 s montage of the square gameplay area)"
-  # Segments sit inside the trailer's shots (cuts at 2.37, 16.33/19.1, 28.87/31.67,
-  # 44.2/46.97, 47.77/49.17) so no frame of a neighbouring shot sneaks in.
-  GRAPH="[0:v]split=5[a][b][c][d][e];
-    [a]trim=0.45:2.30,setpts=PTS-STARTPTS[s1];
-    [b]trim=16.42:18.98,setpts=PTS-STARTPTS[s2];
-    [c]trim=28.95:31.60,setpts=PTS-STARTPTS[s3];
-    [d]trim=44.28:46.90,setpts=PTS-STARTPTS[s4];
-    [e]trim=47.85:49.10,setpts=PTS-STARTPTS[s5];
-    [s1][s2][s3][s4][s5]concat=n=5:v=1:a=0,crop=1080:1080:0:0,fps=30,format=yuv420p"
-  for size in 720 480; do
-    $FF -i "$TRAILER" -filter_complex "$GRAPH,scale=$size:$size:flags=lanczos[v]" -map "[v]" -an \
-      -c:v libvpx-vp9 -b:v 0 -crf $([[ $size == 720 ]] && echo 36 || echo 38) -row-mt 1 -deadline good -cpu-used 1 -g 90 \
-      "$OUT/video/hero-$size.webm"
-    $FF -i "$TRAILER" -filter_complex "$GRAPH,scale=$size:$size:flags=lanczos[v]" -map "[v]" -an \
-      -c:v libx264 -preset slow -crf $([[ $size == 720 ]] && echo 27 || echo 28) -profile:v high -pix_fmt yuv420p -movflags +faststart \
-      "$OUT/video/hero-$size.mp4"
-  done
-  # Poster = the loop's first frame (0.45 s, just past the trailer's fade from black).
-  $FF -ss 0.45 -i "$TRAILER" -vf "crop=1080:1080:0:0,scale=720:720:flags=lanczos" -frames:v 1 -c:v libwebp -quality 72 -compression_level 6 "$OUT/video/hero-poster.webp"
-  $FF -ss 0.45 -i "$TRAILER" -vf "crop=1080:1080:0:0,scale=720:720:flags=lanczos" -frames:v 1 -q:v 5 "$OUT/video/hero-poster.jpg"
-fi
 
 if [[ $WHAT == all || $WHAT == trailer ]]; then
   echo "== trailer (click to play, with sound; must stay under Pages' 25 MiB per-file limit)"

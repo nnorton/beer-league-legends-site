@@ -110,7 +110,7 @@ try {
   await sleep(2500);
 
   const vid = await page.$eval(".js-hero-video", (v) => ({ src: v.currentSrc, paused: v.paused, ready: v.readyState }));
-  check("hero video loads the phone-size loop and plays", /hero-480\.(webm|mp4)$/.test(vid.src) && !vid.paused, JSON.stringify(vid));
+  check("hero video loads the phone-size loop and plays", /hero-\d+-480\.(webm|mp4)$/.test(vid.src) && !vid.paused, JSON.stringify(vid));
 
   // sticky phone CTA: hidden at the hero form, shown once no signup form is on screen
   let bar = await page.$eval(".js-cta-bar", (b) => b.classList.contains("is-shown"));

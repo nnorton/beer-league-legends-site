@@ -239,7 +239,7 @@ worker/admin.js       the owner's dashboard: /admin/ (+ teams.csv, feedback.csv)
 worker/notify.js      email alerts to the owner for each suggestion / team signup (Email Sending, send_email binding)
 migrations/           D1 schema for database bll-feedback (feedback answers, signup rate-limit log, team signups)
 devlog/*.md           devlog posts
-tools/                check.mjs, smoke.mjs, make-media.sh, game-copy.mjs, park-shots.mjs, gallery-shots.mjs, make-images.mjs, porkbun.mjs, feedback.mjs
+tools/                check.mjs, smoke.mjs, make-media.sh, game-copy.mjs, park-shots.mjs, gallery-shots.mjs, hero-loop.mjs, make-images.mjs, porkbun.mjs, feedback.mjs
 assets/               owner's large originals (gitignored; never commit them)
 ```
 
@@ -394,11 +394,15 @@ their own words. Only verified facts.
 
 ### Media
 
-- `bash tools/make-media.sh [hero|trailer|trailer2|audio]` rebuilds everything from
+- `bash tools/make-media.sh [trailer|trailer2|audio]` rebuilds everything from
   `assets/Beer League Legends Trailer v3.mp4` (1080x1350, 72 s; gameplay in the top
   1080x1080, captions in the band below) and, for audio, reads the game repo's
   soundtrack (read-only).
-  - Hero loop: ~11 s montage, muted, square crop, 720 and 480 px, WebM + MP4 (~0.5–1.4 MB).
+  - Hero loop (owner, 2026-12-31: "Remake the clip", from the current game; both trailers stay):
+    `node tools/hero-loop.mjs --try` films six scenes in the current game (the same throwaway copy),
+    look at the frames, then `--keep` cuts them into a ~13 s silent square loop, 720 and 480 px,
+    WebM + MP4 (~0.6–1.4 MB; keep it there), plus a poster that is its first frame. Same rules on
+    screen as the screenshots, and the same new-name rule (`VERSION`, then `index.html` and `poster.html`).
     JS picks the size, starts it after `load`, pauses it offscreen or for reduced motion
     and Save-Data, and it has a pause button.
   - Trailer: click-to-play `trailer.mp4` (18 MB; the Workers static-asset per-file limit is 25 MiB).
@@ -430,7 +434,7 @@ their own words. Only verified facts.
 - `node tools/make-images.mjs` makes the crest logo WebPs, `og.jpg` and the icons from the
   game's own branding (read-only from the game repo: `assets/branding/logo.png`,
   `assets/icon/icon.png`, `steam/store/main_capsule.jpg`), with ffmpeg and headless Edge/Chrome.
-- Use only assets the owner puts in `/assets`, plus the park pictures, the gameplay screenshots, the soundtrack
+- Use only assets the owner puts in `/assets`, plus the park pictures, the gameplay screenshots and hero loop, the soundtrack
   clips and the game's branding above (the owner asked for the last two on 2026-12-21: "make sure the design of the
   website and logo match the logo and design of the game itself"). Commit only optimized versions.
 
