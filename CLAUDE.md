@@ -239,7 +239,7 @@ worker/admin.js       the owner's dashboard: /admin/ (+ teams.csv, feedback.csv)
 worker/notify.js      email alerts to the owner for each suggestion / team signup (Email Sending, send_email binding)
 migrations/           D1 schema for database bll-feedback (feedback answers, signup rate-limit log, team signups)
 devlog/*.md           devlog posts
-tools/                check.mjs, smoke.mjs, make-media.sh, park-shots.mjs, make-images.mjs, porkbun.mjs, feedback.mjs
+tools/                check.mjs, smoke.mjs, make-media.sh, game-copy.mjs, park-shots.mjs, gallery-shots.mjs, make-images.mjs, porkbun.mjs, feedback.mjs
 assets/               owner's large originals (gitignored; never commit them)
 ```
 
@@ -394,7 +394,7 @@ their own words. Only verified facts.
 
 ### Media
 
-- `bash tools/make-media.sh [hero|trailer|trailer2|stills|audio]` rebuilds everything from
+- `bash tools/make-media.sh [hero|trailer|trailer2|audio]` rebuilds everything from
   `assets/Beer League Legends Trailer v3.mp4` (1080x1350, 72 s; gameplay in the top
   1080x1080, captions in the band below) and, for audio, reads the game repo's
   soundtrack (read-only).
@@ -419,13 +419,19 @@ their own words. Only verified facts.
     parks' own set); check.mjs wants a different picture on every card. The label on each picture is a
     general time of day, never a clock time (owner, 2026-12-31): Day, Evening, Dusk or Night, and
     the large picture's caption says the same.
-  - Gallery: 8 square stills, 1080 + 540 WebP. Audio: six 30 s MP3 clips + covers.
+  - Gameplay screenshots (owner, 2026-12-31: "look out of date. Please update from the latest version of
+    the game"): `node tools/gallery-shots.mjs --try` stages and takes all eight in the current game (the
+    same throwaway copy, `tools/game-copy.mjs`), look at every one, then `--keep` writes the square
+    1080 + 540 WebP. New pictures get new names: raise `VERSION` there, update `index.html` (the
+    gallery and the career section) and `poster.html`, delete the old files. Nothing on screen may show a
+    Duck Boy's name, a neighborhood, a local league or a real bar, so they're staged with made-up teams.
+  - Audio: six 30 s MP3 clips + covers.
     In a cloud session: `GAME_REPO=/home/user/slowpitch-sim bash tools/make-media.sh audio`.
 - `node tools/make-images.mjs` makes the crest logo WebPs, `og.jpg` and the icons from the
   game's own branding (read-only from the game repo: `assets/branding/logo.png`,
   `assets/icon/icon.png`, `steam/store/main_capsule.jpg`), with ffmpeg and headless Edge/Chrome.
-- Use only assets the owner puts in `/assets`, plus the park pictures, the soundtrack clips and the
-  game's branding above (the owner asked for the last two on 2026-12-21: "make sure the design of the
+- Use only assets the owner puts in `/assets`, plus the park pictures, the gameplay screenshots, the soundtrack
+  clips and the game's branding above (the owner asked for the last two on 2026-12-21: "make sure the design of the
   website and logo match the logo and design of the game itself"). Commit only optimized versions.
 
 ## Design

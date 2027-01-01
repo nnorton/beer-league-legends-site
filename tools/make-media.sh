@@ -2,7 +2,7 @@
 # Builds every optimized media file the site serves from the large originals.
 #
 #   bash tools/make-media.sh            # everything
-#   bash tools/make-media.sh hero       # one group: hero | trailer | trailer2 | stills | audio
+#   bash tools/make-media.sh hero       # one group: hero | trailer | trailer2 | audio (the screenshots: tools/gallery-shots.mjs)
 #
 # Inputs (never committed; see .gitignore):
 #   assets/Beer League Legends Trailer v3.mp4   1080x1350 (4:5), 72 s, gameplay in the
@@ -77,28 +77,6 @@ if [[ $WHAT == all || $WHAT == trailer2 ]]; then
   # Poster: the end card at 2:05.5 (the crest, FEBRUARY 2027 and the tagline).
   $FF -ss 125.5 -i "$TRAILER2" -vf "scale=720:1280:flags=lanczos" -frames:v 1 -c:v libwebp -quality 78 "$OUT/video/trailer-2-poster.webp"
   $FF -ss 125.5 -i "$TRAILER2" -vf "scale=720:1280:flags=lanczos" -frames:v 1 -q:v 4 "$OUT/video/trailer-2-poster.jpg"
-fi
-
-if [[ $WHAT == all || $WHAT == stills ]]; then
-  echo "== gallery stills (square gameplay crop, 1080 + 540)"
-  while read -r t name; do
-    [[ -z $t ]] && continue
-    $FF -ss "$t" -i "$TRAILER" -vf "crop=1080:1080:0:0" -frames:v 1 -c:v libwebp -quality 82 -compression_level 6 "$OUT/gallery/$name-1080.webp"
-    $FF -ss "$t" -i "$TRAILER" -vf "crop=1080:1080:0:0,scale=540:540:flags=lanczos" -frames:v 1 -c:v libwebp -quality 76 -compression_level 6 "$OUT/gallery/$name-540.webp"
-  done <<'EOF'
-0.8  under-the-lights
-14.8 fences-optional
-17.5 square-it-up
-23.0 cheers
-60.5 benches-clear
-38.5 arc-check
-35.5 hall-of-fame
-48.5 champions
-EOF
-  # Full-quality JPG for composing the share image (tools/make-images.mjs)
-  mkdir -p build-tmp
-  $FF -ss 17.5 -i "$TRAILER" -vf "crop=1080:1080:0:0" -frames:v 1 -q:v 2 build-tmp/og-still.jpg
-  $FF -ss 0.8 -i "$TRAILER" -vf "crop=1080:1080:0:0" -frames:v 1 -q:v 2 build-tmp/og-still-2.jpg
 fi
 
 if [[ $WHAT == all || $WHAT == audio ]]; then
