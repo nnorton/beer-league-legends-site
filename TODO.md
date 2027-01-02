@@ -41,19 +41,13 @@ Good to know:
   Past that, extra people get the confirm-by-email form. If you expect a big day (trailer
   drop, launch), ask concierge@buttondown.com to raise it.
 
-## 2. Cloudflare: two settings didn't stick
+## 2. Cloudflare settings
 
-- [ ] **Always Use HTTPS:** `http://playbeerleaguelegends.com` still serves the page
-      instead of redirecting. Cloudflare > `playbeerleaguelegends.com` > **SSL/TLS** >
-      **Edge Certificates** > scroll to **Always Use HTTPS** > **On**. (Make sure you're in
-      the `playbeerleaguelegends.com` zone, not the account home.)
-- [ ] **Minimum TLS 1.2** (same page): **Minimum TLS Version** > **TLS 1.2**. Turns off
+- [x] **Always Use HTTPS:** on since 2027-01-02.
+- [ ] **Minimum TLS 1.2:** Cloudflare > `playbeerleaguelegends.com` > **SSL/TLS** >
+      **Edge Certificates** > **Minimum TLS Version** > **TLS 1.2**. Turns off
       outdated encryption. Not urgent (asked 2026-12-22; owner busy that night).
-- [ ] **Web Analytics token:** Cloudflare isn't adding the analytics script by itself
-      (common for Workers sites). Account home > **Analytics & Logs** > **Web Analytics** >
-      `playbeerleaguelegends.com` > **Manage site** > copy the token from the JS snippet
-      (`"token": "..."`; it's public, fine to paste in chat). Claude adds it and the
-      `/thanks/` signup count starts working.
+- [x] **Web Analytics token:** not needed. Cloudflare adds its script by itself (seen on the live page 2027-01-02).
 
 ## Content decisions
 

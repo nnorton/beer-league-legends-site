@@ -579,9 +579,9 @@ and that answer what people type in. Google says AI Overviews and AI Mode need n
   **No inline scripts, styles, style="" or on*= handlers anywhere**: `check.mjs` fails the
   build on them, on outside scripts, on http:// resources and on forms posting elsewhere.
   Adding any third-party resource means updating the CSP and check.mjs together. JSON-LD is fine.
-- **Don't add `upgrade-insecure-requests`** while plain http still serves pages (Always Use
-  HTTPS is the owner's toggle): it would make an http page call the https API cross-origin,
-  which fails the origin check and sends signups to the Buttondown fallback.
+- **Always Use HTTPS is on** in Cloudflare (owner, 2027-01-02): every http address 301s to https. If it's ever
+  turned off, `upgrade-insecure-requests` would make an http page call the https API cross-origin, which fails the
+  origin check and sends signups to the Buttondown fallback, so **don't add it** (it gains nothing now).
 - **Worker**: API answers carry nosniff/no-store/noindex/CORP/HSTS. `readPost` (used by every
   form endpoint, subscribe included) refuses cross-site posts (Origin, Sec-Fetch-Site),
   content types other than JSON/form (415) and bodies over 8 KB even when streamed without a
