@@ -499,8 +499,9 @@ and that answer what people type in. Google says AI Overviews and AI Mode need n
   `updated:`. check.mjs fails when a page changed after its date. The park count on other pages is `{{parkCount}}`.
 - **Crawlers:** everyone is let in, AI training bots included (being known helps the list). `llms.txt` is a courtesy:
   Google ignores it and nobody has shown that it helps.
-- `npm run indexnow` tells Bing (so DuckDuckGo and Copilot), Yandex and others about changed pages. Google needs
-  Search Console, which is the owner's account.
+- `npm run indexnow` tells Bing (so DuckDuckGo and Copilot), Yandex and others about changed pages. Google reads
+  the sitemap itself: it was sent to Search Console on 2027-01-02 (a Domain property in the owner's Google account), so
+  nothing needs doing there after a change. **Never delete the `google-site-verification` TXT record**: it's what proves ownership.
 - Don't add thin pages to chase searches (one per park, one per keyword): Google treats that as spam.
 
 ## Infrastructure
