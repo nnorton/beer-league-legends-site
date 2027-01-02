@@ -197,6 +197,11 @@ for (const f of files.filter((f) => f.endsWith(".html"))) {
   for (const h of ["Content-Security-Policy: default-src 'self'", "Strict-Transport-Security: max-age=63072000; includeSubDomains", "X-Content-Type-Options: nosniff", "Cross-Origin-Opener-Policy: same-origin", "frame-ancestors"]) {
     if (!headers.includes(h)) errors.push(`_headers is missing ${h}`);
   }
+  // Google's tag is loaded by js/site.js, so the policy has to let it in (and only by name)
+  const { googleTag } = config;
+  if (googleTag && !/^GTM-[A-Z0-9]+$/.test(googleTag)) errors.push(`site.config.json: googleTag "${googleTag}" isn't a Tag Manager ID (GTM-...)`);
+  if (googleTag && !/script-src [^;]*https:\/\/www\.googletagmanager\.com/.test(headers)) errors.push("_headers: script-src doesn't allow https://www.googletagmanager.com, so the Google tag can't load");
+  if (/unsafe-inline|unsafe-eval/.test(headers)) errors.push("_headers: the CSP must never allow unsafe-inline or unsafe-eval");
 }
 
 // sitemap dates have to be true, or Google stops reading them: when a page's source changes, its

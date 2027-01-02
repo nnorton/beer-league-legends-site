@@ -223,7 +223,7 @@ owner's notes disagree, **ask the owner**.
 Plain static site, no framework. `npm run build` (`build.mjs`) renders `src/` → `dist/`.
 
 ```
-site.config.json      siteUrl, buttondownUsername (the ONE place), launch text, analyticsToken, share text, "updated" dates for the sitemap
+site.config.json      siteUrl, buttondownUsername (the ONE place), launch text, analyticsToken, googleTag, share text, "updated" dates for the sitemap
 build.mjs             templating ({{var}}, <!-- include x.html a="b" -->), devlog, sitemap, RSS
 src/index.html        the single landing page (news line, hero, review, games, videos, career, parks, league/teams, gallery, band CTA, soundtrack, about, final CTA)
 src/_partials/        head (SEO/OG), header, footer (+ sticky phone CTA bar), sprite (SVG icons), signup (the form), feedback (optional survey), team (put your team in the game)
@@ -545,6 +545,20 @@ and that answer what people type in. Google says AI Overviews and AI Mode need n
   site > the hostname). If the beacon (`static.cloudflareinsights.com/beacon.min.js`) is not in
   the served HTML, put the site token in `analyticsToken` in `site.config.json` and the build
   adds the snippet. Don't set `Cache-Control: no-transform` on HTML (it blocks auto-injection).
+- **Google Analytics** (owner, 2027-01-02): Tag Manager container `googleTag` in `site.config.json`, which holds
+  the GA4 property G-Q3DVSSLTZV. `js/site.js` has Google's snippet (nothing inline), loads it after the page's `load`
+  event, and skips automated browsers and local addresses so tests never reach the owner's reports.
+  - Order matters: consent, then the campaign (`campaign_source`...; the address bar is tidied before Google could
+    read it), then `gtag("js")`, which sends the first page view.
+  - Consent: everything for ads is denied everywhere; analytics cookies are denied in the EEA, UK and Switzerland
+    (there's no cookie banner), so those visits are reported without cookies.
+  - The container is set to pick up emails typed into forms (a setting in the owner's Google account). Tested
+    2027-01-02 with ads denied: no email leaves the page, plain or hashed. Test again before ever granting `ad_user_data`.
+  - Custom HTML tags added in Tag Manager won't run: they need 'unsafe-inline', which check.mjs bans.
+  - Signups = page views of `/thanks/`, as in Cloudflare's.
+  - Lighthouse counts as an automated browser, so a plain run leaves the tag out. To measure with it (95 on the home
+    page, 2027-01-02): `--chrome-flags="--headless=new --disable-blink-features=AutomationControlled --disable-features=HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,HttpsFirstModeV2 --host-resolver-rules=\"MAP playbeerleaguelegends.com 127.0.0.1:8788\""`
+    on `http://playbeerleaguelegends.com/`, with `--blocked-url-patterns="*google-analytics.com*"`.
 - Porkbun API: `node tools/porkbun.mjs <endpoint> [json]` reads `PORKBUN_API_KEY` /
   `PORKBUN_SECRET_KEY` from the environment. **Never print, log or write these keys
   anywhere.** Each domain needs "API Access" enabled at Porkbun.
@@ -555,7 +569,8 @@ and that answer what people type in. Google says AI Overviews and AI Mode need n
 
 - **Headers** (`src/_headers`, every static page and file): a strict Content-Security-Policy
   (self only, plus `static.cloudflareinsights.com` scripts and `cloudflareinsights.com`
-  connects for Web Analytics; forms may post to Buttondown for the fallback; frame-ancestors
+  connects for Web Analytics, and `www.googletagmanager.com`, `*.google-analytics.com` and
+  `*.analytics.google.com` for Google Analytics; forms may post to Buttondown for the fallback; frame-ancestors
   'self' so the same-origin iframe screenshot trick still works), HSTS 2 years +
   includeSubDomains (no `preload`: that's a commitment for the owner to make), nosniff,
   X-Frame-Options SAMEORIGIN, Referrer-Policy, a Permissions-Policy that keeps only
@@ -591,6 +606,6 @@ and that answer what people type in. Google says AI Overviews and AI Mode need n
 - Accessibility: alt text on every image, labels on every input, visible focus,
   reduced motion respected, nothing autoplays with sound.
 - Keep the page light: lazy-load below-the-fold images, `preload="none"` on audio and
-  trailer, no third-party scripts except the Cloudflare beacon.
+  trailer, no third-party scripts except the Cloudflare beacon and the owner's Google tag.
 - Don't use the owner's personal details (name, email) on the site or in commits
   beyond what git config already does.

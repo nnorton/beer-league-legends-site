@@ -6,6 +6,32 @@
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ---------------- Google Analytics, through Google Tag Manager ---------------- */
+  // Google's own snippet, kept in this file because the Content-Security-Policy allows nothing
+  // inline. It loads once the page has finished, so it never slows the signup form down, and not
+  // in automated browsers or on a local copy of the site. No ads run here, so everything to do with ads is off; where the law
+  // wants a yes before analytics cookies (Europe, the UK, Switzerland), it runs without them.
+  const googleTag = (document.currentScript && document.currentScript.dataset.googleTag) || "";
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  if (googleTag && !navigator.webdriver && !/^(localhost$|127\.|\[::1\])/.test(location.hostname)) {
+    const off = { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" };
+    gtag("consent", "default", {
+      ...off, analytics_storage: "denied",
+      region: ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO", "GB", "CH"],
+    });
+    gtag("consent", "default", { ...off, analytics_storage: "granted" });
+    const load = () => {
+      gtag("js", new Date()); // last: the first page view goes out on this, campaign and all
+      const s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(googleTag);
+      document.head.append(s);
+    };
+    if (document.readyState === "complete") load();
+    else window.addEventListener("load", load, { once: true });
+  }
+
   /* ---------------- campaign tagging (physical vs digital) ---------------- */
   // Remember where this visitor came from for 30 days: a campaign link's UTM tags, the
   // poster's QR code (/poster), or an outside site. A direct visit keeps what was there, so
@@ -24,8 +50,14 @@
     else if (location.pathname === "/poster") next = { landing: "/poster" };
     else if (ref) next = { ref, landing: location.pathname };
     if (next) { next.t = Date.now(); try { localStorage.setItem(ATTR_KEY, JSON.stringify(next)); } catch (_) {} }
-    // tidy the address bar so a copied link doesn't carry this visitor's campaign
+    // tidy the address bar so a copied link doesn't carry this visitor's campaign (Google
+    // Analytics reads campaigns from the address, so it's told about this one first)
     if (Object.keys(utm).length && history.replaceState) {
+      gtag("set", {
+        ...(utm.utm_source && { campaign_source: utm.utm_source }),
+        ...(utm.utm_medium && { campaign_medium: utm.utm_medium }),
+        ...(utm.utm_campaign && { campaign_name: utm.utm_campaign }),
+      });
       ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"].forEach((k) => q.delete(k));
       const rest = q.toString();
       history.replaceState(history.state, "", location.pathname + (rest ? "?" + rest : "") + location.hash);

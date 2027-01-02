@@ -34,12 +34,17 @@ const MOCK_SUBSCRIBE = {
   "slow@example.com": { status: 429, json: { ok: false, error: "slow", fallback: true } },
 };
 
+// Google's tag doesn't load on a local address, so its test opens the local build under the real name.
+const TAG_BASE = LOCAL ? "http://playbeerleaguelegends.com" : BASE;
+
 const browser = await puppeteer.launch({
   executablePath: browserPath,
   headless: true,
   args: [
-    "--host-resolver-rules=MAP buttondown.com 127.0.0.1:9, MAP *.buttondown.com 127.0.0.1:9",
+    "--host-resolver-rules=MAP buttondown.com 127.0.0.1:9, MAP *.buttondown.com 127.0.0.1:9" + (LOCAL ? `, MAP playbeerleaguelegends.com ${new URL(BASE).host}` : ""),
     "--autoplay-policy=no-user-gesture-required",
+    // the stand-in real name is plain http on this machine: don't let Chrome switch it to https
+    ...(LOCAL ? ["--disable-features=HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,HttpsFirstModeV2"] : []),
   ],
 });
 
@@ -62,6 +67,7 @@ async function newPage(path = "/", { person = false } = {}) {
   page.teamCalls = [];
   page.buttondownPosts = [];
   page.visitCalls = [];
+  page.googleCalls = [];
   await page.setRequestInterception(true);
   page.on("request", (req) => {
     if (req.isInterceptResolutionHandled()) return;
@@ -74,7 +80,7 @@ async function newPage(path = "/", { person = false } = {}) {
       return req.respond({ status: reply.status, contentType: "application/json", body: JSON.stringify(reply.json) });
     }
     // visit pings never reach the Worker from here, so test runs never count as traffic
-    if (url.startsWith(BASE + "/api/visit")) {
+    if (new URL(url).pathname === "/api/visit") {
       try { page.visitCalls.push(JSON.parse(req.postData() || "{}")); } catch { page.visitCalls.push({}); }
       return req.respond({ status: 200, contentType: "application/json", body: '{"ok":true}' });
     }
@@ -87,6 +93,11 @@ async function newPage(path = "/", { person = false } = {}) {
     // Against a deployed site, don't write test answers into the real feedback table.
     if (!LOCAL && url.startsWith(BASE + "/api/feedback")) {
       return req.respond({ status: 200, contentType: "application/json", body: '{"ok":true}' });
+    }
+    // nothing reaches the owner's Google Analytics from here either
+    if (/^https:\/\/([a-z0-9-]+\.)*(googletagmanager|google-analytics|analytics\.google)\.com\//.test(url)) {
+      page.googleCalls.push(url);
+      return req.respond({ status: 200, contentType: "application/javascript", body: "window.__googleTag = true;" });
     }
     if (/^https?:\/\/([a-z0-9-]+\.)*buttondown\.com\//.test(url)) {
       page.buttondownPosts.push(req.postData() || "");
@@ -501,6 +512,31 @@ try {
     check("security: no page breaks the Content-Security-Policy (home, poster, thanks, questions, a video, devlog, a post, 404)", Object.keys(violations).length === 0, JSON.stringify(violations));
   } catch (err) {
     check("security headers and CSP", false, String(err && err.message));
+  }
+
+  // ---------- Google Analytics, through Tag Manager ----------
+  try {
+    const robot = await newPage("/");
+    await sleep(500);
+    check("google tag: automated browsers don't load it", robot.googleCalls.length === 0, JSON.stringify(robot.googleCalls));
+    await robot.close();
+    const p = await newPage("/", { person: true });
+    await sleep(500);
+    if (LOCAL) check("google tag: a local copy of the site doesn't load it", p.googleCalls.length === 0, JSON.stringify(p.googleCalls));
+    p.googleCalls.length = 0;
+    await p.goto(TAG_BASE + "/?utm_source=flyer&utm_medium=print&utm_campaign=bar-flyers", { waitUntil: "load" });
+    await sleep(800);
+    const g = await p.evaluate(() => ({ ran: window.__googleTag === true, csp: window.__csp, search: location.search, layer: window.dataLayer.map((a) => [...a].map((x) => (x instanceof Date ? "date" : x))) }));
+    check("google tag: loads once for a person, and the CSP lets it", g.ran && g.csp.length === 0 && p.googleCalls.length === 1 && /gtm\.js\?id=GTM-[A-Z0-9]+$/.test(p.googleCalls[0]), JSON.stringify({ calls: p.googleCalls, csp: g.csp }));
+    const [eu, rest, set, js] = g.layer;
+    const adsOff = (c) => c && c[0] === "consent" && c[1] === "default" && ["ad_storage", "ad_user_data", "ad_personalization"].every((k) => c[2][k] === "denied");
+    check("google tag: ads are off everywhere, and Europe gets no analytics cookies",
+      adsOff(eu) && adsOff(rest) && eu[2].analytics_storage === "denied" && ["DE", "FR", "GB", "CH"].every((r) => eu[2].region.includes(r)) && rest[2].analytics_storage === "granted" && !rest[2].region, JSON.stringify(g.layer));
+    check("google tag: a campaign link is passed on before the first page view", set && set[0] === "set" && set[1].campaign_source === "flyer" && set[1].campaign_medium === "print" && set[1].campaign_name === "bar-flyers" && js && js[0] === "js" && g.search === "", JSON.stringify({ set, js, search: g.search }));
+    await p.evaluate(() => localStorage.removeItem("bll-attr"));
+    await p.close();
+  } catch (err) {
+    check("google tag", false, String(err && err.message));
   }
 
   // ---------- the visit ping (poster vs everything else on the dashboard) ----------

@@ -1,9 +1,10 @@
 # Security headers for every page and file. The CSP allows nothing inline (tools/check.mjs
-# fails the build if a page needs it) and only Cloudflare Web Analytics from elsewhere; forms
+# fails the build if a page needs it) and only Cloudflare Web Analytics and Google Analytics
+# (through Tag Manager, loaded by js/site.js) from elsewhere; forms
 # may post to Buttondown (the signup fallback). Same-origin framing stays allowed for
 # screenshot tooling; other sites can't frame the pages.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; form-action 'self' https://buttondown.com https://*.buttondown.com https://buttondown.email; frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; font-src 'self'; media-src 'self'; connect-src 'self' https://cloudflareinsights.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; manifest-src 'self'; form-action 'self' https://buttondown.com https://*.buttondown.com https://buttondown.email; frame-ancestors 'self'; base-uri 'self'; object-src 'none'
   Strict-Transport-Security: max-age=63072000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
