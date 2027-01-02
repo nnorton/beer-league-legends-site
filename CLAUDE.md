@@ -569,6 +569,8 @@ and that answer what people type in. Google says AI Overviews and AI Mode need n
   - Signups = page views of `/thanks/`, as in Cloudflare's. `site.js` also sends three events: `sign_up` (`method` = the form's id; not
     for somebody already on the list), `team_sign_up`, and `video_start` (`video_title` = the file's name, once a page). Never put
     anything a visitor typed in an event.
+  - `sign_up` is a **key event** in the GA4 property (owner, 2027-01-02), counted once per event, with no dollar value. It counts from that
+    day on. Renaming the event in `site.js` would break it.
   - Lighthouse counts as an automated browser, so a plain run leaves the tag out. To measure with it (95 on the home
     page, 2027-01-02): `--chrome-flags="--headless=new --disable-blink-features=AutomationControlled --disable-features=HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,HttpsFirstModeV2 --host-resolver-rules=\"MAP playbeerleaguelegends.com 127.0.0.1:8788\""`
     on `http://playbeerleaguelegends.com/`, with `--blocked-url-patterns="*google-analytics.com*"`.
