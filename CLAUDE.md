@@ -223,13 +223,14 @@ owner's notes disagree, **ask the owner**.
 Plain static site, no framework. `npm run build` (`build.mjs`) renders `src/` → `dist/`.
 
 ```
-site.config.json      siteUrl, buttondownUsername (the ONE place), launch text, analyticsToken, googleTag, share text, "updated" dates for the sitemap
+site.config.json      siteUrl, buttondownUsername (the ONE place), launch text, analyticsToken, googleTag, contactEmail, share text, "updated" dates for the sitemap
 build.mjs             templating ({{var}}, <!-- include x.html a="b" -->), devlog, sitemap, RSS
 src/index.html        the single landing page (news line, hero, review, games, videos, career, parks, league/teams, gallery, band CTA, soundtrack, about, final CTA)
 src/_partials/        head (SEO/OG), header, footer (+ sticky phone CTA bar), sprite (SVG icons), signup (the form), feedback (optional survey), team (put your team in the game)
 src/_templates/       devlog index + post layouts, a video's page
 src/_data/videos.json the seven videos: each makes /videos/<slug>/ and its structured data
 src/faq/              /faq/: questions and answers
+src/privacy/          /privacy/: what the site saves, who gets it, how to have it deleted
 src/llms.txt          a plain-text summary for AI assistants; src/<32 hex>.txt is the IndexNow key (public on purpose)
 src/thanks/           /thanks/ (noindex): the conversion page
 src/poster.html       /poster (noindex, not in the sitemap): where the owner's printed poster's QR code lands
@@ -306,7 +307,7 @@ rename it (or accept a week of stale caches).
   (`<!-- include signup.html id="unique-id" variant="..." -->`; ids must be unique per page).
   The page sends the form id as `source` with the email; the Worker records each successful
   signup in D1 `signups` (source, status, country; no email) for the dashboard's "Where people
-  signed up". Ids in use: hero, mid, final, post, devlog, poster, video, faq; team = the team form's opt-in.
+  signed up". Ids in use: hero, mid, final, post, devlog, poster, video, faq, privacy; team = the team form's opt-in.
 - **/poster** (`src/poster.html`): the owner printed a poster whose QR code points to
   `https://playbeerleaguelegends.com/poster`. **Never move or rename it, and never redirect it
   away** (printed codes can't be updated). It's the signup first: crest, "Get on the list.", the
@@ -592,6 +593,11 @@ and that answer what people type in. Google says AI Overviews and AI Mode need n
   that visitor out for 15 minutes** (429, `ADMIN_FAIL_LIMIT`). /poster over http 301s to https.
 - **Dashboard**: CSP `default-src 'none'` with a fresh nonce for its one style block (never
   'unsafe-inline'), frame DENY, no-referrer, CORP/COOP, no-store, noindex.
+- **/privacy/** (owner approved it 2027-01-02; Google Analytics' terms require one) has to stay true. Anything that
+  changes what's saved, sent to someone else or kept in the browser changes that page in the same commit, with
+  `updated.privacy` in `site.config.json` (the date at its top). It promises: the list is only for news about the game,
+  never sold; an email first if that ever changes; and that the dev will show, fix or delete someone's data on request
+  (`contactEmail`, a mailbox at Proton).
 - **GitHub** (public repo): secret scanning + push protection, Dependabot alerts + security
   updates, private vulnerability reporting (`SECURITY.md`), ruleset "Protect main" (no
   force-push, no deletion). Review and merge Dependabot security PRs when they appear.

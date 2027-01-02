@@ -379,11 +379,11 @@ try {
   }
 
   // ---------- other pages ----------
-  for (const path of ["/devlog/", "/devlog/the-sign-up-sheet-is-open/", "/faq/", "/thanks/", "/definitely-not-a-page"]) {
+  for (const path of ["/devlog/", "/devlog/the-sign-up-sheet-is-open/", "/faq/", "/privacy/", "/thanks/", "/definitely-not-a-page"]) {
     const p = await newPage(path);
     await sleep(400);
     const info = await p.evaluate(() => ({ h1: document.querySelector("h1")?.textContent.trim(), forms: document.querySelectorAll(".js-signup").length, share: document.querySelectorAll(".js-copy").length, feedback: document.querySelectorAll(".js-feedback").length }));
-    const okShape = path === "/thanks/" ? info.share > 0 && info.feedback === 1 : /^\/(devlog|faq)/.test(path) ? info.forms === 1 : /Foul ball/.test(info.h1 || "");
+    const okShape = path === "/thanks/" ? info.share > 0 && info.feedback === 1 : /^\/(devlog|faq|privacy)/.test(path) ? info.forms === 1 : /Foul ball/.test(info.h1 || "");
     check(`${path} renders (${info.h1})`, info.h1 && okShape && p.errors.filter((e) => !(path.includes("definitely-not") && /404/.test(e))).length === 0, p.errors.join(" | "));
     await p.close();
   }
@@ -414,7 +414,7 @@ try {
     const [, , map] = await text("/sitemap.xml");
     const locs = [...map.matchAll(/<loc>https:\/\/playbeerleaguelegends\.com([^<]*)<\/loc>/g)].map((m) => m[1]);
     const gone = (await Promise.all(locs.map(async (u) => { const r = await fetch(BASE + u, { redirect: "manual", headers: { "user-agent": "bll-smoke-test bot" } }); return r.status === 200 && /content="index,follow"/.test(await r.text()) ? "" : u + " " + r.status; }))).filter(Boolean);
-    check("every page in the sitemap opens directly and can be indexed", locs.length >= 13 && links.every((l) => locs.includes(l)) && locs.includes("/faq/") && !gone.length, gone.join(", ") || locs.length);
+    check("every page in the sitemap opens directly and can be indexed", locs.length >= 13 && links.every((l) => locs.includes(l)) && locs.includes("/faq/") && locs.includes("/privacy/") && !gone.length, gone.join(", ") || locs.length);
     const [ls, lt, llms] = await text("/llms.txt");
     check("llms.txt is plain text about the game", ls === 200 && /^text\/plain/.test(lt) && /^# Beer League Legends/.test(llms) && !/\{\{/.test(llms), lt);
   } catch (err) {
@@ -500,7 +500,7 @@ try {
     const feedXml = await (await fetch(BASE + "/devlog/feed.xml")).text();
     const post = ((feedXml.match(/<link>([^<]*\/devlog\/[^<]+\/)<\/link>/) || [])[1] || "").replace(/^https?:\/\/[^/]+/, "");
     const violations = {};
-    for (const path of ["/", "/poster", "/thanks/", "/faq/", "/videos/trailer-2/", "/devlog/", post, "/not-a-page"].filter(Boolean)) {
+    for (const path of ["/", "/poster", "/thanks/", "/faq/", "/privacy/", "/videos/trailer-2/", "/devlog/", post, "/not-a-page"].filter(Boolean)) {
       const p = await newPage(path);
       await sleep(1500);
       await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -509,7 +509,7 @@ try {
       if (v.length) violations[path] = v;
       await p.close();
     }
-    check("security: no page breaks the Content-Security-Policy (home, poster, thanks, questions, a video, devlog, a post, 404)", Object.keys(violations).length === 0, JSON.stringify(violations));
+    check("security: no page breaks the Content-Security-Policy (home, poster, thanks, questions, privacy, a video, devlog, a post, 404)", Object.keys(violations).length === 0, JSON.stringify(violations));
   } catch (err) {
     check("security headers and CSP", false, String(err && err.message));
   }

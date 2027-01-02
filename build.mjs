@@ -46,6 +46,7 @@ const vars = {
   videoList: videos.map((v) => `- [${v.title}](${config.siteUrl}${videoUrl(v)}): ${v.time} long`).join("\n"),
   buttondownAction: `https://buttondown.com/api/emails/embed-subscribe/${config.buttondownUsername}`,
   year: String(now.getFullYear()),
+  privacyDate: new Date(`${config.updated.privacy}T12:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }),
   cssHash: await hashOf("css/site.css"),
   jsHash: await hashOf("js/site.js"),
   build: commit,
@@ -305,6 +306,7 @@ const urls = [
   { loc: "/faq/", lastmod: config.updated.faq },
   ...videos.map((v) => ({ loc: videoUrl(v), lastmod: config.updated.videos })),
   { loc: "/devlog/", lastmod: posts[0]?.date || config.updated.home },
+  { loc: "/privacy/", lastmod: config.updated.privacy },
   ...posts.map((p) => ({ loc: p.url, lastmod: p.updated || p.date })),
 ];
 await writeFile(

@@ -211,7 +211,7 @@ try {
   if (git("rev-parse --is-shallow-repository") === "false") {
     const now = new Date();
     const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    for (const [key, src] of Object.entries({ home: "src/index.html", faq: "src/faq/index.html", videos: "src/_data/videos.json" })) {
+    for (const [key, src] of Object.entries({ home: "src/index.html", faq: "src/faq/index.html", videos: "src/_data/videos.json", privacy: "src/privacy/index.html" })) {
       const changed = git(`status --porcelain -- ${src}`) ? today : git(`log -1 --format=%cs -- ${src}`);
       if (changed > config.updated[key]) errors.push(`site.config.json: "updated.${key}" is ${config.updated[key]}, but ${src} changed ${changed}`);
     }
@@ -225,7 +225,7 @@ try {
   for (const m of text.matchAll(/\]\(https:\/\/playbeerleaguelegends\.com(\/[^)]*)\)/g)) if (!(await resolveLocal(path.join(DIST, "llms.txt"), m[1]))) errors.push(`llms.txt: broken link ${m[1]}`);
 }
 
-for (const req of ["robots.txt", "llms.txt", "faq/index.html", "sitemap.xml", "favicon.ico", "img/og.jpg", "img/favicon-48.png", "img/logo-128.webp", "img/logo-420.webp", "img/logo-840.webp", "img/apple-touch-icon.png", "site.webmanifest", "404.html", "thanks/index.html", "devlog/index.html", "devlog/feed.xml", "_headers"]) {
+for (const req of ["robots.txt", "llms.txt", "faq/index.html", "privacy/index.html", "sitemap.xml", "favicon.ico", "img/og.jpg", "img/favicon-48.png", "img/logo-128.webp", "img/logo-420.webp", "img/logo-840.webp", "img/apple-touch-icon.png", "site.webmanifest", "404.html", "thanks/index.html", "devlog/index.html", "devlog/feed.xml", "_headers"]) {
   if (!(await exists(path.join(DIST, req)))) errors.push(`missing ${req}`);
 }
 
