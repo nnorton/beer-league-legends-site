@@ -224,7 +224,7 @@ Plain static site, no framework. `npm run build` (`build.mjs`) renders `src/` â†
 ```
 site.config.json      siteUrl, buttondownUsername (the ONE place), launch text, analyticsToken, share text
 build.mjs             templating ({{var}}, <!-- include x.html a="b" -->), devlog, sitemap, RSS
-src/index.html        the single landing page (news line, hero, review, games, career, parks, league/teams, gallery, band CTA, soundtrack, about, final CTA)
+src/index.html        the single landing page (news line, hero, review, games, videos, career, parks, league/teams, gallery, band CTA, soundtrack, about, final CTA)
 src/_partials/        head (SEO/OG), header, footer (+ sticky phone CTA bar), sprite (SVG icons), signup (the form), feedback (optional survey), team (put your team in the game)
 src/_templates/       devlog index + post layouts
 src/thanks/           /thanks/ (noindex): the conversion page
@@ -394,7 +394,7 @@ their own words. Only verified facts.
 
 ### Media
 
-- `bash tools/make-media.sh [trailer|trailer2|audio]` rebuilds everything from
+- `bash tools/make-media.sh [trailer|trailer2|videos|audio]` rebuilds everything from
   `assets/Beer League Legends Trailer v3.mp4` (1080x1350, 72 s; gameplay in the top
   1080x1080, captions in the band below) and, for audio, reads the game repo's
   soundtrack (read-only).
@@ -414,6 +414,15 @@ their own words. Only verified facts.
     `data-shape="tall"` for 9:16 (the dialog gets `.trailer--tall`); trailer 1 is 4:5. The
     owner's trailer names neighborhoods and shows the tournament's team count on screen; that's
     the owner's own video. Our copy around it still follows the rules here.
+  - Videos about the modes (owner, 2027-01-01: "Add these onto the website"): `season-mode`,
+    `career-mode`, `tournaments`, `create-your-team`, `fields-and-bars` (.mp4 and -poster.webp), from
+    `assets/Beer League Legends - <Name>.mp4` (1080x1920, 44-83 s, captions in the picture; 6-14 MB
+    on the site). They have their own section, `#videos`, after the modes list, and a `.watch-link` in
+    Career, Parks and Teams. They play in the trailers' player (`.js-trailer`, `data-title` names it).
+    The stills are picked by hand in make-media.sh, and the cards crop off the caption low in the
+    picture. The videos name neighborhoods, the game's bars, players and tournament sizes: that's the
+    owner's own video, as with trailer 2. Our stills and copy around them still follow the rules here.
+    A new version of a video needs a new file name (7-day cache). In the page's JSON-LD they're `subjectOf`.
   - Park pictures (owner, 2026-12-31: "Take screenshots from the game and put them in the
     website"): `node tools/park-shots.mjs [park ids]` runs the current game from a throwaway copy
     (cloned from GitHub into a temp folder, never the read-only folder; its own save folder, muted,

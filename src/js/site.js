@@ -528,8 +528,8 @@
     });
   }
 
-  /* trailers: one player for both; each link carries its video, poster and shape
-     (trailer 2 is vertical 9:16, data-shape="tall"; trailer 1 is 4:5) */
+  /* videos: one player for the trailers and the five about the modes; each link carries its
+     video, poster, name and shape (data-shape="tall" is vertical 9:16; trailer 1 is 4:5) */
   const td = $(".js-trailer-dialog");
   if (supportsDialog && td) {
     const tv = $(".js-trailer-video", td);
@@ -541,6 +541,7 @@
         tv.src = src;
       }
       td.classList.toggle("trailer--tall", a.dataset.shape === "tall");
+      td.setAttribute("aria-label", a.dataset.title ? a.dataset.title + " video" : "Beer League Legends trailer");
       if (video && !video.paused) video.pause();
       openDialog(td);
       tv.play().catch(() => {});

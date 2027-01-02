@@ -2,7 +2,7 @@
 # Builds every optimized media file the site serves from the large originals.
 #
 #   bash tools/make-media.sh            # everything
-#   bash tools/make-media.sh audio      # one group: trailer | trailer2 | audio
+#   bash tools/make-media.sh audio      # one group: trailer | trailer2 | videos | audio
 #
 # The loop behind the crest: tools/hero-loop.mjs. Screenshots: tools/gallery-shots.mjs, tools/park-shots.mjs.
 #
@@ -11,6 +11,8 @@
 #                                                top 1080x1080, caption band below
 #   assets/Beer League Legends Trailer 2.mp4    1080x1920 (9:16), 2:08 (trailer 2, Dec 27 2026;
 #                                                the owner's file was "Keep the Majors - Chicago Cut")
+#   assets/Beer League Legends - <name>.mp4     1080x1920, 44-83 s, captions in the picture: the
+#                                                owner's five videos about the modes (Jan 1 2027)
 # Soundtrack clips and album covers are read (read-only!) from the game repo, as the
 # owner directed for the soundtrack teaser. Nothing is ever written there.
 #
@@ -55,6 +57,25 @@ if [[ $WHAT == all || $WHAT == trailer2 ]]; then
   # Poster: the end card at 2:05.5 (the crest, FEBRUARY 2027 and the tagline).
   $FF -ss 125.5 -i "$TRAILER2" -vf "scale=720:1280:flags=lanczos" -frames:v 1 -c:v libwebp -quality 78 "$OUT/video/trailer-2-poster.webp"
   $FF -ss 125.5 -i "$TRAILER2" -vf "scale=720:1280:flags=lanczos" -frames:v 1 -q:v 4 "$OUT/video/trailer-2-poster.jpg"
+fi
+
+if [[ $WHAT == all || $WHAT == videos ]]; then
+  echo "== the five videos about the modes (click to play, with sound) and a still from each"
+  # Each still is picked by hand: no caption, no neighborhood, no bar's name, no Duck Boy's name.
+  while read -r at name title; do
+    [[ -z $at ]] && continue
+    IN="assets/Beer League Legends - $title.mp4"
+    $FF -ss "$at" -i "$IN" -vf "scale=720:1280:flags=lanczos" -frames:v 1 -c:v libwebp -quality 78 -compression_level 6 "$OUT/video/$name-poster.webp"
+    $FF -i "$IN" -vf "scale=720:1280:flags=lanczos" -c:v libx264 -threads 6 -preset slow -crf 25 -maxrate 2600k -bufsize 5200k \
+      -profile:v high -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k -map_metadata -1 "$OUT/video/$name.mp4" &
+  done <<'EOF'
+34.5 season-mode       Season Mode
+7.0  career-mode       Career Mode
+45.5 tournaments       Tournaments
+20.5 create-your-team  Create Your Team
+15.1 fields-and-bars   Fields and Bars
+EOF
+  wait
 fi
 
 if [[ $WHAT == all || $WHAT == audio ]]; then

@@ -247,8 +247,23 @@ try {
   check("trailer 1 still plays from the gallery, in its 4:5 player", st.open && !st.tall && /\/trailer\.mp4$/.test(st.src) && /\/trailer-poster\.webp$/.test(st.poster) && !st.paused && Math.abs(st.ratio - 0.8) < 0.01, JSON.stringify(st));
   await page.keyboard.press("Escape");
   await sleep(200);
-  const sizes = await page.evaluate(() => Promise.all(["/media/video/trailer-2.mp4", "/media/video/trailer.mp4"].map((u) => fetch(u, { method: "HEAD" }).then((r) => `${r.status} ${r.headers.get("content-type")}`))));
-  check("both trailer files are served as video", sizes.every((s) => /^200 video\/mp4/.test(s)), sizes.join(", "));
+  // the five videos about the modes: each card plays its own in the tall player, and so do the links in the sections
+  const modeLinks = await page.$$(".videos a.js-trailer, a.watch-link.js-trailer");
+  const played = [];
+  for (const link of modeLinks) {
+    const want = await link.evaluate((el) => { el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }); return { href: el.getAttribute("href"), title: el.dataset.title }; });
+    await link.click();
+    await page.waitForFunction(() => { const v = document.querySelector(".js-trailer-video"); return v.readyState >= 2 && !v.paused && v.currentTime > 0; }, { timeout: 8000 }).catch(() => {});
+    const got = await trailerState();
+    const label = await page.$eval(".js-trailer-dialog", (d) => d.getAttribute("aria-label"));
+    const ok = got.open && got.tall && !got.paused && got.src.endsWith(want.href) && got.poster === want.href.replace(".mp4", "-poster.webp") && label === want.title + " video" && Math.abs(got.ratio - 0.5625) < 0.01;
+    played.push(ok ? "ok" : JSON.stringify({ want, got, label }));
+    await page.keyboard.press("Escape");
+    await sleep(150);
+  }
+  check("all five mode videos play from their cards, and three from their sections", played.length === 8 && played.every((p) => p === "ok"), played.join(", "));
+  const sizes = await page.evaluate(() => Promise.all([...new Set([...document.querySelectorAll("a.js-trailer")].map((a) => a.getAttribute("href")))].map((u) => fetch(u, { method: "HEAD" }).then((r) => `${r.status} ${r.headers.get("content-type")}`))));
+  check("the trailers and the five mode videos are served as video", sizes.length === 7 && sizes.every((s) => /^200 video\/mp4/.test(s)), sizes.join(", "));
   st = await page.evaluate(() => { const a = [...document.querySelectorAll("#teams .league-col li")].find((li) => /^Duck Boys/.test(li.textContent.trim()))?.querySelector("a"); return a && { href: a.getAttribute("href"), target: a.target, rel: a.rel, text: a.textContent }; });
   check("the Duck Boys link to their Instagram from the league list (new tab)", st && st.href === "https://www.instagram.com/duckboyssoftball/" && st.target === "_blank" && /noopener/.test(st.rel) && /@duckboyssoftball/.test(st.text), JSON.stringify(st));
 

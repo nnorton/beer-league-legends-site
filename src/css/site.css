@@ -396,6 +396,38 @@ button { cursor: pointer; }
   .career { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 56px; }
 }
 
+/* ---------- videos ---------- */
+.videos { display: grid; gap: 16px; }
+.video-card a { display: block; text-decoration: none; color: inherit; }
+/* the stills are 9:16 with the video's caption low in the picture: show the part above it */
+.video-view { position: relative; display: block; overflow: hidden; border-radius: 10px; border: 1px solid var(--line); background: #000; }
+.video-view img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 12%; transition: transform .35s ease; }
+.video-card a:hover img { transform: scale(1.04); }
+.video-play { position: absolute; left: 50%; top: 29%; display: grid; place-items: center; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; border: 2px solid var(--white); background: rgba(8, 11, 17, .72); color: var(--white); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+.video-play svg { width: 20px; height: 20px; margin-left: 3px; }
+.video-card a:hover .video-play { border-color: var(--gold); color: var(--gold); }
+.video-time { position: absolute; right: 10px; bottom: 10px; padding: 2px 8px; border-radius: 6px; background: rgba(0, 0, 0, .72); color: #fff; font: 700 .95rem var(--f-cond); letter-spacing: .06em; }
+.video-card h3 { margin-top: 12px; font: 700 1.32rem/1.1 var(--f-cond); text-transform: uppercase; color: var(--white); }
+.video-card a:hover h3 { color: var(--gold); }
+.video-card p { margin-top: 6px; color: var(--muted); }
+.videos-hint { display: none; }
+@media (max-width: 719px) { /* a swipeable row, like the parks */
+  .videos {
+    grid-auto-flow: column; grid-auto-columns: min(62%, 260px); overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-inline: 20px;
+    margin-inline: -20px; padding: 2px 20px 14px;
+    scrollbar-width: thin; scrollbar-color: rgba(255, 209, 51, .5) transparent;
+  }
+  .video-card { scroll-snap-align: start; }
+  .videos-hint { display: block; margin: -6px 0 12px; font: 700 .88rem var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+}
+@media (min-width: 720px) { .videos { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.watch-link { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 10px; color: var(--white); font: 700 1.1rem var(--f-cond); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
+.watch-link svg { flex: none; width: 32px; height: 32px; padding: 8px 7px 8px 9px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .5); }
+.watch-link:hover { color: var(--gold); }
+.watch-link:hover svg { border-color: var(--gold); }
+.watch-link-time { margin-left: 4px; white-space: nowrap; color: var(--muted); font-weight: 600; }
+
 /* ---------- parks ---------- */
 .parks { display: grid; gap: 16px; }
 .park { display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; }
