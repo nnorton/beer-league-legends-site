@@ -513,7 +513,7 @@ and that answer what people type in. Google says AI Overviews and AI Mode need n
   the sitemap itself: it was sent to Search Console on 2027-01-02 (a Domain property in the owner's Google account), so
   nothing needs doing there after a change. **Never delete the `google-site-verification` TXT record**: it's what proves ownership.
 - **Bing Webmaster Tools** (owner, 2027-01-02): the site was added by hand and is proved by `src/BingSiteAuth.xml`, not by an import from
-  Search Console, because the owner signed in with a personal account and wants to move it to a Courtesy Fowl account later. **Never delete
+  Search Console, because the owner signed in with a personal account and wants to move it to a company account later. **Never delete
   that file** while the account in it is in use (check.mjs requires it). To move: add the company account as an administrator in Bing (or have it
   add the site itself and put its code on a second `<user>` line), check that it works, and only then take the personal one out.
 - Don't add thin pages to chase searches (one per park, one per keyword): Google treats that as spam.
