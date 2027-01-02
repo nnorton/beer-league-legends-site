@@ -15,6 +15,7 @@ Beer League Legends is a video game about rec league slowpitch softball. It come
 
 - [Home page]({{siteUrl}}/): what's in the game, the parks, the teams, screenshots and the email sign-up
 - [Questions and answers]({{siteUrl}}/faq/): release date, what it runs on, 16-inch softball, adding a team
+- [What is 16-inch softball?]({{siteUrl}}/16-inch-softball/): where it came from, why there are no gloves, and how it's different from 12-inch
 - [Devlog]({{siteUrl}}/devlog/): what's been added to the game and when
 
 ## Videos

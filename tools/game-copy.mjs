@@ -84,9 +84,9 @@ export function play({ name, size, file, args, fast = false }) {
   });
 }
 
-/** One RAW picture to a WebP, `w` pixels wide. */
-export function webp(file, out, w, quality) {
+/** One RAW picture to a WebP, `w` pixels wide. `crop` is ffmpeg's "width:height:x:y". */
+export function webp(file, out, w, quality, crop) {
   mkdirSync(path.dirname(out), { recursive: true });
-  execFileSync("ffmpeg", ["-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-i", path.join(RAW, file), "-vf", `scale=${w}:-2:flags=lanczos`,
+  execFileSync("ffmpeg", ["-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-i", path.join(RAW, file), "-vf", `${crop ? `crop=${crop},` : ""}scale=${w}:-2:flags=lanczos`,
     "-frames:v", "1", "-c:v", "libwebp", "-quality", String(quality), "-compression_level", "6", out]);
 }

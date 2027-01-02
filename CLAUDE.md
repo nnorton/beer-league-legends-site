@@ -89,7 +89,8 @@ owner's notes disagree, **ask the owner**.
     "very minor": don't feature it on the site, 2026-12-21.)
   - 16": big white 16" ball that dies off the bat (strongest hitters top out in the high
     80s mph) and goes soft as the game goes on ("gone to mush"), no gloves, barehanded
-    catches can dislocate a finger. Also called clincher or Chicago ball (owner, 2026-12-26).
+    catches can dislocate a finger. Also called mushball or Chicago ball. **Don't say "clincher"**: it's
+    Rawlings' registered trademark for softballs (checked 2027-01-02, when the owner asked for a legal pass).
   - **Never state a base distance** for either rule set (the owner, 2026-12-21: "remove
     the bases distance description from the website. It's not accurate"). check.mjs bans it.
 - Settings: innings, home run limit, run rule, league time limit; Chirps and Drinking
@@ -230,6 +231,7 @@ src/_partials/        head (SEO/OG), header, footer (+ sticky phone CTA bar), sp
 src/_templates/       devlog index + post layouts, a video's page
 src/_data/videos.json the seven videos: each makes /videos/<slug>/ and its structured data
 src/faq/              /faq/: questions and answers
+src/16-inch-softball/ /16-inch-softball/: what 16-inch softball is, with pictures from the game
 src/privacy/          /privacy/: what the site saves, who gets it, how to have it deleted
 src/llms.txt          a plain-text summary for AI assistants; src/<32 hex>.txt is the IndexNow key (public on purpose)
 src/thanks/           /thanks/ (noindex): the conversion page
@@ -307,7 +309,7 @@ rename it (or accept a week of stale caches).
   (`<!-- include signup.html id="unique-id" variant="..." -->`; ids must be unique per page).
   The page sends the form id as `source` with the email; the Worker records each successful
   signup in D1 `signups` (source, status, country; no email) for the dashboard's "Where people
-  signed up". Ids in use: hero, mid, final, post, devlog, poster, video, faq, privacy; team = the team form's opt-in.
+  signed up". Ids in use: hero, mid, final, post, devlog, poster, video, faq, privacy, guide and guide-end; team = the team form's opt-in.
 - **/poster** (`src/poster.html`): the owner printed a poster whose QR code points to
   `https://playbeerleaguelegends.com/poster`. **Never move or rename it, and never redirect it
   away** (printed codes can't be updated). It's the signup first: crest, "Get on the list.", the
@@ -444,6 +446,8 @@ their own words. Only verified facts.
     1080 + 540 WebP. New pictures get new names: raise `VERSION` there, update `index.html` (the
     gallery and the career section) and `poster.html`, delete the old files. Nothing on screen may show a
     Duck Boy's name, a neighborhood, a local league or a real bar, so they're staged with made-up teams.
+  - /16-inch-softball/ uses three more from the same tool: `ball-12` and `ball-16` (the same batter with each ball; the catcher has a
+    glove in one and bare hands in the other, so pick two takes of the same batter) and `big-ball` (wide, for the top of the page).
   - Audio: six 30 s MP3 clips + covers.
     In a cloud session: `GAME_REPO=/home/user/slowpitch-sim bash tools/make-media.sh audio`.
 - `node tools/make-images.mjs` makes the crest logo WebPs, `og.jpg` and the icons from the
@@ -493,9 +497,14 @@ and that answer what people type in. Google says AI Overviews and AI Mode need n
   thing, and never one that opens in a pop-up. The home page's links still open the pop-up player.
 - **/faq/** answers questions in plain sentences. Only facts from this file. The price, the store and consoles
   aren't on it because the owner hasn't said. Google dropped FAQ results in May 2026, so there's no FAQPage markup.
+- **/16-inch-softball/** explains the real game to people who search for it. Its history comes from WBEZ, ABC7, Salon and the
+  Hall of Fame's own site, and only says what two of them agree on. It names no living or recent person (the columnist who
+  sued over gloves is "a newspaper columnist"), no brand and no rules organization, and says we're not connected with the
+  places it links to. Keep it that way.
 - **Structured data** is built in `build.mjs`: WebSite (the site name in results), Organization and VideoGame on
   the home page, VideoObject on the video pages, BlogPosting on devlog posts. It only says what the page says.
   **Never mark up my mom's five stars as a review or rating** (check.mjs bans it): it would be a fake review.
+- The sitemap also lists each video (`<video:video>`), so Google can find them.
 - **Sitemap dates are real**: `updated` in `site.config.json` (home, faq, videos), and a post's `date` or optional
   `updated:`. check.mjs fails when a page changed after its date. The park count on other pages is `{{parkCount}}`.
 - **Crawlers:** everyone is let in, AI training bots included (being known helps the list). `llms.txt` is a courtesy:
@@ -557,7 +566,9 @@ and that answer what people type in. Google says AI Overviews and AI Mode need n
   - The container is set to pick up emails typed into forms (a setting in the owner's Google account). Tested
     2027-01-02 with ads denied: no email leaves the page, plain or hashed. Test again before ever granting `ad_user_data`.
   - Custom HTML tags added in Tag Manager won't run: they need 'unsafe-inline', which check.mjs bans.
-  - Signups = page views of `/thanks/`, as in Cloudflare's.
+  - Signups = page views of `/thanks/`, as in Cloudflare's. `site.js` also sends three events: `sign_up` (`method` = the form's id; not
+    for somebody already on the list), `team_sign_up`, and `video_start` (`video_title` = the file's name, once a page). Never put
+    anything a visitor typed in an event.
   - Lighthouse counts as an automated browser, so a plain run leaves the tag out. To measure with it (95 on the home
     page, 2027-01-02): `--chrome-flags="--headless=new --disable-blink-features=AutomationControlled --disable-features=HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,HttpsFirstModeV2 --host-resolver-rules=\"MAP playbeerleaguelegends.com 127.0.0.1:8788\""`
     on `http://playbeerleaguelegends.com/`, with `--blocked-url-patterns="*google-analytics.com*"`.

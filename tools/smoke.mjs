@@ -379,11 +379,11 @@ try {
   }
 
   // ---------- other pages ----------
-  for (const path of ["/devlog/", "/devlog/the-sign-up-sheet-is-open/", "/faq/", "/privacy/", "/thanks/", "/definitely-not-a-page"]) {
+  for (const path of ["/devlog/", "/devlog/the-sign-up-sheet-is-open/", "/faq/", "/privacy/", "/16-inch-softball/", "/thanks/", "/definitely-not-a-page"]) {
     const p = await newPage(path);
     await sleep(400);
-    const info = await p.evaluate(() => ({ h1: document.querySelector("h1")?.textContent.trim(), forms: document.querySelectorAll(".js-signup").length, share: document.querySelectorAll(".js-copy").length, feedback: document.querySelectorAll(".js-feedback").length }));
-    const okShape = path === "/thanks/" ? info.share > 0 && info.feedback === 1 : /^\/(devlog|faq|privacy)/.test(path) ? info.forms === 1 : /Foul ball/.test(info.h1 || "");
+    const info = await p.evaluate(() => ({ h1: document.querySelector("h1")?.textContent.trim(), forms: document.querySelectorAll(".js-signup").length, ids: [...document.querySelectorAll(".js-signup")].map((f) => f.dataset.form).join(" "), wide: document.documentElement.scrollWidth > innerWidth, share: document.querySelectorAll(".js-copy").length, feedback: document.querySelectorAll(".js-feedback").length }));
+    const okShape = path === "/thanks/" ? info.share > 0 && info.feedback === 1 : path === "/16-inch-softball/" ? info.ids === "guide guide-end" && !info.wide : /^\/(devlog|faq|privacy)/.test(path) ? info.forms === 1 : /Foul ball/.test(info.h1 || "");
     check(`${path} renders (${info.h1})`, info.h1 && okShape && p.errors.filter((e) => !(path.includes("definitely-not") && /404/.test(e))).length === 0, p.errors.join(" | "));
     await p.close();
   }
@@ -414,7 +414,10 @@ try {
     const [, , map] = await text("/sitemap.xml");
     const locs = [...map.matchAll(/<loc>https:\/\/playbeerleaguelegends\.com([^<]*)<\/loc>/g)].map((m) => m[1]);
     const gone = (await Promise.all(locs.map(async (u) => { const r = await fetch(BASE + u, { redirect: "manual", headers: { "user-agent": "bll-smoke-test bot" } }); return r.status === 200 && /content="index,follow"/.test(await r.text()) ? "" : u + " " + r.status; }))).filter(Boolean);
-    check("every page in the sitemap opens directly and can be indexed", locs.length >= 13 && links.every((l) => locs.includes(l)) && locs.includes("/faq/") && locs.includes("/privacy/") && !gone.length, gone.join(", ") || locs.length);
+    check("every page in the sitemap opens directly and can be indexed", locs.length >= 13 && links.every((l) => locs.includes(l)) && locs.includes("/faq/") && locs.includes("/privacy/") && locs.includes("/16-inch-softball/") && !gone.length, gone.join(", ") || locs.length);
+    const inMap = [...map.matchAll(/<url><loc>[^<]*(\/videos\/[^<]+)<\/loc>(?:(?!<\/url>)[\s\S])*?<video:thumbnail_loc>https:\/\/playbeerleaguelegends\.com([^<]+)<[\s\S]*?<video:content_loc>https:\/\/playbeerleaguelegends\.com([^<]+)</g)];
+    const missing = (await Promise.all(inMap.flatMap((m) => [m[2], m[3]]).map(async (u) => ((await fetch(BASE + u, { method: "HEAD" })).ok ? "" : u)))).filter(Boolean);
+    check("the sitemap lists all seven videos, with files that exist", inMap.length === 7 && !missing.length, inMap.length + " " + missing.join(", "));
     const [ls, lt, llms] = await text("/llms.txt");
     check("llms.txt is plain text about the game", ls === 200 && /^text\/plain/.test(lt) && /^# Beer League Legends/.test(llms) && !/\{\{/.test(llms), lt);
   } catch (err) {
@@ -500,7 +503,7 @@ try {
     const feedXml = await (await fetch(BASE + "/devlog/feed.xml")).text();
     const post = ((feedXml.match(/<link>([^<]*\/devlog\/[^<]+\/)<\/link>/) || [])[1] || "").replace(/^https?:\/\/[^/]+/, "");
     const violations = {};
-    for (const path of ["/", "/poster", "/thanks/", "/faq/", "/privacy/", "/videos/trailer-2/", "/devlog/", post, "/not-a-page"].filter(Boolean)) {
+    for (const path of ["/", "/poster", "/thanks/", "/faq/", "/privacy/", "/16-inch-softball/", "/videos/trailer-2/", "/devlog/", post, "/not-a-page"].filter(Boolean)) {
       const p = await newPage(path);
       await sleep(1500);
       await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -509,7 +512,7 @@ try {
       if (v.length) violations[path] = v;
       await p.close();
     }
-    check("security: no page breaks the Content-Security-Policy (home, poster, thanks, questions, privacy, a video, devlog, a post, 404)", Object.keys(violations).length === 0, JSON.stringify(violations));
+    check("security: no page breaks the Content-Security-Policy (home, poster, thanks, questions, privacy, the 16-inch guide, a video, devlog, a post, 404)", Object.keys(violations).length === 0, JSON.stringify(violations));
   } catch (err) {
     check("security headers and CSP", false, String(err && err.message));
   }
@@ -535,6 +538,23 @@ try {
     check("google tag: a campaign link is passed on before the first page view", set && set[0] === "set" && set[1].campaign_source === "flyer" && set[1].campaign_medium === "print" && set[1].campaign_name === "bar-flyers" && js && js[0] === "js" && g.search === "", JSON.stringify({ set, js, search: g.search }));
     await p.evaluate(() => localStorage.removeItem("bll-attr"));
     await p.close();
+    // the events Analytics can't see by itself, and nothing a visitor typed in any of them
+    const e = await newPage("/");
+    const events = () => e.evaluate(() => window.dataLayer.filter((a) => a[0] === "event").map((a) => [a[1], a[2]]));
+    await e.evaluate(() => document.querySelector(".js-trailer").click());
+    await e.evaluate(() => { document.querySelector(".js-trailer-dialog").close(); document.querySelector(".js-trailer").click(); document.querySelector(".js-trailer-dialog").close(); });
+    const join = async (email) => { await e.$eval("#email-hero", (i, v) => { i.value = v; i.form.requestSubmit(); }, email); await sleep(700); };
+    await join("new-fan@example.com");
+    const sent = await events();
+    check("google tag: a video played once and a signup each send one event, with no email in them",
+      JSON.stringify(sent) === JSON.stringify([["video_start", { video_title: "trailer-2", video_provider: "site" }], ["sign_up", { method: "hero" }]]) && !/@/.test(JSON.stringify(await e.evaluate(() => window.dataLayer.map((a) => [...a])))), JSON.stringify(sent));
+    await e.close();
+    const a = await newPage("/");
+    await a.$eval("#email-hero", (i) => { i.value = "already@example.com"; i.form.requestSubmit(); });
+    await sleep(700);
+    check("google tag: somebody already on the list isn't counted as a new signup", await a.evaluate(() => !window.dataLayer.some((x) => x[1] === "sign_up")));
+    await a.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+    await a.close();
   } catch (err) {
     check("google tag", false, String(err && err.message));
   }

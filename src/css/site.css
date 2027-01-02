@@ -714,6 +714,53 @@ dialog::backdrop { background: rgba(4, 6, 10, .92); }
 .post-cta { max-width: 720px; margin: 0 auto 64px; padding: 24px 20px; border-radius: 12px; background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-top: 3px solid var(--gold); }
 .post-cta h2 { font: 700 1.7rem/1.05 var(--f-cond); text-transform: uppercase; color: var(--white); margin-bottom: 14px; }
 .faq h2 { color: var(--white); }
+/* /16-inch-softball/: built from the home page's cards, band and sections, with a picture across the top */
+.guide-hero { position: relative; isolation: isolate; overflow: hidden; }
+.guide-hero-img { width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; object-position: 100% 50%; -webkit-mask: linear-gradient(#000 74%, transparent); mask: linear-gradient(#000 74%, transparent); }
+.guide-hero-copy { position: relative; margin-top: -44px; }
+.guide-hero h1 { max-width: 8em; font: 700 clamp(2.9rem, 12vw, 5.4rem)/.94 var(--f-cond); text-transform: uppercase; color: var(--white); text-wrap: balance; text-shadow: 0 2px 18px rgba(0, 0, 0, .6); }
+.guide-lede { max-width: 34em; margin-top: 14px; font-size: 1.15rem; text-shadow: 0 1px 10px rgba(0, 0, 0, .8); }
+.game--pic { padding-top: 0; }
+.game-pic { position: relative; margin: 0 -22px 20px; }
+.game-pic img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.game--pic .game-ball { top: auto; bottom: -34px; }
+.game--pic .game-title { margin-bottom: 16px; }
+.game--pic .specs { margin-bottom: 0; }
+.guide-note { margin-top: 16px; color: var(--muted); font-size: .98rem; }
+.guide-pair { display: grid; gap: 18px; }
+.guide-panel { position: relative; padding: 24px 22px; border-radius: 12px; border: 1px solid var(--line); border-top: 4px solid var(--green); background: linear-gradient(180deg, var(--panel-2), var(--panel)); }
+.guide-panel h3 { font: 700 clamp(1.6rem, 5vw, 2.1rem)/1.05 var(--f-cond); text-transform: uppercase; color: var(--white); }
+.guide-panel p:last-child { margin-top: 12px; color: var(--muted); }
+.guide-big { height: 96px; font: 700 7rem/96px var(--f-cond); letter-spacing: .01em; color: var(--gold); }
+.guide-panel-ball { width: 96px; height: 96px; transform: rotate(-18deg); }
+.guide-big + h3, .guide-panel-ball + h3 { margin-top: 18px; }
+.guide-pair .park h3 + p { margin-top: 8px; }
+.mush { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; text-align: center; }
+.mush li { display: flex; flex-direction: column; align-items: center; }
+.mush svg { width: min(78%, 190px); height: auto; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .5)); transform-origin: 50% 100%; }
+.mush li:nth-child(2) svg { transform: scale(1.04, .88) rotate(8deg); }
+.mush li:nth-child(3) svg { transform: scale(1.1, .68) rotate(-5deg); }
+.mush-when { margin-top: 16px; font: 600 .95rem var(--f-cond); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.mush-how { font: 700 clamp(1.3rem, 5vw, 2.1rem)/1.1 var(--f-cond); text-transform: uppercase; color: var(--white); }
+.guide-split { display: grid; gap: 28px; }
+.guide-split .section-head { margin-bottom: 20px; }
+.guide-text p + p { margin-top: 14px; }
+.guide-more { margin-top: 20px; font-weight: 600; }
+.guide-sources { max-width: 820px; margin: 26px auto 0; color: var(--muted); font-size: .98rem; text-align: center; }
+@media (min-width: 780px) {
+  .guide-hero { display: flex; align-items: center; min-height: min(80vh, 600px); padding: 56px 0; }
+  .guide-hero-img { position: absolute; inset: 0; z-index: -2; height: 100%; aspect-ratio: auto; object-position: 50% 38%; -webkit-mask: none; mask: none; }
+  .guide-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 78%, var(--bg)), linear-gradient(90deg, rgba(8, 11, 17, .92) 0, rgba(8, 11, 17, .78) 34%, transparent 62%); }
+  .guide-hero-copy { margin-top: 0; }
+  .guide-lede { max-width: min(27em, 46vw); }
+  .guide-hero h1 { max-width: min(8em, 50vw); font-size: clamp(3.4rem, 7vw, 5.4rem); }
+  .game-pic { margin-inline: -30px; }
+  .guide-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guide-panel { padding: 30px; }
+}
+@media (min-width: 1500px) { .guide-hero { min-height: min(80vh, 700px); } .guide-hero-img { object-position: 50% 50%; } }
+@media (min-width: 900px) { .guide-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; } }
+.game-more { margin-top: 16px; font-weight: 600; }
 .boxscore-more { margin-top: 12px; font-size: 1.05rem; font-weight: 600; }
 /* a video's own page: the video beside the words and the signup on wide screens */
 .watch { padding: 36px 0 64px; display: grid; gap: 22px; }

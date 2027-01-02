@@ -5,7 +5,7 @@
 //   node tools/gallery-shots.mjs --keep             # write the ones last taken to src/media/gallery/<name>-<VERSION>-{540,1080}.webp
 //
 // The game plays a fresh at-bat every time, so no two runs are the same: --try until they're good, then --keep.
-// The swing is taken six times (square-it-up.png, square-it-up_2.png ...): copy the best over the first.
+// The swings and the pitch are taken six times (square-it-up.png, square-it-up_2.png ...): copy the best over the first.
 // Media is cached for a week, so new pictures get new names: raise VERSION, update index.html and
 // poster.html, and delete the old files.
 // Look at every picture before it goes on the site: no Duck Boy's name, no neighborhood, no league
@@ -17,7 +17,7 @@ import { play, prepare, swap, teamId, webp } from "./game-copy.mjs";
 const VERSION = 2;
 const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../src/media/gallery");
 
-// name: { park, field (in the field), bat (at the plate), at: the moment (the ceremonies), ui: HUD size, cam: [camera, looks at, field of view] }
+// name: { size, widths and crop (when it isn't the gallery's square), park, field (in the field), bat (at the plate), at: the moment (the ceremonies), ui: HUD size, cam: [camera, looks at, field of view] }
 const SHOTS = {
   "under-the-lights": { part: "above", park: "clarendon", field: "The Stepdads", bat: "The Swamp Donkeys", cam: [[-9, 16, 27], [2, 3, -30], 56] },
   "square-it-up": { part: "swing", park: "eckhart1", field: "12 Inches Combined", bat: "Cream Team", cam: [[2.6, 1.25, -3.3], [-0.1, 1.45, 0.4], 46] },
@@ -26,6 +26,10 @@ const SHOTS = {
   "dive": { part: "dive", park: "grant13", field: "The Incredibles", bat: "Cream Team", rules: "chicago_16" },
   "arc-check": { part: "arc", park: "welles2", field: "The Incredibles", bat: "Cream Team", ui: 1.45 },
   "hall-of-fame": { part: "hall", field: "The Stepdads", bat: "The Swamp Donkeys", at: 20.8, zoom: 0.86 },
+  // for /16-inch-softball/: the same swing with each ball (catcher with and without a glove), and the big ball up close
+  "ball-12": { part: "swing", park: "forest1", field: "The Incredibles", bat: "Cream Team", size: "1440x1080", crop: "1080:810:0:190", cam: [[2.5, 1.2, -3.1], [-0.72, 1.0, 0.4], 42] },
+  "ball-16": { part: "swing", park: "forest1", field: "The Incredibles", bat: "Cream Team", rules: "chicago_16", size: "1440x1080", crop: "1080:810:0:190", cam: [[2.5, 1.2, -3.1], [-0.72, 1.0, 0.4], 42] },
+  "big-ball": { part: "pitch", park: "grant13", field: "The Incredibles", bat: "Cream Team", rules: "chicago_16", size: "1920x1080", widths: [1600, 960], cam: [[0.45, -0.12, 1.15], [-0.12, 0.1, 0], 50] },
   "champions": { part: "champions", field: "The Swamp Donkeys", bat: "The Stepdads", at: 19.4, zoom: 0.92 },
 };
 
@@ -62,6 +66,14 @@ func _site_shot(dir: String) -> void:
 							and absf(float(director.swing.get("arrive_t", 0.0)) - director.contact_t) < 0.03 and director.flight_t >= director.contact_t - 0.017:
 						break
 				await _site_look(o, file if k == 1 else file.replace(".png", "_%d.png" % k), false, director.batter_fig.global_position)
+				await _wait_state([GameDirector.S.PRE_PITCH], 60.0)
+		"pitch":
+			director.autopilot = true
+			_on_start("game", {"settings": s, "user_side": 0})
+			for k in range(1, 7):
+				await _wait_state([GameDirector.S.FLIGHT], 60.0)
+				await _wait_secs(0.06 * k)
+				await _site_look(o, file if k == 1 else file.replace(".png", "_%d.png" % k), false, director.ball.global_position)
 				await _wait_state([GameDirector.S.PRE_PITCH], 60.0)
 		"cheers":
 			_on_start("game", {"settings": s, "user_side": 0})
@@ -167,18 +179,19 @@ if (!keep) prepare((main) => {
 });
 
 const take = async (name) => {
-  const { part, park, field, bat, rules, at, ui, cam, zoom } = SHOTS[name];
+  const { part, park, field, bat, rules, at, ui, cam, zoom, size = "1080x1080" } = SHOTS[name];
   const home = teamId(field), away = teamId(bat);
   const common = [...(park ? [`--park=${park}`] : []), `--home=${home}`, `--away=${away}`, ...(rules ? [`--rules=${rules}`] : [])];
   const own = part === "arc" ? ["--shots-only=training", `--ui-scale=${ui}`] : part === "dive" ? ["--shots-only=layouts", "--want=dive"]
     : [`--site=${JSON.stringify({ name, part, home, away, ui, cam, zoom, at: at && [at, at - 0.6, at + 0.6] })}`];
-  await play({ name, size: "1080x1080", file: file(name), args: [...own, ...common], fast: part !== "arc" && part !== "dive" });
+  await play({ name, size, file: file(name), args: [...own, ...common], fast: part !== "arc" && part !== "dive" });
 };
 
 if (keep) {
   for (const n of names) {
-    webp(file(n), path.join(OUT, `${n}-${VERSION}-1080.webp`), 1080, 82);
-    webp(file(n), path.join(OUT, `${n}-${VERSION}-540.webp`), 540, 78);
+    const [big, small] = SHOTS[n].widths || [1080, 540];
+    webp(file(n), path.join(OUT, `${n}-${VERSION}-${big}.webp`), big, 82, SHOTS[n].crop);
+    webp(file(n), path.join(OUT, `${n}-${VERSION}-${small}.webp`), small, 78, SHOTS[n].crop);
   }
 } else for (let i = 0; i < names.length; i += 5) {
   const done = await Promise.allSettled(names.slice(i, i + 5).map(take));

@@ -32,6 +32,7 @@ const BANNED = [
   /\bteams so far\b/i,
   // playoffs and the Shirt Game are fine, but not the format (owner, 2026-12-23: it may expand)
   /semi-?final/i, /quarter-?final/i, /\btop (two|four|eight|2|4|8)\b/i, /\bsix[- ]games?\b/i,
+  /\bclinchers?\b/i, // Rawlings' registered trademark for softballs, so never a name for the game
   /<dt>\s*Bases\s*<\/dt>/i, /\b\d{2}\s*-?\s*(ft|feet|foot|')\.?\s*(base|bases|basepaths?)\b/i, /\bbases?\s*(are|at)?\s*\d{2}\s*(ft|feet)\b/i,
 ];
 const MAX_FILE = 25 * 1024 * 1024;
@@ -211,7 +212,7 @@ try {
   if (git("rev-parse --is-shallow-repository") === "false") {
     const now = new Date();
     const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    for (const [key, src] of Object.entries({ home: "src/index.html", faq: "src/faq/index.html", videos: "src/_data/videos.json", privacy: "src/privacy/index.html" })) {
+    for (const [key, src] of Object.entries({ home: "src/index.html", faq: "src/faq/index.html", videos: "src/_data/videos.json", privacy: "src/privacy/index.html", guide: "src/16-inch-softball/index.html" })) {
       const changed = git(`status --porcelain -- ${src}`) ? today : git(`log -1 --format=%cs -- ${src}`);
       if (changed > config.updated[key]) errors.push(`site.config.json: "updated.${key}" is ${config.updated[key]}, but ${src} changed ${changed}`);
     }
@@ -225,7 +226,7 @@ try {
   for (const m of text.matchAll(/\]\(https:\/\/playbeerleaguelegends\.com(\/[^)]*)\)/g)) if (!(await resolveLocal(path.join(DIST, "llms.txt"), m[1]))) errors.push(`llms.txt: broken link ${m[1]}`);
 }
 
-for (const req of ["robots.txt", "llms.txt", "faq/index.html", "privacy/index.html", "sitemap.xml", "favicon.ico", "img/og.jpg", "img/favicon-48.png", "img/logo-128.webp", "img/logo-420.webp", "img/logo-840.webp", "img/apple-touch-icon.png", "site.webmanifest", "404.html", "thanks/index.html", "devlog/index.html", "devlog/feed.xml", "_headers"]) {
+for (const req of ["robots.txt", "llms.txt", "faq/index.html", "privacy/index.html", "16-inch-softball/index.html", "sitemap.xml", "favicon.ico", "img/og.jpg", "img/favicon-48.png", "img/logo-128.webp", "img/logo-420.webp", "img/logo-840.webp", "img/apple-touch-icon.png", "site.webmanifest", "404.html", "thanks/index.html", "devlog/index.html", "devlog/feed.xml", "_headers"]) {
   if (!(await exists(path.join(DIST, req)))) errors.push(`missing ${req}`);
 }
 

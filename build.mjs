@@ -40,13 +40,16 @@ const parkCount = String((await readFile(path.join(SRC, "index.html"), "utf8")).
 const videos = JSON.parse(await readFile(path.join(SRC, "_data", "videos.json"), "utf8"));
 const videoUrl = (v) => `/videos/${v.slug}/`;
 
+const longDate = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+
 const vars = {
   ...config,
   parkCount,
   videoList: videos.map((v) => `- [${v.title}](${config.siteUrl}${videoUrl(v)}): ${v.time} long`).join("\n"),
   buttondownAction: `https://buttondown.com/api/emails/embed-subscribe/${config.buttondownUsername}`,
   year: String(now.getFullYear()),
-  privacyDate: new Date(`${config.updated.privacy}T12:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }),
+  privacyDate: longDate(config.updated.privacy),
+  guideDate: longDate(config.updated.guide),
   cssHash: await hashOf("css/site.css"),
   jsHash: await hashOf("js/site.js"),
   build: commit,
@@ -139,6 +142,18 @@ const pageDefaults = {
   ogImage: `${config.siteUrl}/img/og.jpg`,
   ogImageAlt: "Beer League Legends: a batter squares one up under the lights. Coming February 2027.",
   homeJsonLd: ld([website, organization, game]),
+  guideJsonLd: ld([
+    {
+      "@type": "Article", "@id": abs("/16-inch-softball/#article"),
+      headline: "What is 16-inch softball?",
+      url: abs("/16-inch-softball/"), mainEntityOfPage: abs("/16-inch-softball/"),
+      datePublished: noon("2027-01-02"), dateModified: noon(config.updated.guide),
+      image: [abs("/media/gallery/big-ball-2-1600.webp"), abs("/media/gallery/ball-16-2-1080.webp"), abs("/media/gallery/dive-2-1080.webp")],
+      author: { "@type": "Organization", name: config.siteName, url: abs("/") },
+      publisher: ORG, isPartOf: SITE, inLanguage: "en-US",
+    },
+    breadcrumbs([[config.siteName, "/"], ["What is 16-inch softball?", "/16-inch-softball/"]]),
+  ]),
 };
 
 // ---------- copy / render src ----------
@@ -303,17 +318,29 @@ await writeFile(path.join(DIST, "devlog", "feed.xml"), rss);
 // ignores priority altogether), so it comes from site.config.json "updated", not the build date.
 const urls = [
   { loc: "/", lastmod: config.updated.home },
+  { loc: "/16-inch-softball/", lastmod: config.updated.guide },
   { loc: "/faq/", lastmod: config.updated.faq },
-  ...videos.map((v) => ({ loc: videoUrl(v), lastmod: config.updated.videos })),
+  ...videos.map((v) => ({ loc: videoUrl(v), lastmod: config.updated.videos, video: v })),
   { loc: "/devlog/", lastmod: posts[0]?.date || config.updated.home },
   { loc: "/privacy/", lastmod: config.updated.privacy },
   ...posts.map((p) => ({ loc: p.url, lastmod: p.updated || p.date })),
 ];
+// Google finds videos sooner when the sitemap says which page each one is on.
+const videoEntry = (v) => `
+    <video:video>
+      <video:thumbnail_loc>${config.siteUrl}/media/video/${v.thumb}</video:thumbnail_loc>
+      <video:title>${esc(v.title)}</video:title>
+      <video:description>${esc(v.description)}</video:description>
+      <video:content_loc>${config.siteUrl}/media/video/${v.file}.mp4</video:content_loc>
+      <video:duration>${v.seconds}</video:duration>
+      <video:publication_date>${noon(v.uploadDate)}</video:publication_date>
+    </video:video>
+  `;
 await writeFile(
   path.join(DIST, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${config.siteUrl}${u.loc}</loc><lastmod>${u.lastmod}</lastmod></url>`).join("\n")}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+${urls.map((u) => `  <url><loc>${config.siteUrl}${u.loc}</loc><lastmod>${u.lastmod}</lastmod>${u.video ? videoEntry(u.video) : ""}</url>`).join("\n")}
 </urlset>
 `,
 );

@@ -32,6 +32,17 @@
     else window.addEventListener("load", load, { once: true });
   }
 
+  // What Google Analytics can't see by itself: which form somebody signed up on, a team
+  // signing up, and which video got played (once a page). Never anything a visitor typed.
+  const track = (name, params) => gtag("event", name, params);
+  const videosPlayed = new Set();
+  function trackVideo(src) {
+    const name = String(src || "").split("/").pop().replace(/\.\w+$/, "");
+    if (!name || videosPlayed.has(name)) return;
+    videosPlayed.add(name);
+    track("video_start", { video_title: name, video_provider: "site" });
+  }
+
   /* ---------------- campaign tagging (physical vs digital) ---------------- */
   // Remember where this visitor came from for 30 days: a campaign link's UTM tags, the
   // poster's QR code (/poster), or an outside site. A direct visit keeps what was there, so
@@ -170,6 +181,7 @@
     done.hidden = false;
     done.focus({ preventScroll: true });
     done.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+    if (status !== "already") track("sign_up", { method: form.dataset.form || "site" });
     trackConversion();
     signedUp = true;
     updateCta();
@@ -443,7 +455,9 @@
       card.classList.add("is-done");
       done.focus({ preventScroll: true });
       done.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+      track("team_sign_up", { method: "team" });
       if (["subscribed", "already", "pending"].includes(res.updates)) {
+        if (res.updates !== "already") track("sign_up", { method: "team" });
         trackConversion();
         signedUp = true;
         updateCta();
@@ -578,9 +592,13 @@
       if (video && !video.paused) video.pause();
       openDialog(td);
       tv.play().catch(() => {});
+      trackVideo(src);
     }));
     td.addEventListener("close", () => tv.pause());
   }
+
+  const watch = $(".watch-video");
+  if (watch) watch.addEventListener("play", () => trackVideo(watch.currentSrc));
 
   /* ---------------- soundtrack clips (never autoplay) ---------------- */
   const tracks = $$(".js-track");

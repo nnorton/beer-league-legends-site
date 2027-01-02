@@ -1,6 +1,7 @@
 ---
 title: The soundtrack is out now
 date: 2026-12-26
+updated: 2027-01-02
 summary: 27 original songs made for Beer League Legends are on Spotify, and there are 37 more in the game.
 author: The League Office
 ---
@@ -9,7 +10,7 @@ author: The League Office
 
 The game isn't out until February, but you can listen to the soundtrack now. **Beer League Legends (Original Game Soundtrack)** by The Duck Boys has 27 original songs, all made for the game.
 
-The album is meant to feel like the game, and to show people what's different about slowpitch in Chicago. A lot of teams here play 16-inch, which people also call clincher or Chicago ball, and they play it without gloves. There's a cooler by the lake during the game and a bar afterward.
+The album is meant to feel like the game, and to show people what's different about slowpitch in Chicago. A lot of teams here play 16-inch, which people also call mushball or Chicago ball, and they play it without gloves. There's a cooler by the lake during the game and a bar afterward.
 
 **[Listen on Spotify](https://open.spotify.com/album/37nOKfUOxz0B71bGZEjRym)**
 
