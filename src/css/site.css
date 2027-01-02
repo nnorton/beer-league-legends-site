@@ -713,6 +713,25 @@ dialog::backdrop { background: rgba(4, 6, 10, .92); }
 .prose hr { border: 0; height: 3px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .22) 0 18px, transparent 18px 28px); }
 .post-cta { max-width: 720px; margin: 0 auto 64px; padding: 24px 20px; border-radius: 12px; background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-top: 3px solid var(--gold); }
 .post-cta h2 { font: 700 1.7rem/1.05 var(--f-cond); text-transform: uppercase; color: var(--white); margin-bottom: 14px; }
+.faq h2 { color: var(--white); }
+.boxscore-more { margin-top: 12px; font-size: 1.05rem; font-weight: 600; }
+/* a video's own page: the video beside the words and the signup on wide screens */
+.watch { padding: 36px 0 64px; display: grid; gap: 22px; }
+.watch-head .back-link { display: table; margin-bottom: 14px; }
+.watch-head h1 { margin-top: 6px; font: 700 clamp(2.2rem, 7vw, 3.4rem)/1 var(--f-cond); text-transform: uppercase; color: var(--white); }
+.watch-video { --shape: .5625; display: block; width: min(100%, calc(60vh * var(--shape))); height: auto; margin-inline: auto; border-radius: 12px; border: 1px solid var(--line); background: #000; }
+.watch-video[height="900"] { --shape: .8; } /* trailer 1 is 4:5 */
+.watch-copy .post-cta { margin: 28px 0 32px; max-width: none; }
+.watch-when { margin: -6px 0 14px; color: var(--muted); }
+.watch-more h2 { margin-bottom: 8px; font: 700 1.35rem/1.1 var(--f-cond); text-transform: uppercase; color: var(--white); }
+.watch-more ul { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.watch-more a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+@media (min-width: 860px) {
+  .watch { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 22px 56px; }
+  .watch-video { grid-row: 1 / 3; width: calc(min(72vh, 720px) * var(--shape)); }
+  .watch-head { grid-column: 2; grid-row: 1; }
+  .watch-copy { grid-column: 2; grid-row: 2; max-width: 620px; }
+}
 .back-link { display: inline-block; margin-bottom: 18px; font: 600 1rem var(--f-cond); letter-spacing: .08em; text-transform: uppercase; }
 .notfound { padding: 72px 0 96px; text-align: center; }
 .notfound h1 { font: 700 clamp(2.8rem, 10vw, 5rem)/1 var(--f-cond); text-transform: uppercase; color: var(--white); }

@@ -85,6 +85,7 @@ const long = (v) => (v == null || v === "" ? `<span class="dim">-</span>` : `<di
 const SOURCES = {
   hero: "Home page, top", mid: "Home page, middle", final: "Home page, bottom", poster: "Poster (QR code)",
   team: "Team signup (ticked updates)", post: "Devlog post", devlog: "Devlog page",
+  video: "A video's page", faq: "Questions page",
 };
 
 // Poster vs everything else. A signup is the poster's if it came through the poster's form

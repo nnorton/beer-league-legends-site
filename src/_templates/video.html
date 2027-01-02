@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-share-text="{{shareText}}" data-launch="{{launchMonth}}">
+<head>
+<!-- include head.html -->
+<meta property="og:video" content="{{siteUrl}}{{videoSrc}}">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="{{videoWidth}}">
+<meta property="og:video:height" content="{{videoHeight}}">
+{{jsonLd}}
+</head>
+<body>
+<!-- include sprite.html -->
+<!-- include header.html -->
+<main id="main">
+  <div class="wrap">
+    <article class="watch">
+      <header class="watch-head">
+        <a class="back-link" href="/">&larr; Beer League Legends</a>
+        <p class="kicker">Video <span aria-hidden="true">&middot;</span> {{videoTime}}</p>
+        <h1>{{h1}}</h1>
+      </header>
+      <video class="watch-video" controls playsinline preload="metadata" width="{{videoWidth}}" height="{{videoHeight}}" src="{{videoSrc}}" poster="{{videoPoster}}" aria-label="{{h1}} video, with captions in the picture"></video>
+      <div class="watch-copy">
+        <div class="prose">
+{{videoBody}}
+        </div>
+        <section class="post-cta" aria-labelledby="video-join">
+          <h2 id="video-join">Sign up for updates</h2>
+          <p class="watch-when">The game comes out in {{launchMonth}} for PC and Mac.</p>
+          <!-- include signup.html id="video" variant="inline" -->
+        </section>
+        <nav class="watch-more" aria-labelledby="more-videos">
+          <h2 id="more-videos">More videos</h2>
+          <ul>{{moreVideos}}
+          </ul>
+        </nav>
+      </div>
+    </article>
+  </div>
+</main>
+<!-- include footer.html -->
+</body>
+</html>

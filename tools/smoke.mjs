@@ -241,7 +241,7 @@ try {
   await sleep(200);
   st = await page.$eval(".js-trailer-video", (v) => v.paused);
   check("closing the trailer pauses it", st === true);
-  await page.click('.gallery a.js-trailer[href$="/trailer.mp4"]');
+  await page.click('.gallery a.js-trailer[data-video$="/trailer.mp4"]');
   await sleep(800);
   st = await trailerState();
   check("trailer 1 still plays from the gallery, in its 4:5 player", st.open && !st.tall && /\/trailer\.mp4$/.test(st.src) && /\/trailer-poster\.webp$/.test(st.poster) && !st.paused && Math.abs(st.ratio - 0.8) < 0.01, JSON.stringify(st));
@@ -251,7 +251,7 @@ try {
   const modeLinks = await page.$$(".videos a.js-trailer, a.watch-link.js-trailer");
   const played = [];
   for (const link of modeLinks) {
-    const want = await link.evaluate((el) => { el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }); return { href: el.getAttribute("href"), title: el.dataset.title }; });
+    const want = await link.evaluate((el) => { el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }); return { href: el.dataset.video, title: el.dataset.title }; });
     await link.click();
     await page.waitForFunction(() => { const v = document.querySelector(".js-trailer-video"); return v.readyState >= 2 && !v.paused && v.currentTime > 0; }, { timeout: 8000 }).catch(() => {});
     const got = await trailerState();
@@ -262,7 +262,7 @@ try {
     await sleep(150);
   }
   check("all five mode videos play from their cards, and three from their sections", played.length === 8 && played.every((p) => p === "ok"), played.join(", "));
-  const sizes = await page.evaluate(() => Promise.all([...new Set([...document.querySelectorAll("a.js-trailer")].map((a) => a.getAttribute("href")))].map((u) => fetch(u, { method: "HEAD" }).then((r) => `${r.status} ${r.headers.get("content-type")}`))));
+  const sizes = await page.evaluate(() => Promise.all([...new Set([...document.querySelectorAll("a.js-trailer")].map((a) => a.dataset.video))].map((u) => fetch(u, { method: "HEAD" }).then((r) => `${r.status} ${r.headers.get("content-type")}`))));
   check("the trailers and the five mode videos are served as video", sizes.length === 7 && sizes.every((s) => /^200 video\/mp4/.test(s)), sizes.join(", "));
   st = await page.evaluate(() => { const a = [...document.querySelectorAll("#teams .league-col li")].find((li) => /^Duck Boys/.test(li.textContent.trim()))?.querySelector("a"); return a && { href: a.getAttribute("href"), target: a.target, rel: a.rel, text: a.textContent }; });
   check("the Duck Boys link to their Instagram from the league list (new tab)", st && st.href === "https://www.instagram.com/duckboyssoftball/" && st.target === "_blank" && /noopener/.test(st.rel) && /@duckboyssoftball/.test(st.text), JSON.stringify(st));
@@ -368,14 +368,48 @@ try {
   }
 
   // ---------- other pages ----------
-  for (const path of ["/devlog/", "/devlog/the-sign-up-sheet-is-open/", "/thanks/", "/definitely-not-a-page"]) {
+  for (const path of ["/devlog/", "/devlog/the-sign-up-sheet-is-open/", "/faq/", "/thanks/", "/definitely-not-a-page"]) {
     const p = await newPage(path);
     await sleep(400);
     const info = await p.evaluate(() => ({ h1: document.querySelector("h1")?.textContent.trim(), forms: document.querySelectorAll(".js-signup").length, share: document.querySelectorAll(".js-copy").length, feedback: document.querySelectorAll(".js-feedback").length }));
-    const okShape = path === "/thanks/" ? info.share > 0 && info.feedback === 1 : path.startsWith("/devlog") ? info.forms === 1 : /Foul ball/.test(info.h1 || "");
+    const okShape = path === "/thanks/" ? info.share > 0 && info.feedback === 1 : /^\/(devlog|faq)/.test(path) ? info.forms === 1 : /Foul ball/.test(info.h1 || "");
     check(`${path} renders (${info.h1})`, info.h1 && okShape && p.errors.filter((e) => !(path.includes("definitely-not") && /404/.test(e))).length === 0, p.errors.join(" | "));
     await p.close();
   }
+  // ---------- each video's own page, and what search engines and AI assistants read ----------
+  try {
+    const p = await newPage("/");
+    const links = await p.evaluate(() => [...new Set([...document.querySelectorAll("a.js-trailer")].map((a) => a.getAttribute("href")))]);
+    await p.close();
+    const bad = [];
+    for (const path of links) {
+      const v = await newPage(path);
+      const st = await v.evaluate(async () => {
+        const el = document.querySelector("main video.watch-video");
+        el.muted = true;
+        await el.play().catch(() => {});
+        await new Promise((r) => { const t0 = Date.now(); const tick = () => (el.currentTime > 0 || Date.now() - t0 > 8000 ? r() : setTimeout(tick, 50)); tick(); });
+        el.pause();
+        const box = el.getBoundingClientRect();
+        return { playing: el.currentTime > 0, seen: box.width > 150 && box.top < innerHeight * .75, forms: document.querySelectorAll('.js-signup[data-form="video"]').length, more: document.querySelectorAll(".watch-more a").length, wide: document.documentElement.scrollWidth > innerWidth, ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent)["@graph"][0]["@type"])[0] };
+      });
+      if (!st.playing || !st.seen || st.forms !== 1 || st.more !== links.length - 1 || st.wide || st.ld !== "VideoObject" || v.errors.length) bad.push(path + " " + JSON.stringify(st) + v.errors.join(" | "));
+      await v.close();
+    }
+    check("each of the seven videos has its own page that plays it, with one signup form", links.length === 7 && !bad.length, links.length + " " + bad.join("; "));
+    const text = async (u) => { const r = await fetch(BASE + u); return [r.status, r.headers.get("content-type") || "", await r.text()]; };
+    const [rs, , robots] = await text("/robots.txt");
+    check("robots.txt lets every crawler in and names the sitemap", rs === 200 && /User-agent: \*\s+Allow: \//.test(robots) && !/Disallow: \S/.test(robots) && /Sitemap: https:\/\/playbeerleaguelegends\.com\/sitemap\.xml/.test(robots), robots.slice(0, 200));
+    const [, , map] = await text("/sitemap.xml");
+    const locs = [...map.matchAll(/<loc>https:\/\/playbeerleaguelegends\.com([^<]*)<\/loc>/g)].map((m) => m[1]);
+    const gone = (await Promise.all(locs.map(async (u) => { const r = await fetch(BASE + u, { redirect: "manual", headers: { "user-agent": "bll-smoke-test bot" } }); return r.status === 200 && /content="index,follow"/.test(await r.text()) ? "" : u + " " + r.status; }))).filter(Boolean);
+    check("every page in the sitemap opens directly and can be indexed", locs.length >= 13 && links.every((l) => locs.includes(l)) && locs.includes("/faq/") && !gone.length, gone.join(", ") || locs.length);
+    const [ls, lt, llms] = await text("/llms.txt");
+    check("llms.txt is plain text about the game", ls === 200 && /^text\/plain/.test(lt) && /^# Beer League Legends/.test(llms) && !/\{\{/.test(llms), lt);
+  } catch (err) {
+    check("video pages and search files", false, String(err && err.message));
+  }
+
   // ---------- /poster: where the poster's QR code lands ----------
   try {
     const res = await fetch(BASE + "/poster", { redirect: "manual", headers: { "user-agent": "bll-smoke-test bot" } });
@@ -455,7 +489,7 @@ try {
     const feedXml = await (await fetch(BASE + "/devlog/feed.xml")).text();
     const post = ((feedXml.match(/<link>([^<]*\/devlog\/[^<]+\/)<\/link>/) || [])[1] || "").replace(/^https?:\/\/[^/]+/, "");
     const violations = {};
-    for (const path of ["/", "/poster", "/thanks/", "/devlog/", post, "/not-a-page"].filter(Boolean)) {
+    for (const path of ["/", "/poster", "/thanks/", "/faq/", "/videos/trailer-2/", "/devlog/", post, "/not-a-page"].filter(Boolean)) {
       const p = await newPage(path);
       await sleep(1500);
       await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -464,7 +498,7 @@ try {
       if (v.length) violations[path] = v;
       await p.close();
     }
-    check("security: no page breaks the Content-Security-Policy (home, poster, thanks, devlog, a post, 404)", Object.keys(violations).length === 0, JSON.stringify(violations));
+    check("security: no page breaks the Content-Security-Policy (home, poster, thanks, questions, a video, devlog, a post, 404)", Object.keys(violations).length === 0, JSON.stringify(violations));
   } catch (err) {
     check("security headers and CSP", false, String(err && err.message));
   }

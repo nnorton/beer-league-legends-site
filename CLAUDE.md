@@ -19,6 +19,7 @@ help that or at least not hurt it.
    the first 7 characters of `git rev-parse HEAD` (`npx wrangler deployments list` shows the history).
    Then give the owner the live URL. If Workers Builds is ever disconnected, `npm run deploy`
    deploys from this machine.
+   When pages were added or their words changed, run `npm run indexnow` once it's live (see Search and AI).
 5. Anything needed from the owner goes in `TODO.md`.
 
 ## Environment
@@ -222,11 +223,14 @@ owner's notes disagree, **ask the owner**.
 Plain static site, no framework. `npm run build` (`build.mjs`) renders `src/` → `dist/`.
 
 ```
-site.config.json      siteUrl, buttondownUsername (the ONE place), launch text, analyticsToken, share text
+site.config.json      siteUrl, buttondownUsername (the ONE place), launch text, analyticsToken, share text, "updated" dates for the sitemap
 build.mjs             templating ({{var}}, <!-- include x.html a="b" -->), devlog, sitemap, RSS
 src/index.html        the single landing page (news line, hero, review, games, videos, career, parks, league/teams, gallery, band CTA, soundtrack, about, final CTA)
 src/_partials/        head (SEO/OG), header, footer (+ sticky phone CTA bar), sprite (SVG icons), signup (the form), feedback (optional survey), team (put your team in the game)
-src/_templates/       devlog index + post layouts
+src/_templates/       devlog index + post layouts, a video's page
+src/_data/videos.json the seven videos: each makes /videos/<slug>/ and its structured data
+src/faq/              /faq/: questions and answers
+src/llms.txt          a plain-text summary for AI assistants; src/<32 hex>.txt is the IndexNow key (public on purpose)
 src/thanks/           /thanks/ (noindex): the conversion page
 src/poster.html       /poster (noindex, not in the sitemap): where the owner's printed poster's QR code lands
 src/404.html, robots.txt, site.webmanifest, _headers (security + cache), _redirects
@@ -239,7 +243,7 @@ worker/admin.js       the owner's dashboard: /admin/ (+ teams.csv, feedback.csv)
 worker/notify.js      email alerts to the owner for each suggestion / team signup (Email Sending, send_email binding)
 migrations/           D1 schema for database bll-feedback (feedback answers, signup rate-limit log, team signups)
 devlog/*.md           devlog posts
-tools/                check.mjs, smoke.mjs, make-media.sh, game-copy.mjs, park-shots.mjs, gallery-shots.mjs, hero-loop.mjs, make-images.mjs, porkbun.mjs, feedback.mjs
+tools/                check.mjs, smoke.mjs, indexnow.mjs, make-media.sh, game-copy.mjs, park-shots.mjs, gallery-shots.mjs, hero-loop.mjs, make-images.mjs, porkbun.mjs, feedback.mjs
 assets/               owner's large originals (gitignored; never commit them)
 ```
 
@@ -302,7 +306,7 @@ rename it (or accept a week of stale caches).
   (`<!-- include signup.html id="unique-id" variant="..." -->`; ids must be unique per page).
   The page sends the form id as `source` with the email; the Worker records each successful
   signup in D1 `signups` (source, status, country; no email) for the dashboard's "Where people
-  signed up". Ids in use: hero, mid, final, post, devlog, poster; team = the team form's opt-in.
+  signed up". Ids in use: hero, mid, final, post, devlog, poster, video, faq; team = the team form's opt-in.
 - **/poster** (`src/poster.html`): the owner printed a poster whose QR code points to
   `https://playbeerleaguelegends.com/poster`. **Never move or rename it, and never redirect it
   away** (printed codes can't be updated). It's the signup first: crest, "Get on the list.", the
@@ -410,7 +414,7 @@ their own words. Only verified facts.
     (1080x1920, 9:16, 2:07; the owner's file "Keep the Majors - Chicago Cut"), 720x1280 two-pass
     to ~21 MiB (a CRF encode is ~40 MB: lots of motion and grain). Poster: its end card at 2:05.5.
     The hero link and the poster page play trailer 2; the gallery has both (2 first). One
-    `<dialog>` plays either: each `.js-trailer` link carries its `href`, `data-poster`, and
+    `<dialog>` plays either: each `.js-trailer` link carries its `data-video`, `data-poster`, and
     `data-shape="tall"` for 9:16 (the dialog gets `.trailer--tall`); trailer 1 is 4:5. The
     owner's trailer names neighborhoods and shows the tournament's team count on screen; that's
     the owner's own video. Our copy around it still follows the rules here.
@@ -418,11 +422,12 @@ their own words. Only verified facts.
     `career-mode`, `tournaments`, `create-your-team`, `fields-and-bars` (.mp4 and -poster.webp), from
     `assets/Beer League Legends - <Name>.mp4` (1080x1920, 44-83 s, captions in the picture; 6-14 MB
     on the site). They have their own section, `#videos`, after the modes list, and a `.watch-link` in
-    Career, Parks and Teams. They play in the trailers' player (`.js-trailer`, `data-title` names it).
+    Career, Parks and Teams. They play in the trailers' player (`.js-trailer`: `href` is the video's own page, `data-video` the
+    file, `data-title` its name). **A new video needs an entry in `src/_data/videos.json`**, which makes its page.
     The stills are picked by hand in make-media.sh, and the cards crop off the caption low in the
     picture. The videos name neighborhoods, the game's bars, players and tournament sizes: that's the
     owner's own video, as with trailer 2. Our stills and copy around them still follow the rules here.
-    A new version of a video needs a new file name (7-day cache). In the page's JSON-LD they're `subjectOf`.
+    A new version of a video needs a new file name (7-day cache).
   - Park pictures (owner, 2026-12-31: "Take screenshots from the game and put them in the
     website"): `node tools/park-shots.mjs [park ids]` runs the current game from a throwaway copy
     (cloned from GitHub into a temp folder, never the read-only folder; its own save folder, muted,
@@ -474,6 +479,29 @@ and three columns.
 - The CTA repeats: hero, a mid-page band, the final section, every devlog page, and a
   sticky bottom bar on phones that shows only while no signup form is on screen and never
   after signing up (`localStorage bll-signed-up`). Desktop has the header button instead.
+
+## Search and AI (owner, 2027-01-01: "optimized to allow for traffic / email sign ups for search engines and AI")
+
+Checked against Google's and OpenAI's own docs on 2027-01-02. What matters is pages that can be indexed
+and that answer what people type in. Google says AI Overviews and AI Mode need no special files or markup.
+
+- **Every page that can be found has a signup form** and its own title, description (160 characters at most)
+  and canonical link, and is in the sitemap. check.mjs enforces all of that. /thanks/ and /poster are
+  `noindex`, and robots.txt must not block them (a blocked page's noindex can't be read).
+- **Each video has its own page**, `/videos/<slug>/`: Google only lists a video on a page where it's the main
+  thing, and never one that opens in a pop-up. The home page's links still open the pop-up player.
+- **/faq/** answers questions in plain sentences. Only facts from this file. The price, the store and consoles
+  aren't on it because the owner hasn't said. Google dropped FAQ results in May 2026, so there's no FAQPage markup.
+- **Structured data** is built in `build.mjs`: WebSite (the site name in results), Organization and VideoGame on
+  the home page, VideoObject on the video pages, BlogPosting on devlog posts. It only says what the page says.
+  **Never mark up my mom's five stars as a review or rating** (check.mjs bans it): it would be a fake review.
+- **Sitemap dates are real**: `updated` in `site.config.json` (home, faq, videos), and a post's `date` or optional
+  `updated:`. check.mjs fails when a page changed after its date. The park count on other pages is `{{parkCount}}`.
+- **Crawlers:** everyone is let in, AI training bots included (being known helps the list). `llms.txt` is a courtesy:
+  Google ignores it and nobody has shown that it helps.
+- `npm run indexnow` tells Bing (so DuckDuckGo and Copilot), Yandex and others about changed pages. Google needs
+  Search Console, which is the owner's account.
+- Don't add thin pages to chase searches (one per park, one per keyword): Google treats that as spam.
 
 ## Infrastructure
 

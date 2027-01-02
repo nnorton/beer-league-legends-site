@@ -1,5 +1,6 @@
+# Everyone is welcome here, search engines and AI assistants included.
+# (/thanks/ and /poster stay out of search with a noindex tag, which a crawler has to be able to read.)
 User-agent: *
 Allow: /
-Disallow: /thanks/
 
 Sitemap: {{siteUrl}}/sitemap.xml

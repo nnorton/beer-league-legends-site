@@ -12,6 +12,7 @@
     "images": "node tools/make-images.mjs",
     "smoke": "node tools/smoke.mjs",
     "deploy": "node build.mjs && wrangler deploy",
+    "indexnow": "node tools/indexnow.mjs",
     "feedback": "node tools/feedback.mjs"
   },
   "dependencies": {

@@ -1,0 +1,22 @@
+# Beer League Legends
+
+> {{description}}
+
+Beer League Legends is a video game about rec league slowpitch softball. It comes out in {{launchMonth}} for PC and Mac, and it isn't for sale yet. People can sign up for updates by email at {{siteUrl}}/.
+
+- It has 12-inch slowpitch, played with gloves, and Chicago 16-inch, played bare-handed. Each has a men's league and a co-ed league.
+- There are {{parkCount}} parks so far across Chicago and the suburbs. All of them are real places, and more are being added.
+- Modes so far: Play Now, Season, Career, Tournament, Home Run Derby, Train Your Eye, Practice, and two players on one computer.
+- Players can make their own teams, and real rec teams can sign up to be added to the game.
+- It's made by one developer who manages a rec softball team in Chicago.
+- The fields are modeled on real parks. The game isn't affiliated with any park district or league.
+
+## Pages
+
+- [Home page]({{siteUrl}}/): what's in the game, the parks, the teams, screenshots and the email sign-up
+- [Questions and answers]({{siteUrl}}/faq/): release date, what it runs on, 16-inch softball, adding a team
+- [Devlog]({{siteUrl}}/devlog/): what's been added to the game and when
+
+## Videos
+
+{{videoList}}

@@ -3,79 +3,7 @@
 <head>
 <!-- include head.html -->
 <link rel="preload" as="image" type="image/webp" href="/img/logo-420.webp" imagesrcset="/img/logo-420.webp 420w, /img/logo-840.webp 840w" imagesizes="(min-width: 960px) 380px, 58vw" fetchpriority="high">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "VideoGame",
-  "name": "Beer League Legends",
-  "url": "{{siteUrl}}/",
-  "description": "{{description}}",
-  "genre": ["Sports", "Softball", "Simulation"],
-  "gamePlatform": ["PC", "Mac"],
-  "operatingSystem": "Windows, macOS",
-  "playMode": ["SinglePlayer", "MultiPlayer"],
-  "numberOfPlayers": {"@type": "QuantitativeValue", "minValue": 1, "maxValue": 2},
-  "image": "{{siteUrl}}/img/og.jpg",
-  "trailer": [{
-    "@type": "VideoObject",
-    "name": "Beer League Legends trailer 2",
-    "description": "Two minutes of rec league softball: how the game started in Chicago in 1887, career mode, the bars, 12-inch and 16-inch, and the Shirt Game.",
-    "thumbnailUrl": "{{siteUrl}}/media/video/trailer-2-poster.jpg",
-    "contentUrl": "{{siteUrl}}/media/video/trailer-2.mp4",
-    "uploadDate": "2026-12-27",
-    "duration": "PT2M8S"
-  }, {
-    "@type": "VideoObject",
-    "name": "Beer League Legends trailer",
-    "description": "72 seconds of slowpitch softball: real Chicago park fields, three swings, chirps, bench-clearing brawls, career mode and the Shirt Game.",
-    "thumbnailUrl": "{{siteUrl}}/media/video/trailer-poster.jpg",
-    "contentUrl": "{{siteUrl}}/media/video/trailer.mp4",
-    "uploadDate": "2026-12-21",
-    "duration": "PT1M12S"
-  }],
-  "subjectOf": [{
-    "@type": "VideoObject",
-    "name": "Beer League Legends: season mode",
-    "description": "Join a league and play the whole season for a t-shirt.",
-    "thumbnailUrl": "{{siteUrl}}/media/video/season-mode-poster.webp",
-    "contentUrl": "{{siteUrl}}/media/video/season-mode.mp4",
-    "uploadDate": "2027-01-01",
-    "duration": "PT44S"
-  }, {
-    "@type": "VideoObject",
-    "name": "Beer League Legends: career mode",
-    "description": "Start out on a team of strangers and work your way up to captain.",
-    "thumbnailUrl": "{{siteUrl}}/media/video/career-mode-poster.webp",
-    "contentUrl": "{{siteUrl}}/media/video/career-mode.mp4",
-    "uploadDate": "2027-01-01",
-    "duration": "PT47S"
-  }, {
-    "@type": "VideoObject",
-    "name": "Beer League Legends: tournaments",
-    "description": "Play through the bracket for three feet of gold plastic.",
-    "thumbnailUrl": "{{siteUrl}}/media/video/tournaments-poster.webp",
-    "contentUrl": "{{siteUrl}}/media/video/tournaments.mp4",
-    "uploadDate": "2027-01-01",
-    "duration": "PT55S"
-  }, {
-    "@type": "VideoObject",
-    "name": "Beer League Legends: create your team",
-    "description": "Add your own teammates, even the one who's always late.",
-    "thumbnailUrl": "{{siteUrl}}/media/video/create-your-team-poster.webp",
-    "contentUrl": "{{siteUrl}}/media/video/create-your-team.mp4",
-    "uploadDate": "2027-01-01",
-    "duration": "PT47S"
-  }, {
-    "@type": "VideoObject",
-    "name": "Beer League Legends: fields and bars",
-    "description": "A look at the ballfields, and the bars the team goes to afterward.",
-    "thumbnailUrl": "{{siteUrl}}/media/video/fields-and-bars-poster.webp",
-    "contentUrl": "{{siteUrl}}/media/video/fields-and-bars.mp4",
-    "uploadDate": "2027-01-01",
-    "duration": "PT1M23S"
-  }]
-}
-</script>
+{{homeJsonLd}}
 </head>
 <body>
 <!-- include sprite.html -->
@@ -109,7 +37,7 @@
         <p class="cta-when"><span class="cta-when-label">Opening day</span> <span class="cta-when-date">{{launchMonth}}</span></p>
         <!-- include signup.html id="hero" variant="hero" -->
       </div>
-      <a class="trailer-link js-trailer" href="/media/video/trailer-2.mp4" data-poster="/media/video/trailer-2-poster.webp" data-shape="tall">
+      <a class="trailer-link js-trailer" href="/videos/trailer-2/" data-video="/media/video/trailer-2.mp4" data-poster="/media/video/trailer-2-poster.webp" data-shape="tall">
         <span class="trailer-link-icon" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
         <span>Watch trailer 2 <span class="trailer-link-time">2:07</span></span>
       </a>
@@ -227,35 +155,35 @@
       <p class="videos-hint" aria-hidden="true">Swipe for all five &rarr;</p>
       <ul class="videos">
         <li class="video-card">
-          <a class="js-trailer" href="/media/video/season-mode.mp4" data-poster="/media/video/season-mode-poster.webp" data-shape="tall" data-title="Season mode">
+          <a class="js-trailer" href="/videos/season-mode/" data-video="/media/video/season-mode.mp4" data-poster="/media/video/season-mode-poster.webp" data-shape="tall" data-title="Season mode">
             <span class="video-view"><img src="/media/video/season-mode-poster.webp" width="720" height="1280" loading="lazy" decoding="async" alt="Players in green pull championship t-shirts on over their jerseys at night."><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-time">0:44</span></span>
             <h3>Season mode</h3>
           </a>
           <p>Join a league and play the whole season for a <span class="nowrap">t-shirt.</span></p>
         </li>
         <li class="video-card">
-          <a class="js-trailer" href="/media/video/career-mode.mp4" data-poster="/media/video/career-mode-poster.webp" data-shape="tall" data-title="Career mode">
+          <a class="js-trailer" href="/videos/career-mode/" data-video="/media/video/career-mode.mp4" data-poster="/media/video/career-mode-poster.webp" data-shape="tall" data-title="Career mode">
             <span class="video-view"><img src="/media/video/career-mode-poster.webp" width="720" height="1280" loading="lazy" decoding="async" alt="Players who showed up in their own clothes walk onto a dirt infield at night, with an apartment tower lit up behind them."><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-time">0:47</span></span>
             <h3>Career mode</h3>
           </a>
           <p>Start out on a team of strangers and work your way up to captain.</p>
         </li>
         <li class="video-card">
-          <a class="js-trailer" href="/media/video/tournaments.mp4" data-poster="/media/video/tournaments-poster.webp" data-shape="tall" data-title="Tournaments">
+          <a class="js-trailer" href="/videos/tournaments/" data-video="/media/video/tournaments.mp4" data-poster="/media/video/tournaments-poster.webp" data-shape="tall" data-title="Tournaments">
             <span class="video-view"><img src="/media/video/tournaments-poster.webp" width="720" height="1280" loading="lazy" decoding="async" alt="A team in pink championship t-shirts poses around a tall gold trophy at home plate."><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-time">0:55</span></span>
             <h3>Tournaments</h3>
           </a>
           <p>Play through the bracket for three feet of gold plastic.</p>
         </li>
         <li class="video-card">
-          <a class="js-trailer" href="/media/video/create-your-team.mp4" data-poster="/media/video/create-your-team-poster.webp" data-shape="tall" data-title="Create your team">
+          <a class="js-trailer" href="/videos/create-your-team/" data-video="/media/video/create-your-team.mp4" data-poster="/media/video/create-your-team-poster.webp" data-shape="tall" data-title="Create your team">
             <span class="video-view"><img src="/media/video/create-your-team-poster.webp" width="720" height="1280" loading="lazy" decoding="async" alt="Five players in red stand with their backs to us under a banner that reads YOUR LEAGUE HERE."><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-time">0:47</span></span>
             <h3>Create your team</h3>
           </a>
           <p>Add your own teammates, even the one who's always late.</p>
         </li>
         <li class="video-card">
-          <a class="js-trailer" href="/media/video/fields-and-bars.mp4" data-poster="/media/video/fields-and-bars-poster.webp" data-shape="tall" data-title="Fields and bars">
+          <a class="js-trailer" href="/videos/fields-and-bars/" data-video="/media/video/fields-and-bars.mp4" data-poster="/media/video/fields-and-bars-poster.webp" data-shape="tall" data-title="Fields and bars">
             <span class="video-view"><img src="/media/video/fields-and-bars-poster.webp" width="720" height="1280" loading="lazy" decoding="async" alt="A team in green jerseys stands around a bar with a dog sitting on the wood floor."><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-time">1:23</span></span>
             <h3>Fields and bars</h3>
           </a>
@@ -272,7 +200,7 @@
         <p class="kicker">Career mode</p>
         <h2 id="career-title">Get your team on the wall at the bar</h2>
         <p class="section-lede">Create a player, down to the swing and the street clothes, and sign up for a rec league as a free agent. You start as a scrub.</p>
-        <p><a class="watch-link js-trailer" href="/media/video/career-mode.mp4" data-poster="/media/video/career-mode-poster.webp" data-shape="tall" data-title="Career mode"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Watch the career video <span class="watch-link-time">0:47</span></span></a></p>
+        <p><a class="watch-link js-trailer" href="/videos/career-mode/" data-video="/media/video/career-mode.mp4" data-poster="/media/video/career-mode-poster.webp" data-shape="tall" data-title="Career mode"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Watch the career video <span class="watch-link-time">0:47</span></span></a></p>
       </header>
 
       <div class="career">
@@ -344,7 +272,7 @@
         <p class="kicker">The parks</p>
         <h2 id="parks-title">18 parks across Chicago and the suburbs, and counting</h2>
         <p class="section-lede">Each field is built from map data, lidar and video of real games, and the sun is where it would be at that time of day. You pick one from a map of the city and fly across town to it. Four of the parks have outfield fences. At the others the ball rolls until it stops, so a shot in the gap can be an inside-the-park home run.</p>
-        <p><a class="watch-link js-trailer" href="/media/video/fields-and-bars.mp4" data-poster="/media/video/fields-and-bars-poster.webp" data-shape="tall" data-title="Fields and bars"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Watch the fields and bars video <span class="watch-link-time">1:23</span></span></a></p>
+        <p><a class="watch-link js-trailer" href="/videos/fields-and-bars/" data-video="/media/video/fields-and-bars.mp4" data-poster="/media/video/fields-and-bars-poster.webp" data-shape="tall" data-title="Fields and bars"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Watch the fields and bars video <span class="watch-link-time">1:23</span></span></a></p>
       </header>
 
       <p class="parks-hint" aria-hidden="true">Swipe for all 18 &rarr;</p>
@@ -476,7 +404,7 @@
         <p class="kicker">The league</p>
         <h2 id="teams-title">Some of these teams are real</h2>
         <p class="section-lede">There's a men's league and a co-ed league so far. Some of the real teams play in Chicago, and others signed up on this page from as far away as Warsaw. You can sign yours up too.</p>
-        <p><a class="watch-link js-trailer" href="/media/video/create-your-team.mp4" data-poster="/media/video/create-your-team-poster.webp" data-shape="tall" data-title="Create your team"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Watch how to make your own <span class="watch-link-time">0:47</span></span></a></p>
+        <p><a class="watch-link js-trailer" href="/videos/create-your-team/" data-video="/media/video/create-your-team.mp4" data-poster="/media/video/create-your-team-poster.webp" data-shape="tall" data-title="Create your team"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Watch how to make your own <span class="watch-link-time">0:47</span></span></a></p>
       </header>
 
       <div class="league">
@@ -533,13 +461,13 @@
 
       <ul class="gallery js-gallery">
         <li class="gallery-item gallery-item--trailer gallery-item--tall">
-          <a class="shot js-trailer" href="/media/video/trailer-2.mp4" data-poster="/media/video/trailer-2-poster.webp" data-shape="tall">
+          <a class="shot js-trailer" href="/videos/trailer-2/" data-video="/media/video/trailer-2.mp4" data-poster="/media/video/trailer-2-poster.webp" data-shape="tall">
             <img src="/media/video/trailer-2-poster.webp" width="720" height="1280" loading="lazy" decoding="async" alt="The Beer League Legends crest over a ballfield at dusk, with February 2027 under it.">
             <span class="shot-play"><svg aria-hidden="true"><use href="#i-play"/></svg>Watch trailer 2</span>
           </a>
         </li>
         <li class="gallery-item gallery-item--trailer">
-          <a class="shot js-trailer" href="/media/video/trailer.mp4" data-poster="/media/video/trailer-poster.webp">
+          <a class="shot js-trailer" href="/videos/trailer/" data-video="/media/video/trailer.mp4" data-poster="/media/video/trailer-poster.webp">
             <img src="/media/video/trailer-poster.webp" width="720" height="900" loading="lazy" decoding="async" alt="The Beer League Legends crest over a ballfield at night.">
             <span class="shot-play"><svg aria-hidden="true"><use href="#i-play"/></svg>Watch trailer 1</span>
           </a>
@@ -696,6 +624,7 @@
           <div><dt>Controls</dt><dd>A controller is best, but mouse and keyboard work</dd></div>
           <div><dt>Players</dt><dd>1&ndash;2 on one computer</dd></div>
         </dl>
+        <p class="boxscore-more"><a href="/faq/">More questions and answers</a></p>
       </div>
     </div>
   </section>

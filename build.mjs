@@ -1,4 +1,5 @@
-// Static site build: src/ -> dist/, plus the devlog (devlog/*.md), sitemap and feed.
+// Static site build: src/ -> dist/, plus the devlog (devlog/*.md), a page for each video
+// (src/_data/videos.json), the structured data search engines read, sitemap and feed.
 // No framework. One dependency (marked) for markdown.
 //
 // Templating in .html/.xml/.txt/.webmanifest and _headers/_redirects:
@@ -18,7 +19,7 @@ const SRC = path.join(ROOT, "src");
 const DIST = path.join(ROOT, "dist");
 const DEVLOG = path.join(ROOT, "devlog");
 const TEMPLATED = new Set([".html", ".xml", ".txt", ".webmanifest", ""]);
-const SKIP_DIRS = new Set(["_partials", "_templates"]);
+const SKIP_DIRS = new Set(["_partials", "_templates", "_data"]);
 
 const config = JSON.parse(await readFile(path.join(ROOT, "site.config.json"), "utf8"));
 const now = new Date();
@@ -34,8 +35,15 @@ const esc = (s) =>
 const hashOf = async (file) =>
   createHash("sha256").update(await readFile(path.join(SRC, file))).digest("hex").slice(0, 10);
 
+// The park count is the number of park cards on the home page, so the other pages can't fall behind.
+const parkCount = String((await readFile(path.join(SRC, "index.html"), "utf8")).match(/<li class="park">/g).length);
+const videos = JSON.parse(await readFile(path.join(SRC, "_data", "videos.json"), "utf8"));
+const videoUrl = (v) => `/videos/${v.slug}/`;
+
 const vars = {
   ...config,
+  parkCount,
+  videoList: videos.map((v) => `- [${v.title}](${config.siteUrl}${videoUrl(v)}): ${v.time} long`).join("\n"),
   buttondownAction: `https://buttondown.com/api/emails/embed-subscribe/${config.buttondownUsername}`,
   year: String(now.getFullYear()),
   cssHash: await hashOf("css/site.css"),
@@ -66,6 +74,59 @@ function render(text, local, where, depth = 0) {
   });
 }
 
+// ---------- structured data (schema.org JSON-LD) ----------
+// Only what the pages say themselves. My mom's five stars stay a joke on the page: marking them
+// up as a review would be a fake rating.
+const ld = (graph) =>
+  '<script type="application/ld+json">\n' + JSON.stringify({ "@context": "https://schema.org", "@graph": graph }, null, 1).replace(/</g, "\\u003c") + "\n</script>";
+const abs = (p) => config.siteUrl + p;
+const ORG = { "@id": abs("/#organization") };
+const GAME = { "@id": abs("/#game") };
+const SITE = { "@id": abs("/#website") };
+const noon = (date) => `${date}T12:00:00-06:00`;
+
+const organization = {
+  "@type": "Organization", ...ORG, name: config.siteName, url: abs("/"),
+  logo: { "@type": "ImageObject", url: abs("/img/icon-512.png"), width: 512, height: 512 },
+};
+const website = { "@type": "WebSite", ...SITE, name: config.siteName, url: abs("/"), inLanguage: "en-US", publisher: ORG };
+const videoLd = (v) => ({
+  "@type": "VideoObject",
+  "@id": abs(`${videoUrl(v)}#video`),
+  name: v.title,
+  description: v.description,
+  url: abs(videoUrl(v)),
+  thumbnailUrl: abs(`/media/video/${v.thumb}`),
+  contentUrl: abs(`/media/video/${v.file}.mp4`),
+  uploadDate: noon(v.uploadDate),
+  duration: `PT${v.seconds >= 60 ? Math.floor(v.seconds / 60) + "M" : ""}${v.seconds % 60}S`,
+  width: v.width,
+  height: v.height,
+  inLanguage: "en-US",
+  about: GAME,
+  publisher: ORG,
+});
+const game = {
+  "@type": "VideoGame", ...GAME, name: config.siteName, url: abs("/"), description: config.description,
+  image: abs("/img/og.jpg"),
+  genre: ["Sports", "Softball", "Simulation"],
+  applicationCategory: "Game",
+  gamePlatform: ["PC", "Mac"],
+  operatingSystem: "Windows, macOS",
+  playMode: ["SinglePlayer", "MultiPlayer"],
+  numberOfPlayers: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2 },
+  datePublished: config.launchDate,
+  inLanguage: "en-US",
+  publisher: ORG,
+  musicBy: { "@type": "MusicGroup", name: "The Duck Boys", sameAs: "https://open.spotify.com/artist/2rZdRJnKnmP3TbH1eiLZgk" },
+  trailer: videos.filter((v) => v.trailer).map(videoLd),
+  subjectOf: videos.filter((v) => !v.trailer).map(videoLd),
+};
+const breadcrumbs = (trail) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: trail.map(([name, p], i) => ({ "@type": "ListItem", position: i + 1, name, item: abs(p) })),
+});
+
 // Page defaults used by the head partial; pages override via include attributes.
 const pageDefaults = {
   ...vars,
@@ -76,6 +137,7 @@ const pageDefaults = {
   ogType: "website",
   ogImage: `${config.siteUrl}/img/og.jpg`,
   ogImageAlt: "Beer League Legends: a batter squares one up under the lights. Coming February 2027.",
+  homeJsonLd: ld([website, organization, game]),
 };
 
 // ---------- copy / render src ----------
@@ -100,6 +162,32 @@ async function walk(dir, rel = "") {
   }
 }
 await walk(SRC);
+
+// ---------- a page for each video ----------
+// Search engines only list a video that has a page of its own, where it's the main thing.
+const videoTpl = await readFile(path.join(SRC, "_templates", "video.html"), "utf8");
+for (const v of videos) {
+  const where = `videos/${v.slug}`;
+  const out = render(videoTpl, {
+    ...pageDefaults,
+    title: esc(v.title),
+    description: esc(v.description),
+    path: videoUrl(v),
+    ogType: "video.other",
+    h1: esc(v.h1),
+    videoTime: v.time,
+    videoSrc: `/media/video/${v.file}.mp4`,
+    videoPoster: `/media/video/${v.file}-poster.webp`,
+    videoWidth: String(v.width),
+    videoHeight: String(v.height),
+    videoBody: v.body.map((p) => `<p>${render(p, vars, where)}</p>`).join("\n"),
+    moreVideos: videos.filter((o) => o !== v).map((o) => `
+            <li><a href="${videoUrl(o)}">${esc(o.name)} <span class="watch-link-time">${o.time}</span></a></li>`).join(""),
+    jsonLd: ld([videoLd(v), breadcrumbs([[config.siteName, "/"], [v.h1, videoUrl(v)]])]),
+  }, where);
+  await mkdir(path.join(DIST, "videos", v.slug), { recursive: true });
+  await writeFile(path.join(DIST, "videos", v.slug, "index.html"), out);
+}
 
 // ---------- devlog ----------
 function frontmatter(src, file) {
@@ -146,6 +234,20 @@ for (const p of posts) {
     postDateHuman: fmtDate(p.date),
     postAuthor: esc(p.author || "The League Office"),
     postBody: p.html,
+    jsonLd: ld([{
+      "@type": "BlogPosting",
+      headline: p.title,
+      description: p.summary,
+      url: abs(p.url),
+      mainEntityOfPage: abs(p.url),
+      image: abs("/img/og.jpg"),
+      datePublished: noon(p.date),
+      dateModified: noon(p.updated || p.date),
+      author: { "@type": "Organization", name: p.author || "The League Office", url: abs("/") },
+      publisher: organization,
+      about: GAME,
+      inLanguage: "en-US",
+    }, breadcrumbs([[config.siteName, "/"], ["Devlog", "/devlog/"], [p.title, p.url]])]),
   }, `devlog/${p.slug}`);
   await mkdir(path.join(DIST, "devlog", p.slug), { recursive: true });
   await writeFile(path.join(DIST, "devlog", p.slug, "index.html"), out);
@@ -196,19 +298,22 @@ ${posts.map((p) => `  <item>
 await writeFile(path.join(DIST, "devlog", "feed.xml"), rss);
 
 // ---------- sitemap ----------
-const today = now.toISOString().slice(0, 10);
+// lastmod is when the page's content really changed (Google ignores dates it can't trust, and
+// ignores priority altogether), so it comes from site.config.json "updated", not the build date.
 const urls = [
-  { loc: "/", lastmod: today, priority: "1.0" },
-  { loc: "/devlog/", lastmod: posts[0]?.date || today, priority: "0.6" },
-  ...posts.map((p) => ({ loc: p.url, lastmod: p.date, priority: "0.5" })),
+  { loc: "/", lastmod: config.updated.home },
+  { loc: "/faq/", lastmod: config.updated.faq },
+  ...videos.map((v) => ({ loc: videoUrl(v), lastmod: config.updated.videos })),
+  { loc: "/devlog/", lastmod: posts[0]?.date || config.updated.home },
+  ...posts.map((p) => ({ loc: p.url, lastmod: p.updated || p.date })),
 ];
 await writeFile(
   path.join(DIST, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${config.siteUrl}${u.loc}</loc><lastmod>${u.lastmod}</lastmod><priority>${u.priority}</priority></url>`).join("\n")}
+${urls.map((u) => `  <url><loc>${config.siteUrl}${u.loc}</loc><lastmod>${u.lastmod}</lastmod></url>`).join("\n")}
 </urlset>
 `,
 );
 
-console.log(`Built dist/ with ${posts.length} devlog post(s). build ${commit} css ${vars.cssHash} js ${vars.jsHash}`);
+console.log(`Built dist/ with ${posts.length} devlog post(s), ${videos.length} video pages. build ${commit} css ${vars.cssHash} js ${vars.jsHash}`);

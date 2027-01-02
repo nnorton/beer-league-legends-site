@@ -1,0 +1,130 @@
+[
+  {
+    "slug": "trailer-2",
+    "file": "trailer-2",
+    "thumb": "trailer-2-poster.jpg",
+    "name": "Trailer 2",
+    "title": "Beer League Legends Trailer 2: Softball in Chicago",
+    "h1": "Beer League Legends trailer 2",
+    "description": "The two-minute trailer for Beer League Legends, a slowpitch softball video game. It starts in Chicago in 1887 and ends with a t-shirt.",
+    "uploadDate": "2026-12-27",
+    "seconds": 128,
+    "time": "2:07",
+    "width": 720,
+    "height": 1280,
+    "trailer": true,
+    "body": [
+      "It starts on Thanksgiving Day in 1887, when somebody in Chicago swung a broom at a boxing glove and softball got going.",
+      "The rest is the game. Somebody moves to the city, joins a team and finds out about the 16-inch ball. There's trash talk, a few bars, and a box of t-shirts for whoever wins."
+    ]
+  },
+  {
+    "slug": "trailer",
+    "file": "trailer",
+    "thumb": "trailer-poster.jpg",
+    "name": "Trailer 1",
+    "title": "Beer League Legends Trailer: A Slowpitch Softball Game",
+    "h1": "Beer League Legends trailer 1",
+    "description": "The first trailer for Beer League Legends, a slowpitch softball video game: three swings, trash talk, a cleared bench and a five-star review from Mom.",
+    "uploadDate": "2026-12-21",
+    "seconds": 72,
+    "time": "1:12",
+    "width": 720,
+    "height": 900,
+    "trailer": true,
+    "body": [
+      "This is the first trailer, so some of the game looks different now. It shows the three swings, the trash talk and what happens when somebody takes the trash talk too far.",
+      "It also has our first review. It's five stars, and it's from my mom."
+    ]
+  },
+  {
+    "slug": "season-mode",
+    "file": "season-mode",
+    "thumb": "season-mode-poster.webp",
+    "name": "Season mode",
+    "title": "Season Mode in Beer League Legends (Video)",
+    "h1": "Season mode",
+    "description": "See how a softball season works in Beer League Legends. You join a 12-inch or 16-inch league, make a rival and try to win the t-shirt.",
+    "uploadDate": "2027-01-01",
+    "seconds": 44,
+    "time": "0:44",
+    "width": 720,
+    "height": 1280,
+    "body": [
+      "You join a league and play the same teams all season. It can be 12-inch or 16-inch, men's or co-ed. You'll like most of the other teams. The one you keep having close games with, or fights with, turns into your rival.",
+      "After the playoffs, the team that wins the Shirt Game gets t-shirts. People take it seriously. The closer it gets, the harder everybody runs and the further they dive."
+    ]
+  },
+  {
+    "slug": "career-mode",
+    "file": "career-mode",
+    "thumb": "career-mode-poster.webp",
+    "name": "Career mode",
+    "title": "Career Mode in Beer League Legends (Video)",
+    "h1": "Career mode",
+    "description": "See how career mode works in Beer League Legends, a softball video game. You sign up as a free agent at 1 a.m. and work your way up to captain.",
+    "uploadDate": "2027-01-01",
+    "seconds": 47,
+    "time": "0:47",
+    "width": 720,
+    "height": 1280,
+    "body": [
+      "It's one in the morning and you've just signed up for softball. You don't know anybody, so the league puts you on a team of free agents run by a volunteer named Gary. If you play well, other teams start calling.",
+      "Showing up at the bar afterward counts too. Do enough of both and the team votes you captain, or you can leave and start your own. If you keep winning, the bar hangs your jersey over the taps."
+    ]
+  },
+  {
+    "slug": "tournaments",
+    "file": "tournaments",
+    "thumb": "tournaments-poster.webp",
+    "name": "Tournaments",
+    "title": "Softball Tournaments in Beer League Legends (Video)",
+    "h1": "Tournaments",
+    "description": "See the softball tournaments in Beer League Legends, and how to run your own. You pick the teams and the field, and the winner gets a trophy.",
+    "uploadDate": "2027-01-01",
+    "seconds": 55,
+    "time": "0:55",
+    "width": 720,
+    "height": 1280,
+    "body": [
+      "One tournament is on the lakefront. Another has travel teams from all over the country, and they all have matching bags. There's one for 16-inch too.",
+      "You can also run your own. Pick the teams and the field, and choose single or double elimination. If you have people over, everybody can take a team. The winner gets a trophy, which is three feet of gold plastic."
+    ]
+  },
+  {
+    "slug": "create-your-team",
+    "file": "create-your-team",
+    "thumb": "create-your-team-poster.webp",
+    "name": "Create your team",
+    "title": "Create Your Own Softball Team in Beer League Legends",
+    "h1": "Create your team",
+    "description": "See how to make your own softball team in Beer League Legends, with your teammates' names and numbers, your shirts and even your own league.",
+    "uploadDate": "2027-01-01",
+    "seconds": 47,
+    "time": "0:47",
+    "width": 720,
+    "height": 1280,
+    "body": [
+      "If your team isn't in the game, you can put it in yourself. Make each of your teammates, including the one who's always late, then name the team and pick the shirt.",
+      "You can change the teams that are already in the game too, or make a whole league with your own fields and teams in it. If you'd like the dev to add your real team, you can <a href=\"/#team-form\">sign it up here</a>."
+    ]
+  },
+  {
+    "slug": "fields-and-bars",
+    "file": "fields-and-bars",
+    "thumb": "fields-and-bars-poster.webp",
+    "name": "Fields and bars",
+    "title": "Chicago Softball Fields and Bars in Beer League Legends",
+    "h1": "Fields and bars",
+    "description": "A tour of the Chicago ballfields in Beer League Legends, a slowpitch softball video game, and the bars the team goes to afterward.",
+    "uploadDate": "2027-01-01",
+    "seconds": 83,
+    "time": "1:23",
+    "width": 720,
+    "height": 1280,
+    "body": [
+      "The fields in the game are real ones, and there are {{parkCount}} parks so far across Chicago and the suburbs. This video goes around to some of them, and then to the bars where the team ends up after the game.",
+      "One bar has more dogs in it than people. Another will give you a pretzel the size of first base. You can see <a href=\"/#parks\">all of the parks here</a>."
+    ]
+  }
+]

@@ -5,6 +5,7 @@
 
 import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
+import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -73,13 +74,15 @@ async function resolveLocal(fromFile, ref) {
 const redirects = (await readFile(path.join(DIST, "_redirects"), "utf8").catch(() => ""))
   .split("\n").map((l) => l.trim().split(/\s+/)[0]).filter(Boolean);
 
+const sitemap = await readFile(path.join(DIST, "sitemap.xml"), "utf8").catch(() => "");
+const seenTitles = new Map();
 for (const f of files.filter((f) => f.endsWith(".html"))) {
   const rel = path.relative(DIST, f);
   const html = await readFile(f, "utf8");
 
   // local references
   const refs = [];
-  for (const m of html.matchAll(/\s(?:href|src|poster|data-src[\w-]*)="([^"]+)"/g)) refs.push(m[1]);
+  for (const m of html.matchAll(/\s(?:href|src|poster|data-src[\w-]*|data-video|data-poster)="([^"]+)"/g)) refs.push(m[1]);
   for (const m of html.matchAll(/\ssrcset="([^"]+)"/g)) m[1].split(",").forEach((s) => refs.push(s.trim().split(/\s+/)[0]));
   for (const ref of refs) {
     if (/^(https?:|mailto:|tel:|sms:|data:|#|javascript:)/.test(ref) || ref.startsWith("//")) continue;
@@ -117,7 +120,26 @@ for (const f of files.filter((f) => f.endsWith(".html"))) {
   if (!/<meta name="description" content="[^"]{30,}"/.test(html)) errors.push(`${rel}: missing meta description`);
   if (!/<html lang="en"/.test(html)) errors.push(`${rel}: missing lang`);
   if (!rel.startsWith("404") && !/rel="canonical"/.test(html)) errors.push(`${rel}: missing canonical`);
-  if (/\{\{|\}\}/.test(html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, ""))) errors.push(`${rel}: unrendered template braces`);
+  if (/\{\{\s*\w+\s*\}\}/.test(html)) errors.push(`${rel}: unrendered template braces`);
+  const indexed = /<meta name="robots" content="index/.test(html) && !rel.startsWith("404");
+  const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || "";
+  const summary = ((html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "").replace(/&#39;|&quot;|&amp;/g, "'");
+  if (indexed) {
+    const url = config.siteUrl + "/" + rel.replace(/\\/g, "/").replace(/index\.html$/, "");
+    if (!sitemap.includes(`<loc>${url}</loc>`)) errors.push(`${rel}: not in sitemap.xml`);
+    if (!html.includes(`<link rel="canonical" href="${url}">`)) errors.push(`${rel}: the canonical link isn't ${url}`);
+    if (summary.length > 160) errors.push(`${rel}: the meta description is ${summary.length} characters; search results cut it off near 160`);
+    if (seenTitles.has(title)) errors.push(`${rel}: same <title> as ${seenTitles.get(title)}`);
+    seenTitles.set(title, rel);
+    if ([...html.matchAll(/<h1\b/g)].length !== 1) errors.push(`${rel}: needs exactly one <h1>`);
+  } else if (!rel.startsWith("404") && sitemap.includes("/" + rel.replace(/\\/g, "/").replace(/(index)?\.html$/, "") + "</loc>")) errors.push(`${rel}: noindex, but in sitemap.xml`);
+  // structured data: valid JSON, files that exist, and never a rating (my mom's review is a joke)
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    try { JSON.parse(m[1]); } catch (err) { errors.push(`${rel}: broken structured data (${err.message})`); }
+    if (/"(aggregateRating|review|reviewRating)"/.test(m[1])) errors.push(`${rel}: structured data claims a review or rating`);
+    for (const u of m[1].matchAll(/"https:\/\/playbeerleaguelegends\.com(\/[^"#]*)[^"]*"/g)) if (!(await resolveLocal(f, u[1]))) errors.push(`${rel}: structured data points to missing ${u[1]}`);
+    for (const re of BANNED) { const hit = m[1].match(re); if (hit) errors.push(`${rel}: banned term "${hit[0]}" in structured data`); }
+  }
   for (const m of html.matchAll(/<img\b[^>]*>/g)) {
     if (!/\salt="/.test(m[0])) errors.push(`${rel}: <img> without alt: ${m[0].slice(0, 80)}`);
     if (!/\swidth="\d+"/.test(m[0]) || !/\sheight="\d+"/.test(m[0])) warnings.push(`${rel}: <img> without width/height: ${m[0].slice(0, 80)}`);
@@ -177,7 +199,28 @@ for (const f of files.filter((f) => f.endsWith(".html"))) {
   }
 }
 
-for (const req of ["robots.txt", "sitemap.xml", "favicon.ico", "img/og.jpg", "img/favicon-48.png", "img/logo-128.webp", "img/logo-420.webp", "img/logo-840.webp", "img/apple-touch-icon.png", "site.webmanifest", "404.html", "thanks/index.html", "devlog/index.html", "devlog/feed.xml", "_headers"]) {
+// sitemap dates have to be true, or Google stops reading them: when a page's source changes, its
+// date in site.config.json "updated" has to move too (skipped without git history)
+try {
+  const git = (cmd) => execSync(`git ${cmd}`, { cwd: ROOT, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+  if (git("rev-parse --is-shallow-repository") === "false") {
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    for (const [key, src] of Object.entries({ home: "src/index.html", faq: "src/faq/index.html", videos: "src/_data/videos.json" })) {
+      const changed = git(`status --porcelain -- ${src}`) ? today : git(`log -1 --format=%cs -- ${src}`);
+      if (changed > config.updated[key]) errors.push(`site.config.json: "updated.${key}" is ${config.updated[key]}, but ${src} changed ${changed}`);
+    }
+  }
+} catch {}
+
+// what AI assistants read when they look for it: plain text, same rules as the pages
+{
+  const text = await readFile(path.join(DIST, "llms.txt"), "utf8").catch(() => "");
+  for (const re of BANNED) { const hit = text.match(re); if (hit) errors.push(`llms.txt: banned term "${hit[0]}"`); }
+  for (const m of text.matchAll(/\]\(https:\/\/playbeerleaguelegends\.com(\/[^)]*)\)/g)) if (!(await resolveLocal(path.join(DIST, "llms.txt"), m[1]))) errors.push(`llms.txt: broken link ${m[1]}`);
+}
+
+for (const req of ["robots.txt", "llms.txt", "faq/index.html", "sitemap.xml", "favicon.ico", "img/og.jpg", "img/favicon-48.png", "img/logo-128.webp", "img/logo-420.webp", "img/logo-840.webp", "img/apple-touch-icon.png", "site.webmanifest", "404.html", "thanks/index.html", "devlog/index.html", "devlog/feed.xml", "_headers"]) {
   if (!(await exists(path.join(DIST, req)))) errors.push(`missing ${req}`);
 }
 

@@ -528,14 +528,15 @@
     });
   }
 
-  /* videos: one player for the trailers and the five about the modes; each link carries its
-     video, poster, name and shape (data-shape="tall" is vertical 9:16; trailer 1 is 4:5) */
+  /* videos: one player for the trailers and the five about the modes; each link goes to the
+     video's own page (without JS, or in a new tab) and carries its file, poster, name and shape (data-shape="tall" is vertical 9:16; trailer 1 is 4:5) */
   const td = $(".js-trailer-dialog");
   if (supportsDialog && td) {
     const tv = $(".js-trailer-video", td);
     $$(".js-trailer").forEach((a) => a.addEventListener("click", (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
-      const src = a.getAttribute("href") || tv.dataset.src;
+      const src = a.dataset.video || tv.dataset.src;
       if (tv.getAttribute("src") !== src) {
         if (a.dataset.poster) tv.poster = a.dataset.poster;
         tv.src = src;
